@@ -9,7 +9,7 @@ body {
   width: 100%;
 
   display: grid;
-
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   min-height: 100vh;
   row-gap: 0 !important;
@@ -17,4 +17,5 @@ body {
 
 .pageBody {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
