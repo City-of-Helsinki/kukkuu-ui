@@ -134,7 +134,7 @@ export type VenueDetailsModalComponent = React.FC<VenueDetailsModalProps> & {
 /**
  * Modal dialog displaying detailed venue information matching design:
  * Header with venue details title, bold venue name heading,
- * address, description, accessibility notes, and full-width black close button.
+ * address, description, accessibility notes, and black close button.
  */
 export const VenueDetailsModal: VenueDetailsModalComponent = ({
   isOpen,
@@ -186,11 +186,10 @@ export const VenueDetailsModal: VenueDetailsModalComponent = ({
           />
         </div>
       </Dialog.Content>
-      <Dialog.ActionButtons className={styles.actionButtons}>
+      <Dialog.ActionButtons>
         <Button
           variant="primary"
           theme={ButtonPresetTheme.Black}
-          fullWidth
           onClick={onClose}
         >
           {t('event.venueModal.close')}
