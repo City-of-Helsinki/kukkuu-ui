@@ -5,6 +5,10 @@
   text-align: center;
   align-self: center;
 
+  h1 {
+    font-size: 1.5em;
+  }
+
   .returnLink {
     display: block;
     margin: variables.$largeMargin auto auto auto;

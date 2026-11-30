@@ -4,6 +4,7 @@ import { useLocation } from 'react-router';
 
 import useCmsCacheRevalidation from '../../headlessCms/hooks/useCmsCacheRevalidation';
 import { stripLocaleFromUri } from '../../../utils/cmsUtils';
+import ResetFocus from '../../../common/components/resetFocus/ResetFocus';
 import Navigation from '../navigation/Navigation';
 import Notification from '../notification/Notification';
 import Footer from '../footer/Footer';
@@ -25,15 +26,16 @@ function PageLayout({ children }: PageLayoutProps) {
     <HelmetProvider>
       <div className={styles.pageWrapper}>
         <div>
+          <ResetFocus />
           <Navigation />
           <Notification />
         </div>
 
-        <div className={styles.pageBody} id={MAIN_CONTENT_ID}>
+        <main className={styles.pageBody} id={MAIN_CONTENT_ID} tabIndex={-1}>
           {children}
-          {!isCookieConsentPage && <CookieConsent appName={t('appName')} />}
-        </div>
+        </main>
 
+        {!isCookieConsentPage && <CookieConsent appName={t('appName')} />}
         <Footer />
       </div>
     </HelmetProvider>

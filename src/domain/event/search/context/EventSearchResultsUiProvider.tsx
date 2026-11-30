@@ -1,15 +1,33 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useEventSearchUrlContext } from './EventSearchUrlContext';
+import { useEventSearchFormContext } from './EventSearchFormContext';
 import { useEventsSearch } from '../hooks/useEventsSearch';
 import { useActiveChildName } from '../hooks/useActiveChildName';
 import { useSearchFormSticky } from '../hooks/useSearchFormSticky';
 import { useChildThemePathNotice } from '../hooks/useChildThemePathNotice';
 import {
+  parseSearchFiltersFromUrl,
+  writeSearchFiltersToUrlParams,
+} from '../eventSearchUtils';
+import type { EventSearchFilters } from '../types/filterTypes';
+import {
   EventSearchResultsUiContext,
   type EventSearchResultsUiContextType,
 } from './EventSearchResultsUiContext';
+
+const getCanonicalSearchKey = (
+  childId: string | undefined,
+  filters: EventSearchFilters
+): string => {
+  const rawParams = new URLSearchParams();
+  writeSearchFiltersToUrlParams(rawParams, childId, filters);
+  const normalizedFilters = parseSearchFiltersFromUrl(rawParams);
+  const canonicalParams = new URLSearchParams();
+  writeSearchFiltersToUrlParams(canonicalParams, childId, normalizedFilters);
+  return canonicalParams.toString();
+};
 
 export type EventSearchResultsUiProviderProps = {
   children: React.ReactNode;
@@ -27,6 +45,11 @@ export const EventSearchResultsUiProvider: React.FC<
 > = ({ children }) => {
   const { t } = useTranslation();
   const { activeChildId, committedFilters } = useEventSearchUrlContext();
+  const {
+    lastCommitSource,
+    pendingFocusSubmission,
+    clearPendingFocusSubmission,
+  } = useEventSearchFormContext();
 
   // Fetch filtered and paginated events from Apollo query
   const eventsSearch = useEventsSearch({
@@ -40,6 +63,66 @@ export const EventSearchResultsUiProvider: React.FC<
 
   // Sticky header scroll observation and keyboard focus management
   const { searchFormRef, isSticky, focusChildSelector } = useSearchFormSticky();
+
+  // Focus search results heading after explicit search submission completes
+  const resultsHeadingRef = useRef<HTMLElement | null>(null);
+  const lastFocusedSubmissionRef = useRef(0);
+  const loadingSubmissionIdRef = useRef<number | null>(null);
+
+  const activeSearchKey = useMemo(
+    () => getCanonicalSearchKey(activeChildId, committedFilters),
+    [activeChildId, committedFilters]
+  );
+
+  useEffect(() => {
+    const hasPendingSubmission =
+      lastCommitSource === 'submit' &&
+      pendingFocusSubmission !== null &&
+      pendingFocusSubmission.id > lastFocusedSubmissionRef.current;
+
+    if (!hasPendingSubmission) {
+      loadingSubmissionIdRef.current = null;
+      return;
+    }
+
+    const submittedSearchKey = getCanonicalSearchKey(
+      pendingFocusSubmission.childId,
+      pendingFocusSubmission.filters
+    );
+    const resultsMatchSubmission = activeSearchKey === submittedSearchKey;
+
+    if (!resultsMatchSubmission) {
+      if (loadingSubmissionIdRef.current === pendingFocusSubmission.id) {
+        loadingSubmissionIdRef.current = null;
+        clearPendingFocusSubmission(pendingFocusSubmission.id);
+      }
+      return;
+    }
+
+    if (eventsSearch.loading) {
+      loadingSubmissionIdRef.current = pendingFocusSubmission.id;
+      return;
+    }
+
+    if (resultsHeadingRef.current) {
+      lastFocusedSubmissionRef.current = pendingFocusSubmission.id;
+      loadingSubmissionIdRef.current = null;
+      clearPendingFocusSubmission(pendingFocusSubmission.id);
+      resultsHeadingRef.current.scrollIntoView?.({
+        behavior: 'smooth',
+        block: 'start',
+      });
+      resultsHeadingRef.current.focus({ preventScroll: true });
+    }
+  }, [
+    lastCommitSource,
+    pendingFocusSubmission,
+    activeSearchKey,
+    eventsSearch.loading,
+    eventsSearch.totalCount,
+    eventsSearch.error,
+    clearPendingFocusSubmission,
+  ]);
 
   // Predefined theme path notification state and dismissal
   const { visibleChildThemePath, dismissThemePathNotice } =
@@ -67,6 +150,7 @@ export const EventSearchResultsUiProvider: React.FC<
       error: eventsSearch.error,
       isSticky,
       searchFormRef,
+      resultsHeadingRef,
       focusChildSelector,
       visibleChildThemePath,
       dismissThemePathNotice,
@@ -85,6 +169,7 @@ export const EventSearchResultsUiProvider: React.FC<
       eventsSearch.error,
       isSticky,
       searchFormRef,
+      resultsHeadingRef,
       focusChildSelector,
       visibleChildThemePath,
       dismissThemePathNotice,

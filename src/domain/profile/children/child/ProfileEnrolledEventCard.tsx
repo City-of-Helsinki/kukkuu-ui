@@ -30,6 +30,7 @@ import styles from './profileEnrolledEventCard.module.scss';
 export interface ProfileEnrolledEventCardProps {
   childId: string;
   enrolment: InternalOrTicketSystemEnrolment;
+  headingLevel?: 'h5' | 'h6';
 }
 
 const getFormattedDateTime = (
@@ -90,7 +91,9 @@ const EnrolledEventMetadata: React.FC<{
 const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
   childId,
   enrolment,
+  headingLevel = 'h5',
 }) => {
+  const Heading = headingLevel;
   const { t, i18n } = useTranslation();
   const getPathname = useGetPathname();
   const [isUnenrolModalOpen, setIsUnenrolModalOpen] = useState(false);
@@ -137,9 +140,12 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
       <div className={styles.imageWrapper}>{eventImage}</div>
       <div className={styles.contentWrapper}>
         <div className={styles.headerRow}>
-          <h5 id={`enrolled-event-title-${enrolment.id}`} className={styles.title}>
+          <Heading
+            id={`enrolled-event-title-${enrolment.id}`}
+            className={styles.title}
+          >
             {event.name}
-          </h5>
+          </Heading>
           <div className={styles.badgeContainer}>
             <span
               className={classNames(badgeStyles.badge, badgeStyles.enrolledBadge)}

@@ -12,14 +12,19 @@ import styles from './childEventsSearch.module.scss';
  */
 export const EventSearchEmptyResults: React.FC = () => {
   const { t } = useTranslation();
-  const { activeChildName } = useEventSearchResultsUiContext();
+  const { activeChildName, resultsHeadingRef } =
+    useEventSearchResultsUiContext();
 
   return (
-    <output className={styles.emptyResultsWrapper}>
+    <div className={styles.emptyResultsWrapper}>
       <div className={styles.emptyIconCircle}>
         <IconFaceSad aria-hidden="true" className={styles.sadIcon} />
       </div>
-      <h2 className={styles.emptyHeading}>
+      <h2
+        ref={resultsHeadingRef as React.RefObject<HTMLHeadingElement>}
+        tabIndex={-1}
+        className={styles.emptyHeading}
+      >
         {t('search.results.noResultsForChild', {
           name: activeChildName,
         })}
@@ -27,7 +32,7 @@ export const EventSearchEmptyResults: React.FC = () => {
       <p className={styles.emptyAdvice}>
         {t('search.results.noResultsAdvice')}
       </p>
-    </output>
+    </div>
   );
 };
 

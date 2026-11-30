@@ -15,7 +15,7 @@ const NotFound: FunctionComponent = () => {
   return (
     <Container>
       <div className={styles.notFound}>
-        <h2>404</h2>
+        <h1>404</h1>
         <Icon src={publicSvgIconPaths['adultFace']} className={styles.icon} />
         <p>{t('notFound.text')}</p>
 

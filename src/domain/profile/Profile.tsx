@@ -143,7 +143,7 @@ const Profile = () => {
           description={heroDescription}
           isLoading={isCmsLoading}
         />
-        <Container role="main" className={styles.mainContainer}>
+        <Container className={styles.mainContainer}>
           <ProfileChildrenList />
           <ProfileGuardianSection profile={profile} />
         </Container>

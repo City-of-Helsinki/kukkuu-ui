@@ -29,7 +29,8 @@ const ProfileGuardianSection: React.FC<ProfileGuardianSectionProps> = ({
       <h2 id="guardian-heading" className={styles.heading}>
         {t('profile.guardian.heading')}
       </h2>
-      <Card border className={styles.card}>
+      {/* Override HDS Card's default role="region" since this card sits inside a named <section> */}
+      <Card border role={undefined} className={styles.card}>
         <IconUser
           size={IconSize.Large}
           className={styles.avatar}

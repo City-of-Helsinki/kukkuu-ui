@@ -18,7 +18,9 @@ const InfoWithIcon: React.FC<InfoWithIconProps> = ({
 }) => {
   return (
     <div className={classNames(styles.infoWithIcon, className)}>
-      <div className={styles.iconWrapper}>{icon}</div>
+      <div className={styles.iconWrapper} aria-hidden="true">
+        {icon}
+      </div>
       <div className={styles.iconTextWrapper}>
         {title && <h2 className={styles.title}>{title}</h2>}
         {children}

@@ -769,6 +769,9 @@ describe('ChildEventsSearch', () => {
     await waitFor(() => {
       expect(screen.getByText('2 hakutulosta')).toBeInTheDocument();
     });
+    expect(
+      screen.getByRole('heading', { level: 2, name: '2 hakutulosta' })
+    ).not.toHaveFocus();
 
     expect(screen.getByText('Vapaa tapahtuma')).toBeInTheDocument();
     expect(screen.getByText('Varattu tapahtuma')).toBeInTheDocument();
@@ -804,6 +807,11 @@ describe('ChildEventsSearch', () => {
     await waitFor(() => {
       expect(screen.getByText('1 hakutulos')).toBeInTheDocument();
     });
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { level: 2, name: '1 hakutulos' })
+      ).toHaveFocus();
+    });
     expect(screen.getByText('Vapaa tapahtuma')).toBeInTheDocument();
     expect(screen.queryByText('Varattu tapahtuma')).not.toBeInTheDocument();
 
@@ -827,6 +835,9 @@ describe('ChildEventsSearch', () => {
     await waitFor(() => {
       expect(screen.getByText('2 hakutulosta')).toBeInTheDocument();
     });
+    expect(
+      screen.getByRole('heading', { level: 2, name: '2 hakutulosta' })
+    ).not.toHaveFocus();
     expect(screen.getByText('Varattu tapahtuma')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', {

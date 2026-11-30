@@ -111,6 +111,7 @@ const ChildEventsSearchResults: React.FC = () => {
     loadMore,
     error,
     resultsAnnouncement,
+    resultsHeadingRef,
   } = useEventSearchResultsUiContext();
 
   if (error) {
@@ -133,7 +134,11 @@ const ChildEventsSearchResults: React.FC = () => {
       {totalCount > 0 ? (
         <>
           <div className={styles.resultsHeader}>
-            <h2 className={styles.resultsCount}>
+            <h2
+              ref={resultsHeadingRef as React.RefObject<HTMLHeadingElement>}
+              tabIndex={-1}
+              className={styles.resultsCount}
+            >
               {t('search.results.count', { count: totalCount })}
             </h2>
             <p className={styles.childSubheading}>

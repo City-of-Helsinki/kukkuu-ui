@@ -16,12 +16,24 @@ import type {
   EventSearchFilters,
 } from '../types/filterTypes';
 
+export type SearchCommitSource = 'submit' | 'direct' | null;
+
+export type PendingSearchFocusSubmission = {
+  id: number;
+  childId: string;
+  filters: EventSearchFilters;
+};
+
 export type UseSearchDraftSyncResult = {
   draftChildId: string;
   setDraftChildId: Dispatch<SetStateAction<string>>;
   draftFilters: EventSearchFilters;
   committedFilters: EventSearchFilters;
   submitButtonRef: RefObject<HTMLButtonElement | null>;
+  searchSubmissionCount: number;
+  lastCommitSource: SearchCommitSource;
+  pendingFocusSubmission: PendingSearchFocusSubmission | null;
+  clearPendingFocusSubmission: (submissionId?: number) => void;
   updateDraftFilter: <K extends EventSearchFilterKey>(
     key: K,
     value: EventSearchFilters[K]
@@ -46,6 +58,12 @@ export const useSearchDraftSync = (): UseSearchDraftSyncResult => {
   );
   const [draftFilters, setDraftFilters] =
     useState<EventSearchFilters>(committedFilters);
+  const [searchSubmissionCount, setSearchSubmissionCount] = useState(0);
+  const [lastCommitSource, setLastCommitSource] =
+    useState<SearchCommitSource>(null);
+  const [pendingFocusSubmission, setPendingFocusSubmission] =
+    useState<PendingSearchFocusSubmission | null>(null);
+  const submissionIdRef = useRef(0);
 
   // Reference to the main submit button, used as a focus fallback target for accessibility
   const submitButtonRef = useRef<HTMLButtonElement>(null);
@@ -79,13 +97,40 @@ export const useSearchDraftSync = (): UseSearchDraftSyncResult => {
     []
   );
 
+  const queueSubmitFocus = useCallback(
+    (childId: string, filters: EventSearchFilters) => {
+      const nextId = submissionIdRef.current + 1;
+      submissionIdRef.current = nextId;
+      setLastCommitSource('submit');
+      setSearchSubmissionCount(nextId);
+      setPendingFocusSubmission({
+        id: nextId,
+        childId,
+        filters,
+      });
+    },
+    []
+  );
+
+  const clearPendingFocusSubmission = useCallback((submissionId?: number) => {
+    setPendingFocusSubmission((current) => {
+      if (!current) return null;
+      if (submissionId !== undefined && current.id !== submissionId) {
+        return current;
+      }
+      return null;
+    });
+  }, []);
+
   /**
    * Commits filter updates to both draft state and URL parameters immediately.
-   * Reused across direct actions (badge removal, clear-all, and theme path banner).
+   * Reused across direct actions (badge removal and clear-all).
    */
   const commitDirectFilterChange = useCallback(
     (nextFilters: EventSearchFilters) => {
       setDraftFilters(nextFilters);
+      setLastCommitSource('direct');
+      setPendingFocusSubmission(null);
       commitSearchToUrl(activeChildId || draftChildId, nextFilters);
     },
     [activeChildId, commitSearchToUrl, draftChildId]
@@ -98,9 +143,17 @@ export const useSearchDraftSync = (): UseSearchDraftSyncResult => {
   const submitSearch = useCallback(
     (e?: FormEvent) => {
       e?.preventDefault();
+      const targetChildId = draftChildId || activeChildId || '';
       commitSearchToUrl(draftChildId, draftFilters);
+      queueSubmitFocus(targetChildId, draftFilters);
     },
-    [commitSearchToUrl, draftChildId, draftFilters]
+    [
+      activeChildId,
+      commitSearchToUrl,
+      draftChildId,
+      draftFilters,
+      queueSubmitFocus,
+    ]
   );
 
   /**
@@ -120,12 +173,22 @@ export const useSearchDraftSync = (): UseSearchDraftSyncResult => {
    */
   const applyThemePathFilter = useCallback(
     (slug: string) => {
-      commitDirectFilterChange({
+      const nextChildId = activeChildId || draftChildId || '';
+      const nextFilters: EventSearchFilters = {
         ...committedFilters,
         themePaths: [slug],
-      });
+      };
+      setDraftFilters(nextFilters);
+      commitSearchToUrl(nextChildId, nextFilters);
+      queueSubmitFocus(nextChildId, nextFilters);
     },
-    [commitDirectFilterChange, committedFilters]
+    [
+      activeChildId,
+      commitSearchToUrl,
+      committedFilters,
+      draftChildId,
+      queueSubmitFocus,
+    ]
   );
 
   return {
@@ -134,6 +197,10 @@ export const useSearchDraftSync = (): UseSearchDraftSyncResult => {
     draftFilters,
     committedFilters,
     submitButtonRef,
+    searchSubmissionCount,
+    lastCommitSource,
+    pendingFocusSubmission,
+    clearPendingFocusSubmission,
     updateDraftFilter,
     commitDirectFilterChange,
     submitSearch,

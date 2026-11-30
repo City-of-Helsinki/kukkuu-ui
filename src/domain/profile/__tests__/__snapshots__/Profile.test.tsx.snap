@@ -145,7 +145,6 @@ exports[`Profile > renders profile correctly 1`] = `
     </div>
     <div
       class="Container-module_container__Ob3K8 container_hds-container__Z01Eu _mainContainer_0a90d5"
-      role="main"
     >
       <section
         aria-labelledby="children-section-heading"
@@ -193,7 +192,6 @@ exports[`Profile > renders profile correctly 1`] = `
         </div>
         <div
           class="Card-module_card__s8cfC card_hds-card__3VROS Card-module_border__vQKf9 card_hds-card--border__olLTp _emptyStateCard_b3eb16"
-          role="region"
         >
           <h3
             class="_emptyTitle_b3eb16"
@@ -249,7 +247,6 @@ exports[`Profile > renders profile correctly 1`] = `
         </h2>
         <div
           class="Card-module_card__s8cfC card_hds-card__3VROS Card-module_border__vQKf9 card_hds-card--border__olLTp _card_251fdc"
-          role="region"
         >
           <svg
             aria-hidden="true"
