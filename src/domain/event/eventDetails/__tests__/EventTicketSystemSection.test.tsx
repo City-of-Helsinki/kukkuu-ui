@@ -201,8 +201,13 @@ describe('EventTicketSystemSection', () => {
     });
     await user.click(claimButton);
 
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(
+      /Valitettavasti salasanoja ei ole enää jäljellä/i
+    );
     expect(
-      await screen.findByText(/Valitettavasti salasanoja ei ole enää jäljellä/i)
+      screen.getByRole('heading', { level: 3, name: 'Tapahtui virhe' })
     ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sulje' })).toBeInTheDocument();
   });
 });

@@ -78,7 +78,12 @@ export const EventOccurrencesTableSection: React.FC<
 
         {event.enrolmentDeniedReason && !enrolmentInfo.isEnrolledInEvent && (
           <div className={styles.notificationWrapper}>
-            <Notification type="alert">
+            <Notification
+              type="alert"
+              notificationAriaLabel={t(
+                'consent.texts.ui.notificationAriaLabel'
+              )}
+            >
               {getEnrolmentDeniedNotice({
                 t,
                 enrolmentDeniedReason: event.enrolmentDeniedReason,

@@ -504,6 +504,7 @@
       "languagesMultiple": "Språk: {{languages}}"
     },
     "sidebar": {
+      "ariaLabel": "Evenemangets basuppgifter",
       "dateTitle": "Tidpunkt",
       "durationTitle": "Längd",
       "occurrencesCount": "{{count}} evenemangstider",
@@ -649,6 +650,7 @@
     "cimodeAriaOpen": "Översättningsverktyg, öppnar verktyget i skärmens nedre högra hörn",
     "cimodeHide": "Dölj översättningsverktyg",
     "cimodeTooltip": "Öppnar ett verktyg för att granska gränssnittets översättningsnycklar (CIMODE).",
+    "cimodeTooltipButtonLabel": "Mer information om översättningsverktyget",
     "cimodeTooltipLabel": "Mer information om översättningsverktyget"
   },
   "home": {
@@ -798,6 +800,7 @@
     }
   },
   "navbar": {
+    "primaryNavigationLabel": "Huvudnavigering",
     "menuButton": {
       "label": "Meny"
     },
@@ -1175,6 +1178,8 @@
       "themePathLabel": "Temastig",
       "themePathPlaceholder": "Välj temastig",
       "themePathTooltip": "Temastigen grupperar evenemang enligt ett visst tema för barnets åldersgrupp.",
+      "themePathTooltipButtonLabel": "Mer information om temastigar",
+      "themePathTooltipLabel": "Temastig",
       "dateLabel": "Evenemang från och med",
       "datePlaceholder": "Välj datum",
       "dateFilterBadge": "Från {{date}}",

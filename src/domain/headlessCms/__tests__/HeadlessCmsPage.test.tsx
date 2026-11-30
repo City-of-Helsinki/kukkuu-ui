@@ -129,7 +129,7 @@ describe('<HeadlessCmsPage />', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { level: 2, name: '404' })
+        screen.getByRole('heading', { level: 1, name: '404' })
       ).toBeInTheDocument();
     });
     expect(

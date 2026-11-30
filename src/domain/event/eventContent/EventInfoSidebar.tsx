@@ -358,6 +358,7 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   event,
   occurrences = [],
 }) => {
+  const { t } = useTranslation();
   const uniqueVenues = useMemo(
     () => extractUniqueVenues(null, occurrences),
     [occurrences]
@@ -374,7 +375,10 @@ export const EventInfoSidebar: React.FC<EventInfoSidebarProps> = ({
   );
 
   return (
-    <aside className={styles.sidebar}>
+    <aside
+      className={styles.sidebar}
+      aria-label={t('event.sidebar.ariaLabel')}
+    >
       <div className={styles.sidebarContent}>
         {isExternal && event.ticketSystem ? (
           <EventSidebarTicketSystemInfo ticketSystem={event.ticketSystem} />

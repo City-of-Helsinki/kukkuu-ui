@@ -67,7 +67,7 @@ export default function useRHHCConfig(): Config {
         Head: ({ children }) => <PageMeta>{children}</PageMeta>,
       },
       copy: {
-        breadcrumbNavigationLabel: '', // t('common.breadcrumbNavigationLabel'),
+        breadcrumbNavigationLabel: t('common.breadcrumbNavigationLabel'),
         breadcrumbListLabel: t('common.breadcrumbListLabel'),
         menuButtonLabel: t('common.menuButtonLabel'),
         menuToggleAriaLabel: t('common.menuToggleAriaLabel'),

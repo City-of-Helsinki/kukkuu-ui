@@ -238,7 +238,10 @@ export const EventTicketSystemSection: React.FC<
     if (event.enrolmentDeniedReason) {
       return (
         <div className={styles.notificationWrapper}>
-          <Notification type="alert">
+          <Notification
+            type="alert"
+            notificationAriaLabel={t('consent.texts.ui.notificationAriaLabel')}
+          >
             {getEnrolmentDeniedNotice({
               t,
               enrolmentDeniedReason: event.enrolmentDeniedReason,
@@ -293,9 +296,14 @@ export const EventTicketSystemSection: React.FC<
         </p>
 
         {assignError && (
-          <div className={styles.notificationWrapper}>
+          <div role="alert" className={styles.notificationWrapper}>
             <Notification
               type="error"
+              headingLevel={3}
+              dismissible
+              notificationAriaLabel={t(
+                'consent.texts.ui.notificationAriaLabel'
+              )}
               label={t('common.error.title', 'Virhe')}
               closeButtonLabelText={t('common.close', 'Sulje')}
               onClose={() => setAssignError(null)}
@@ -306,9 +314,13 @@ export const EventTicketSystemSection: React.FC<
         )}
 
         {freePasswordsError && (
-          <div className={styles.notificationWrapper}>
+          <div role="alert" className={styles.notificationWrapper}>
             <Notification
               type="alert"
+              headingLevel={3}
+              notificationAriaLabel={t(
+                'consent.texts.ui.notificationAriaLabel'
+              )}
               label={t('common.error.title', 'Virhe')}
             >
               {freePasswordsError.message}

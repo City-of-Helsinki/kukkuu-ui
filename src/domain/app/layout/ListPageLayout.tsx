@@ -38,7 +38,7 @@ function ListPageLayout({
         </div>
       )}
       <div className={styles.wrapper}>
-        <Container role="main" className={styles.container}>
+        <Container className={styles.container}>
           {children}
         </Container>
       </div>

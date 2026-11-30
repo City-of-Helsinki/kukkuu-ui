@@ -60,9 +60,9 @@ exports[`Footer matches snapshot 1`] = `
       >
         <button
           aria-expanded="false"
-          aria-label="Tooltip"
+          aria-label="Lisätietoa käännöstyökalusta"
           class="Tooltip-module_button__MvCgA _tooltipButton_21cae1"
-          title="Tooltip"
+          title="Lisätietoa käännöstyökalusta"
           type="button"
         >
           <span
