@@ -128,6 +128,14 @@ export const EventHero: React.FC<EventHeroProps> = ({
 
   const DateIcon = IconCalendar;
 
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+      el.focus({ preventScroll: true });
+    }
+  };
+
   const renderExternalActions = () => {
     if (isEnrolled) {
       return (
@@ -135,11 +143,7 @@ export const EventHero: React.FC<EventHeroProps> = ({
           <Button
             variant="primary"
             theme={ButtonPresetTheme.Black}
-            onClick={() => {
-              document
-                .getElementById('ticket-system-section')
-                ?.scrollIntoView({ behavior: 'smooth' });
-            }}
+            onClick={() => scrollToSection('ticket-system-section')}
           >
             {t('event.hero.viewPasswordButton')}
           </Button>
@@ -161,13 +165,8 @@ export const EventHero: React.FC<EventHeroProps> = ({
       <Button
         variant="primary"
         theme={ButtonPresetTheme.Black}
-        role="link"
         iconEnd={<IconArrowDown aria-hidden="true" />}
-        onClick={() => {
-          document
-            .getElementById('ticket-system-section')
-            ?.scrollIntoView({ behavior: 'smooth' });
-        }}
+        onClick={() => scrollToSection('ticket-system-section')}
       >
         {t('event.hero.claimPasswordButton')}
       </Button>
@@ -182,6 +181,10 @@ export const EventHero: React.FC<EventHeroProps> = ({
             variant="danger"
             iconStart={<IconTrash aria-hidden="true" />}
             disabled={!canUnenrol}
+            aria-haspopup="dialog"
+            aria-label={t('event.hero.cancelEnrolmentAriaLabel', {
+              eventName: event.name,
+            })}
             onClick={() => setIsUnenrolModalOpen(true)}
           >
             {t(
@@ -193,9 +196,7 @@ export const EventHero: React.FC<EventHeroProps> = ({
             href="#occurrences-table"
             onClick={(e) => {
               e.preventDefault();
-              document
-                .getElementById('occurrences-table')
-                ?.scrollIntoView({ behavior: 'smooth' });
+              scrollToSection('occurrences-table');
             }}
             className={styles.viewAllLink}
           >
@@ -212,13 +213,8 @@ export const EventHero: React.FC<EventHeroProps> = ({
       <Button
         variant="primary"
         theme={ButtonPresetTheme.Black}
-        role="link"
         iconEnd={<IconArrowDown aria-hidden="true" />}
-        onClick={() => {
-          document
-            .getElementById('occurrences-table')
-            ?.scrollIntoView({ behavior: 'smooth' });
-        }}
+        onClick={() => scrollToSection('occurrences-table')}
       >
         {t('event.hero.viewOccurrencesButton')}
       </Button>

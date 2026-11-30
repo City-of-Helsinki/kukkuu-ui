@@ -103,7 +103,7 @@ function renderRegistrationForm(props = {}) {
 }
 
 const getAddChildButton = () =>
-  screen.getByRole('button', { name: 'Lisää lapsi' });
+  screen.getByRole('button', { name: /Lisää lapsi/i });
 const getSubmitButton = () =>
   screen.getByRole('button', { name: 'Ilmoittaudu mukaan' });
 
@@ -178,7 +178,20 @@ describe('RegistrationForm', () => {
     it('renders the add child button', async () => {
       renderRegistrationForm();
       await screen.findByTestId(FORM_TESTID);
-      expect(getAddChildButton()).toBeInTheDocument();
+      const addChildButton = getAddChildButton();
+      expect(addChildButton).toBeInTheDocument();
+      expect(addChildButton).toHaveAttribute('aria-haspopup', 'dialog');
+    });
+
+    it('exposes clean accessible name on agree checkbox without raw markup placeholders', async () => {
+      renderRegistrationForm();
+      await screen.findByTestId(FORM_TESTID);
+      const agreeCheckbox = screen.getByRole('checkbox', {
+        name: /Olen tutustunut tämän palvelun rekisteriselosteeseen/i,
+      });
+      expect(agreeCheckbox).toBeInTheDocument();
+      expect(agreeCheckbox).not.toHaveAttribute('aria-label');
+      expect(agreeCheckbox).toHaveAttribute('aria-labelledby', 'agree-label');
     });
 
     it('renders the submit button', async () => {

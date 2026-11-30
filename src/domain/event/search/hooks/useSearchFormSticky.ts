@@ -32,7 +32,7 @@ export const useSearchFormSticky = (
         block: 'start',
       });
       const selectorButton = searchFormRef.current.querySelector<HTMLElement>(
-        '#child-selector, button[id*="child-selector"]'
+        'button[id*="child-selector"], #child-selector-main-button'
       );
       if (selectorButton) {
         selectorButton.focus();

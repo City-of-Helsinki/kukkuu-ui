@@ -38,5 +38,34 @@ describe('useSearchFormSticky', () => {
     });
     expect(focusSpy).toHaveBeenCalled();
   });
+
+  it('focuses the interactive button inside HDS Select rather than the outer container div', () => {
+    const { result } = renderHook(() => useSearchFormSticky());
+
+    const mockForm = document.createElement('form');
+    const wrapperDiv = document.createElement('div');
+    wrapperDiv.id = 'child-selector';
+    wrapperDiv.tabIndex = -1;
+    const innerButton = document.createElement('button');
+    innerButton.id = 'child-selector-main-button';
+    wrapperDiv.appendChild(innerButton);
+    mockForm.appendChild(wrapperDiv);
+
+    mockForm.scrollIntoView = vi.fn();
+    const divFocusSpy = vi.spyOn(wrapperDiv, 'focus');
+    const buttonFocusSpy = vi.spyOn(innerButton, 'focus');
+
+    (
+      result.current
+        .searchFormRef as React.MutableRefObject<HTMLFormElement | null>
+    ).current = mockForm;
+
+    act(() => {
+      result.current.focusChildSelector();
+    });
+
+    expect(buttonFocusSpy).toHaveBeenCalled();
+    expect(divFocusSpy).not.toHaveBeenCalled();
+  });
 });
 

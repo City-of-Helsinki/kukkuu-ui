@@ -79,9 +79,11 @@ export const EventSidebarOccurrencesInfo: React.FC<
       onViewOccurrences();
       return;
     }
-    document
-      .getElementById('occurrences-table')
-      ?.scrollIntoView({ behavior: 'smooth' });
+    const target = document.getElementById('occurrences-table');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+      target.focus({ preventScroll: true });
+    }
   };
 
   const formattedDateTime = formatEventHeroDateTime({
@@ -132,9 +134,11 @@ export const EventSidebarTicketSystemInfo: React.FC<
   const { t } = useTranslation();
 
   const handleScrollToTicketSystem = () => {
-    document
-      .getElementById('ticket-system-section')
-      ?.scrollIntoView({ behavior: 'smooth' });
+    const target = document.getElementById('ticket-system-section');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+      target.focus({ preventScroll: true });
+    }
   };
 
   const providerLabel = (() => {

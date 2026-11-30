@@ -43,8 +43,13 @@ export const EventOccurrencesDesktopTable: React.FC<
   onVenueInfoClick,
 }) => {
   return (
-    <div className={styles.tableWrapper}>
-      <table className={styles.table}>
+    <section
+      className={styles.tableWrapper}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+      aria-labelledby="occurrences-table"
+    >
+      <table className={styles.table} aria-labelledby="occurrences-table">
         <thead>
           <tr className={styles.headerRow}>
             {columns.map((column) => (
@@ -77,7 +82,7 @@ export const EventOccurrencesDesktopTable: React.FC<
           ))}
         </tbody>
       </table>
-    </div>
+    </section>
   );
 };
 

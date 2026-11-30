@@ -194,7 +194,7 @@ describe('EventHero', () => {
     expect(
       screen.getByText('4.10.2026 – 18.10.2026 (2 tapahtuma-aikaa)')
     ).toBeInTheDocument();
-    const viewButton = screen.getByRole('link', {
+    const viewButton = screen.getByRole('button', {
       name: 'Katso tapahtuma-ajat ja ilmoittaudu',
     });
     expect(viewButton).toBeInTheDocument();
@@ -259,9 +259,10 @@ describe('EventHero', () => {
 
     expect(screen.getByText('Ilmoittautunut')).toBeInTheDocument();
     const cancelButton = screen.getByRole('button', {
-      name: 'Peruuta ilmoittautuminen',
+      name: /peruuta ilmoittautuminen tapahtumaan sirkusseikkailu/i,
     });
     expect(cancelButton).toBeInTheDocument();
+    expect(cancelButton).toHaveAttribute('aria-haspopup', 'dialog');
     expect(
       screen.getByRole('link', { name: 'Katso kaikki ajankohdat' })
     ).toBeInTheDocument();
@@ -297,7 +298,7 @@ describe('EventHero', () => {
       />
     );
 
-    const claimButton = screen.getByRole('link', {
+    const claimButton = screen.getByRole('button', {
       name: /lunasta salasana/i,
     });
     expect(claimButton).toBeInTheDocument();

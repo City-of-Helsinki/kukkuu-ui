@@ -71,6 +71,7 @@
     "form": {
       "modal": {
         "add": {
+          "ariaLabel": "Add child. Opens a dialog.",
           "label": "Add child",
           "text": "Add child"
         },
@@ -202,7 +203,7 @@
       "heading": "Guardian",
       "edit": {
         "buttonText": "Edit details",
-        "ariaLabel": "Edit guardian details. Opens a dialog."
+        "ariaLabel": "Edit details: guardian. Opens a dialog."
       }
     },
     "common": {
@@ -235,6 +236,7 @@
             "heading": "Are you sure you want to delete the child's information?",
             "text": "By removing the child's information you will stop receiving invites to events."
           },
+          "ariaLabel": "Remove child profile. Opens a dialog.",
           "text": "Remove child profile"
         },
         "edit": {
@@ -303,6 +305,7 @@
       "invitationLetter": {
         "readButton": "Read invitation letter",
         "readButtonAriaLabel": "Read invitation letter for season {{eventGroupName}}. Opens a dialog.",
+        "readButtonDefaultAriaLabel": "Read invitation letter. Opens a dialog.",
         "missingTooltip": "The invitation letter is not available yet.",
         "modal": {
           "title": "Invitation letter: {{eventGroupName}}",
@@ -491,6 +494,7 @@
       "viewPasswordButton": "View password",
       "enrolledBadge": "Enrolled",
       "cancelEnrolmentButton": "Cancel enrolment",
+      "cancelEnrolmentAriaLabel": "Cancel enrolment for event {{eventName}}. Opens a dialog.",
       "viewAllOccurrencesLink": "View all event times",
       "dateRangeWithCount": "{{dateRange}} ({{count}} occurrences)",
       "dateRangeWithCount_one": "{{dateRange}} ({{count}} occurrence)",
@@ -548,13 +552,20 @@
       "speechlessAriaLabel": "Speechless performance",
       "close": "Close",
       "venueAddressAriaLabel": "Show address: {{address}}",
-      "venueInfoAriaLabel": "Show venue details: {{venue}}",
+      "venueInfoAriaLabel": "{{venue}}, show venue details. Opens a dialog.",
       "enrolButton": "Enrol",
+      "enrolButtonAriaLabel": "Enrol, {{dateTime}}. Opens a dialog.",
+      "enrolExternalButtonAriaLabel": "Enrol, {{dateTime}}",
       "showEnrolmentButton": "View details",
+      "showEnrolmentButtonAriaLabel": "View details, {{dateTime}}. Opens a dialog.",
       "cancelButton": "Cancel",
       "alreadyEnrolledOther": "Enrolled in another event time",
+      "alreadyEnrolledOtherAriaLabel": "Enrol, {{dateTime}} – enrolled in another event time",
+      "alreadyEnrolledOtherAriaLabelNoDate": "Enrol – enrolled in another event time",
       "subscribeNotificationButton": "Subscribe to notifications",
+      "subscribeNotificationButtonAriaLabel": "Subscribe to notifications, {{dateTime}}. Opens a dialog.",
       "cancelNotificationSubscription": "Cancel notification subscription",
+      "cancelNotificationSubscriptionAriaLabel": "Cancel notification subscription, {{dateTime}}",
       "action": "Action",
       "noOccurrences": "No upcoming event times available."
     },

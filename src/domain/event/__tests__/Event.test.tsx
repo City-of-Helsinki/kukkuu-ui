@@ -195,7 +195,7 @@ describe('Event', () => {
       expect(screen.getByText('Osallistujat')).toBeInTheDocument();
 
       expect(
-        screen.getByRole('link', {
+        screen.getByRole('button', {
           name: 'Katso tapahtuma-ajat ja ilmoittaudu',
         })
       ).toBeInTheDocument();
@@ -284,7 +284,7 @@ describe('Event', () => {
       await waitForLoadingToFinish();
 
       expect(
-        screen.getByRole('link', {
+        screen.getByRole('button', {
           name: 'Katso tapahtuma-ajat ja ilmoittaudu',
         })
       ).toBeInTheDocument();
