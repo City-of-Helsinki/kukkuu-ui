@@ -5,7 +5,7 @@ import {
   PageSection,
 } from '@city-of-helsinki/react-helsinki-headless-cms';
 
-import Paragraph from '../../../common/components/paragraph/Paragraph';
+import RichText from '../../../common/components/richText/RichText';
 import EventInfoSidebar, {
   EventSidebarEvent,
   EventSidebarOccurrence,
@@ -39,7 +39,7 @@ export const EventContent: React.FC<EventContentProps> = ({
                   {t('event.description.title')}
                 </h2>
                 <div className={styles.description}>
-                  <Paragraph text={event.description} />
+                  <RichText text={event.description} />
                 </div>
               </div>
             )}

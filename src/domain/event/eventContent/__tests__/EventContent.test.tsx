@@ -36,4 +36,37 @@ describe('EventContent', () => {
 
     expect(screen.getByTestId('custom-child')).toBeInTheDocument();
   });
+
+  it('renders HTML links in event description as clickable link elements', () => {
+    render(
+      <EventContent
+        event={{
+          ...baseEvent,
+          description:
+            '<p>Lisätietoja <a href="https://example.com/info">tapahtumasivulta</a>.</p>',
+        }}
+      />
+    );
+
+    expect(
+      screen.getByRole('link', { name: /tapahtumasivulta/ })
+    ).toHaveAttribute('href', 'https://example.com/info');
+  });
+
+  it('renders bare URLs in plain-text event description as clickable link elements', () => {
+    render(
+      <EventContent
+        event={{
+          ...baseEvent,
+          description: 'Lisätietoja osoitteesta https://example.com/details.',
+        }}
+      />
+    );
+
+    const link = screen.getByRole('link', {
+      name: /https:\/\/example\.com\/details/,
+    });
+    expect(link).toHaveAttribute('href', 'https://example.com/details');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
 });
