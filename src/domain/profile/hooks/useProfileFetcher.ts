@@ -77,7 +77,9 @@ function useProfileFetcher({
     }
   }, [data, onSuccessForRedux, setProfileToContext]);
 
-  const isLoading = Boolean(loginInProgress || (loading && !isFullyCalled));
+  // Only report loading before the initial profile fetch has completed so that
+  // background silent token renewals or refetches do not unmount the active page.
+  const isLoading = Boolean(!isFullyCalled && (loginInProgress || loading));
 
   // Fetch the profile information from the Kukkuu API
   // when the login provider has authenticated successfully to serve the API tokens.
