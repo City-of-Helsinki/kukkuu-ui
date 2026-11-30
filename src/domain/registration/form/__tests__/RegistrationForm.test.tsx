@@ -199,6 +199,104 @@ describe('RegistrationForm', () => {
       await screen.findByTestId(FORM_TESTID);
       expect(getSubmitButton()).toBeInTheDocument();
     });
+
+    it('sets noValidate and proper autocomplete attributes on guardian inputs', async () => {
+      renderRegistrationForm();
+      const form = await screen.findByTestId(FORM_TESTID);
+      expect(form).toHaveAttribute('novalidate');
+      expect(screen.getByLabelText(/Sähköpostiosoite/i)).toHaveAttribute(
+        'autocomplete',
+        'email'
+      );
+      expect(screen.getByLabelText(/Puhelinnumero/i)).toHaveAttribute(
+        'autocomplete',
+        'tel'
+      );
+      expect(screen.getByLabelText(/^Etunimi/i)).toHaveAttribute(
+        'autocomplete',
+        'given-name'
+      );
+      expect(screen.getByLabelText(/Sukunimi/i)).toHaveAttribute(
+        'autocomplete',
+        'family-name'
+      );
+    });
+
+    it('links validation errors with aria-invalid and aria-describedby on invalid submit', async () => {
+      const user = userEvent.setup();
+      renderRegistrationForm();
+      await screen.findByTestId(FORM_TESTID);
+
+      await user.click(getSubmitButton());
+
+      const phoneInput = screen.getByLabelText(/Puhelinnumero/i);
+      await waitFor(() => {
+        expect(phoneInput).toHaveAttribute('aria-invalid', 'true');
+      });
+      expect(phoneInput).toHaveAttribute(
+        'aria-describedby',
+        expect.stringContaining('guardian.phoneNumber-error')
+      );
+
+      const agreeCheckbox = screen.getByRole('checkbox', {
+        name: /Olen tutustunut tämän palvelun rekisteriselosteeseen/i,
+      });
+      expect(agreeCheckbox).toHaveAttribute('aria-invalid', 'true');
+      expect(agreeCheckbox).toHaveAttribute('aria-describedby', 'agree-error');
+      const agreeError = document.getElementById('agree-error');
+      expect(agreeError).toBeInTheDocument();
+      expect(agreeError).toHaveAttribute('role', 'alert');
+      expect(document.getElementById('children[0].name')).toHaveFocus();
+    });
+
+    it('focuses the agree checkbox and announces error when only agree is unchecked on submit', async () => {
+      mockUseOidcClient.mockReturnValue({
+        getUser: () => ({
+          profile: {
+            email: 'test@example.com',
+            given_name: 'Test',
+            family_name: 'User',
+          },
+        }),
+        isAuthenticated: () => false,
+        isRenewing: () => false,
+        logout: vi.fn(),
+      });
+
+      store.dispatch(
+        setFormValues({
+          ...store.getState().registration.formValues,
+          children: [validChild],
+          guardian: {
+            email: '',
+            firstName: 'Test',
+            lastName: 'User',
+            phoneNumber: '0501234567',
+            languagesSpokenAtHome: [],
+            hasAcceptedCommunication: true,
+          },
+          agree: false,
+        })
+      );
+
+      const user = userEvent.setup();
+      renderRegistrationForm();
+      await screen.findByTestId(FORM_TESTID);
+
+      await user.click(getSubmitButton());
+
+      const agreeCheckbox = screen.getByRole('checkbox', {
+        name: /Olen tutustunut tämän palvelun rekisteriselosteeseen/i,
+      });
+      await waitFor(() => {
+        expect(agreeCheckbox).toHaveFocus();
+      });
+      expect(agreeCheckbox).toHaveAttribute('aria-invalid', 'true');
+      expect(document.getElementById('agree-error')).toHaveAttribute(
+        'role',
+        'alert'
+      );
+    });
   });
 
   describe('interactions', () => {

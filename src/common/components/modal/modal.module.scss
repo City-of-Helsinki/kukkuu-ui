@@ -11,8 +11,13 @@ $modalWidthLg: 800px;
   background-color: variables.$color-white;
   margin: auto;
 
-  &:focus {
+  &:focus:not(:focus-visible) {
     outline: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-focus-outline);
+    outline-offset: 2px;
   }
 
   // Make tab-key jump between fields

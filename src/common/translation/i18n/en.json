@@ -127,7 +127,9 @@
     "form": {
       "leave": {
         "warning": {
-          "text": "Are you sure you want to leave the site? You will lose all unsaved data."
+          "title": "Leave this page?",
+          "text": "Are you sure you want to leave the site? You will lose all unsaved data.",
+          "confirm": "Leave page"
         }
       }
     },
@@ -296,6 +298,7 @@
       "cancelEnrolmentAriaLabel": "Cancel enrollment for event {{eventName}}. Opens a dialog.",
       "cancelDisabledTooltip": "Enrollment can no longer be cancelled online as the event start time is too close.",
       "readMoreButton": "Read more",
+      "readMoreButtonAriaLabel": "Read more: {{eventName}}",
       "enrolled": {
         "heading": "Your upcoming events"
       },
@@ -1018,6 +1021,10 @@
     "general": {
       "required": "Mandatory field"
     },
+    "phoneNumber": {
+      "maxLength": "Telephone number can be at most 20 characters",
+      "minLength": "Telephone number must be at least 5 characters"
+    },
     "postalCode": {
       "invalidFormat": "Invalid format"
     }
@@ -1219,6 +1226,7 @@
     "card": {
       "enrolButton": "Enrol",
       "readMoreButton": "Read more",
+      "readMoreButtonAriaLabel": "Read more: {{eventName}}",
       "readMoreAndEnrolButton": "Read more and enrol",
       "languages": "Languages: {{languages}}",
       "dateRangeWithCount": "{{dateRange}} ({{count}} occurrences)",

@@ -256,6 +256,9 @@ export const EventSidebarLocationInfo: React.FC<
                     className={styles.mapLink}
                   >
                     <span>{t('event.sidebar.openMap')}</span>
+                    <span className="visually-hidden">
+                      {`. ${t('common.openInNewTabAriaLabel')}`}
+                    </span>
                     <IconLinkExternal
                       size={IconSize.ExtraSmall}
                       aria-hidden="true"

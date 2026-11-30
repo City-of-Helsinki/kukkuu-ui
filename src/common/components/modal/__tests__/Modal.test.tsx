@@ -68,3 +68,38 @@ it('omits mandatory field legend when asked to', async () => {
     screen.queryByTestId('mandatory-field-legend')
   ).not.toBeInTheDocument();
 });
+
+it('associates dialog accessible name via aria-labelledby when heading is shown', async () => {
+  render(
+    <Modal isOpen={true} label="Visible Heading" toggleModal={vi.fn()}>
+      foo
+    </Modal>
+  );
+
+  const dialog = await screen.findByRole('dialog', { name: 'Visible Heading' });
+  const heading = screen.getByRole('heading', {
+    level: 2,
+    name: 'Visible Heading',
+  });
+  expect(dialog).toHaveAttribute('aria-labelledby', heading.id);
+  expect(dialog).not.toHaveAttribute('aria-label');
+});
+
+it('falls back to aria-label when showHeading is false', async () => {
+  render(
+    <Modal
+      isOpen={true}
+      label="Hidden Heading Label"
+      showHeading={false}
+      toggleModal={vi.fn()}
+    >
+      foo
+    </Modal>
+  );
+
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Hidden Heading Label',
+  });
+  expect(dialog).toHaveAttribute('aria-label', 'Hidden Heading Label');
+  expect(dialog).not.toHaveAttribute('aria-labelledby');
+});

@@ -42,7 +42,8 @@ const schema = yup.object().shape({
   phoneNumber: yup
     .string()
     .required('validation.general.required')
-    .max(255, 'validation.maxLength'),
+    .min(5, 'validation.phoneNumber.minLength')
+    .max(20, 'validation.phoneNumber.maxLength'),
   language: yup
     .string()
     .required('validation.general.required')
@@ -135,14 +136,15 @@ export default function EditMyProfileForm({
       validationSchema={schema}
     >
       {({ isSubmitting }: FormikProps<UpdateMyProfileMutationInput>) => (
-        <Form id="editProfileForm">
+        <Form id="editProfileForm" noValidate>
           <FormikTextInput
             className={styles.formField}
             id="phoneNumber"
             name="phoneNumber"
             type="tel"
+            autoComplete="tel"
             minLength={5}
-            maxLength={255}
+            maxLength={20}
             required={true}
             label={t('registration.form.guardian.phoneNumber.input.label')}
             placeholder={t(
@@ -152,6 +154,7 @@ export default function EditMyProfileForm({
           <FormikTextInput
             className={styles.formField}
             type="text"
+            autoComplete="given-name"
             required={true}
             id="firstName"
             name="firstName"
@@ -163,6 +166,7 @@ export default function EditMyProfileForm({
           <FormikTextInput
             className={styles.formField}
             type="text"
+            autoComplete="family-name"
             required={true}
             id="lastName"
             name="lastName"

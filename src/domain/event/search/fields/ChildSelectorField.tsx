@@ -16,8 +16,8 @@ export const ChildSelectorField: React.FC = () => {
     useEventSearchFormContext();
 
   // HDS Select 6.x forwards `aria-describedby` to the surrounding container
-  // element instead of the combobox button. Attach it to the button as well so
-  // screen readers announce the description when the selector receives focus.
+  // element instead of the combobox button. Attach it directly to the button
+  // so screen readers announce the description when the selector receives focus.
   const childSelectRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     childSelectRef.current?.setAttribute(
@@ -37,7 +37,6 @@ export const ChildSelectorField: React.FC = () => {
         ref={childSelectRef}
         id="child-selector"
         icon={<IconUser aria-hidden="true" />}
-        aria-describedby="child-selector-description"
         required
         options={childrenOptions}
         value={selectedChildOptions}

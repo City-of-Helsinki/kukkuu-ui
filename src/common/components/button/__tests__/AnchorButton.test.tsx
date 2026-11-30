@@ -42,4 +42,26 @@ describe('AnchorButton', () => {
     render(<AnchorButton data-testid="test-button">Test Button</AnchorButton>);
     expect(screen.getByTestId('test-button')).toBeInTheDocument();
   });
+
+  it('renders valid inline markup, rel, and merged aria-label when openInNewTab is true', () => {
+    render(
+      <AnchorButton
+        href="https://example.com"
+        variant="primary"
+        openInNewTab
+        aria-label="Custom external label"
+      >
+        Visible Text
+      </AnchorButton>
+    );
+
+    const link = screen.getByRole('link', {
+      name: 'Custom external label. Avautuu uudessa välilehdessä',
+    });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link).not.toHaveAttribute('variant');
+    expect(link.querySelector('div')).toBeNull();
+    expect(link.querySelector('span[aria-hidden="true"]')).toBeInTheDocument();
+  });
 });

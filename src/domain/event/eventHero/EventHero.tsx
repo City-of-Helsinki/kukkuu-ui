@@ -225,6 +225,10 @@ export const EventHero: React.FC<EventHeroProps> = ({
     return isExternal ? renderExternalActions() : renderInternalActions();
   };
 
+  const imageAccessibilityProps = event.imageAltText
+    ? { role: 'img' as const, 'aria-label': event.imageAltText }
+    : { 'aria-hidden': true as const };
+
   return (
     <PageSection
       korosBottom
@@ -241,8 +245,7 @@ export const EventHero: React.FC<EventHeroProps> = ({
                   className={styles.image}
                   id={`event-background-${event.id}`}
                   url={event.image}
-                  role="img"
-                  aria-label={event.imageAltText || event.name || ''}
+                  {...imageAccessibilityProps}
                 />
               ) : (
                 <PlaceholderImage />
