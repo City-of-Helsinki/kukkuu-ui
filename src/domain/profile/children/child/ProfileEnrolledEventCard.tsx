@@ -1,5 +1,6 @@
 import React, { useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import classNames from 'classnames';
 import {
   ButtonPresetTheme,
   Card,
@@ -9,7 +10,6 @@ import {
   IconLocation,
   IconTrash,
   IconSize,
-  StatusLabel,
 } from 'hds-react';
 
 import Button from '../../../../common/components/button/Button';
@@ -24,6 +24,7 @@ import { useOccurrenceFeatures } from '../../../event/hooks/useOccurrenceFeature
 import UnenrolModal from '../../../event/modal/UnenrolModal';
 import useGetPathname from '../../../../common/route/utils/useGetPathname';
 import { InternalOrTicketSystemEnrolment } from '../../../child/types/ChildByIdQueryTypes';
+import badgeStyles from '../../../event/components/eventBadges.module.scss';
 import styles from './profileEnrolledEventCard.module.scss';
 
 export interface ProfileEnrolledEventCardProps {
@@ -140,13 +141,13 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
             {event.name}
           </h5>
           <div className={styles.badgeContainer}>
-            <StatusLabel
-              type="alert"
-              iconStart={<IconCheck aria-hidden="true" />}
-              className={styles.enrolledBadge}
+            <span
+              className={classNames(badgeStyles.badge, badgeStyles.enrolledBadge)}
+              data-testid="profile-enrolled-badge"
             >
-              {t('profile.events.enrolledBadge')}
-            </StatusLabel>
+              <IconCheck aria-hidden="true" className={badgeStyles.badgeIcon} />
+              <span>{t('profile.events.enrolledBadge')}</span>
+            </span>
           </div>
         </div>
 
