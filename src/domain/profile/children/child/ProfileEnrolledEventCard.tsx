@@ -167,7 +167,8 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
           {isInternal && occurrence && (
             <div className={styles.cancelButtonWrapper}>
               <Button
-                variant="danger"
+                variant="supplementary"
+                className={styles.cancelButton}
                 iconStart={<IconTrash aria-hidden="true" />}
                 disabled={!canUnenrol}
                 aria-haspopup="dialog"
@@ -187,7 +188,12 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
             </div>
           )}
 
-          <LinkButton to={readMoreUrl} variant="secondary" theme={ButtonPresetTheme.Black}>
+          <LinkButton
+            to={readMoreUrl}
+            variant="secondary"
+            theme={ButtonPresetTheme.Black}
+            className={styles.readMoreButton}
+          >
             {t('profile.events.readMoreButton')}
           </LinkButton>
         </div>

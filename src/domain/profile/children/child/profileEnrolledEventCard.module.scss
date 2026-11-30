@@ -109,11 +109,42 @@
   gap: var(--spacing-s);
   margin-top: auto;
   padding-top: var(--spacing-xs);
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .cancelButtonWrapper {
   display: inline-flex;
   flex-direction: column;
+
+  @media (max-width: 640px) {
+    width: 100%;
+  }
+}
+
+.cancelButton {
+  // Triple class specificity to override HDS Button's 2-class theme+variant selector
+  &.cancelButton.cancelButton:not(:disabled) {
+    --color: var(--color-error);
+    --color-hover: var(--color-error-dark);
+    --background-color-hover: var(--color-error-light);
+    color: var(--color-error);
+  }
+
+  @media (max-width: 640px) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.readMoreButton {
+  @media (max-width: 640px) {
+    width: 100%;
+    box-sizing: border-box;
+  }
 }
 
 .cancelDisabledText {
