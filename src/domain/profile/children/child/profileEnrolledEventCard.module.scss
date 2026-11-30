@@ -110,11 +110,28 @@
   gap: var(--spacing-s);
   margin-top: auto;
   padding-top: var(--spacing-xs);
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .cancelButtonWrapper {
   display: inline-flex;
   flex-direction: column;
+
+  @media (max-width: 640px) {
+    width: 100%;
+  }
+}
+
+.cancelButton,
+.readMoreButton {
+  @media (max-width: 640px) {
+    width: 100%;
+    box-sizing: border-box;
+  }
 }
 
 .cancelDisabledText {
