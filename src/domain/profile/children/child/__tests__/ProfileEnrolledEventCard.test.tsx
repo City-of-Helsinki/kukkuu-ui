@@ -72,7 +72,9 @@ describe('ProfileEnrolledEventCard', () => {
     );
 
     expect(screen.getByText('Annantalon taidepaja')).toBeInTheDocument();
-    expect(screen.getByText('Ilmoittautunut')).toBeInTheDocument();
+    expect(screen.getByTestId('profile-enrolled-badge')).toHaveTextContent(
+      'Ilmoittautunut'
+    );
     expect(screen.getByText('Oma muotokuva')).toBeInTheDocument();
     expect(screen.getByText(/Annankatu 30, Helsinki/)).toBeInTheDocument();
     expect(screen.getByText(/suomi/i)).toBeInTheDocument();
