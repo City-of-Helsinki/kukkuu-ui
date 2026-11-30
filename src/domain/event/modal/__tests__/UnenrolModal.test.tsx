@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -26,6 +27,8 @@ vi.mock('../../../api/client', () => ({ default: undefined }));
 vi.mock('../../getEventOrEventGroupOccurrenceRefetchQueries', () => ({
   default: () => [],
 }));
+
+const mockRefetchProfile = vi.fn().mockResolvedValue(undefined);
 
 vi.mock('../../../profile/hooks/useProfileContext', () => ({
   useProfileContext: () => ({
@@ -66,7 +69,7 @@ vi.mock('../../../profile/hooks/useProfileContext', () => ({
         ],
       },
     },
-    refetchProfile: vi.fn().mockResolvedValue(undefined),
+    refetchProfile: mockRefetchProfile,
     clearProfile: vi.fn(),
     updateProfile: vi.fn(),
     isLoading: false,
@@ -107,6 +110,7 @@ const defaultProps = {
 describe('UnenrolModal', () => {
   afterEach(() => {
     vi.clearAllMocks();
+    mockRefetchProfile.mockReset().mockResolvedValue(undefined);
   });
 
   it('renders the modal heading, prompt, card details, and buttons', () => {
@@ -213,6 +217,220 @@ describe('UnenrolModal', () => {
     expect(
       screen.queryByText('Peruuta ilmoittautuminen')
     ).not.toBeInTheDocument();
+  });
+
+  it('returns focus to the original trigger when dismissed without a mutation', async () => {
+    const user = userEvent.setup();
+
+    const Harness = () => {
+      const [isOpen, setIsOpen] = useState(false);
+      return (
+        <div>
+          <button type="button" onClick={() => setIsOpen(true)}>
+            Näytä ilmoittautuminen
+          </button>
+          {isOpen && (
+            <UnenrolModal
+              {...defaultProps}
+              isOpen={isOpen}
+              setIsOpen={setIsOpen}
+            />
+          )}
+        </div>
+      );
+    };
+
+    render(<Harness />, []);
+
+    const trigger = screen.getByRole('button', {
+      name: 'Näytä ilmoittautuminen',
+    });
+    await user.click(trigger);
+
+    await user.click(
+      screen.getByRole('button', { name: 'Säilytä ilmoittautuminen' })
+    );
+
+    await waitFor(() => {
+      expect(trigger).toHaveFocus();
+    });
+  });
+
+  it('returns focus to the replacement row action button when profile refresh detaches the original trigger', async () => {
+    const user = userEvent.setup();
+    let completeProfileRefresh: (() => void) | undefined;
+
+    const Harness = () => {
+      const [isOpen, setIsOpen] = useState(false);
+      const [isEnrolled, setIsEnrolled] = useState(true);
+      completeProfileRefresh = () => setIsEnrolled(false);
+
+      return (
+        <div>
+          <h2 id="occurrences-table" tabIndex={-1}>
+            Ajankohdat
+          </h2>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  {isEnrolled ? (
+                    <button
+                      key="show-enrolment"
+                      type="button"
+                      onClick={() => setIsOpen(true)}
+                    >
+                      Näytä ilmoittautuminen
+                    </button>
+                  ) : (
+                    <button key="enrol" type="button">
+                      Ilmoittaudu
+                    </button>
+                  )}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          {isOpen && (
+            <UnenrolModal
+              {...defaultProps}
+              isOpen={isOpen}
+              setIsOpen={setIsOpen}
+            />
+          )}
+        </div>
+      );
+    };
+
+    mockRefetchProfile.mockImplementationOnce(async () => {
+      completeProfileRefresh?.();
+    });
+
+    render(<Harness />, [
+      {
+        request: {
+          query: unenrolOccurrenceMutation,
+          variables: {
+            input: { occurrenceId: testOccurrenceId, childId: testChildId },
+          },
+        },
+        result: {
+          data: {
+            unenrolOccurrence: {
+              clientMutationId: null,
+              occurrence: { id: testOccurrenceId, event: { id: 'event-1' } },
+              child: {
+                id: testChildId,
+                availableEvents: { edges: [] },
+                occurrences: { edges: [] },
+                pastEvents: { edges: [] },
+              },
+            },
+          },
+        },
+      },
+    ]);
+
+    const originalTrigger = screen.getByRole('button', {
+      name: 'Näytä ilmoittautuminen',
+    });
+    await user.click(originalTrigger);
+    await user.click(
+      screen.getByRole('button', { name: 'Peruuta ilmoittautuminen' })
+    );
+
+    await waitFor(() => {
+      expect(originalTrigger.isConnected).toBe(false);
+      const replacementButton = screen.getByRole('button', {
+        name: 'Ilmoittaudu',
+      });
+      expect(replacementButton).not.toBe(originalTrigger);
+      expect(replacementButton.isConnected).toBe(true);
+      expect(replacementButton).toHaveFocus();
+    });
+  });
+
+  it('falls back to the occurrences table heading when profile refresh removes the trigger with no row control left', async () => {
+    const user = userEvent.setup();
+    let completeProfileRefresh: (() => void) | undefined;
+
+    const Harness = () => {
+      const [isOpen, setIsOpen] = useState(false);
+      const [isEnrolled, setIsEnrolled] = useState(true);
+      completeProfileRefresh = () => setIsEnrolled(false);
+
+      return (
+        <div>
+          <h2 id="occurrences-table" tabIndex={-1}>
+            Ajankohdat
+          </h2>
+          <table>
+            <tbody>
+              <tr>
+                <td>
+                  {isEnrolled && (
+                    <button type="button" onClick={() => setIsOpen(true)}>
+                      Näytä ilmoittautuminen
+                    </button>
+                  )}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          {isOpen && (
+            <UnenrolModal
+              {...defaultProps}
+              isOpen={isOpen}
+              setIsOpen={setIsOpen}
+            />
+          )}
+        </div>
+      );
+    };
+
+    mockRefetchProfile.mockImplementationOnce(async () => {
+      completeProfileRefresh?.();
+    });
+
+    render(<Harness />, [
+      {
+        request: {
+          query: unenrolOccurrenceMutation,
+          variables: {
+            input: { occurrenceId: testOccurrenceId, childId: testChildId },
+          },
+        },
+        result: {
+          data: {
+            unenrolOccurrence: {
+              clientMutationId: null,
+              occurrence: { id: testOccurrenceId, event: { id: 'event-1' } },
+              child: {
+                id: testChildId,
+                availableEvents: { edges: [] },
+                occurrences: { edges: [] },
+                pastEvents: { edges: [] },
+              },
+            },
+          },
+        },
+      },
+    ]);
+
+    const originalTrigger = screen.getByRole('button', {
+      name: 'Näytä ilmoittautuminen',
+    });
+    await user.click(originalTrigger);
+    await user.click(
+      screen.getByRole('button', { name: 'Peruuta ilmoittautuminen' })
+    );
+
+    await waitFor(() => {
+      expect(originalTrigger.isConnected).toBe(false);
+      expect(
+        screen.getByRole('heading', { name: 'Ajankohdat' })
+      ).toHaveFocus();
+    });
   });
 });
 

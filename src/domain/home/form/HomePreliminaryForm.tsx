@@ -81,7 +81,12 @@ const HomePreliminaryForm: FunctionComponent<Props> = ({
   };
 
   return (
-    <section id="register" className={styles.wrapper} ref={forwardRef}>
+    <section
+      id="register"
+      tabIndex={-1}
+      className={styles.wrapper}
+      ref={forwardRef}
+    >
       <div className={styles.homeForm}>
         <div className={styles.heading}>
           <h2>{t('home.registration.title')}</h2>

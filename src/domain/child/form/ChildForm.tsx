@@ -176,6 +176,8 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
               theme={ButtonPresetTheme.Black}
               className={styles.deleteChildButton}
               onClick={onDelete}
+              aria-haspopup="dialog"
+              aria-label={t('profile.child.detail.delete.ariaLabel')}
             >
               <span className={styles.deleteChildButtonText}>
                 {t('profile.child.detail.delete.text')}

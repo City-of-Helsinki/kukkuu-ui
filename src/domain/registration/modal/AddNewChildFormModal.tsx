@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
+import { useDialogFocusRestore } from '../../../common/accessibility/useDialogFocusRestore';
 import { primaryChildFormDataSelector } from '../state/RegistrationSelectors';
 import { Child } from '../../child/types/ChildInputTypes';
 import ChildFormModal from '../../child/modal/ChildFormModal';
@@ -20,6 +21,7 @@ const AddNewChildFormModal: React.FunctionComponent<{
 
   const [isFormOpen, setIsFormOpen] = useState(true);
   const [isNonEligibleAlertOpen, toggleNonEligiblePrompt] = useState(false);
+  useDialogFocusRestore(true, undefined, true);
 
   const onFormModalToggle = (isOpen: boolean) => {
     if (isOpen === false) {

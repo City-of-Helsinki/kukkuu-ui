@@ -1,5 +1,6 @@
+import type { ComponentProps, KeyboardEvent } from 'react';
+import { useRef } from 'react';
 import { Select as HDSSelect, SupportedLanguage } from 'hds-react';
-import type { ComponentProps } from 'react';
 import { useField } from 'formik';
 import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
@@ -33,10 +34,12 @@ function Combobox({
   label,
   placeholder,
   helperText,
+  catchEscapeKey,
   className,
   ...rest
 }: ComboboxProps) {
   const { t, i18n } = useTranslation();
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const [{ value = [], ...field }, meta, helpers] = useField<string[]>(name);
 
   const handleChange = (selectedItems: (Option | string)[]) => {
@@ -56,9 +59,22 @@ function Combobox({
     helpers.setTouched(true);
   };
 
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!catchEscapeKey || event.key !== 'Escape') {
+      return;
+    }
+
+    const hasOpenMenu = Boolean(
+      wrapperRef.current?.querySelector('[aria-expanded="true"]')
+    );
+    if (hasOpenMenu) {
+      event.stopPropagation();
+    }
+  };
+
   const usedValue = userValue || value;
 
-  return (
+  const select = (
     <HDSSelect
       {...field}
       className={classNames(styles.formField, className)}
@@ -78,6 +94,17 @@ function Combobox({
       {...rest}
     />
   );
+
+  if (catchEscapeKey) {
+    return (
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- intercepts Escape key propagation
+      <div ref={wrapperRef} onKeyDown={handleKeyDown}>
+        {select}
+      </div>
+    );
+  }
+
+  return select;
 }
 
 export default Combobox;

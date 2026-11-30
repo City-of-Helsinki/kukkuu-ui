@@ -299,7 +299,8 @@ const RegistrationForm = () => {
                   <Button
                     variant="supplementary"
                     theme={ButtonPresetTheme.Black}
-                    aria-label={t('child.form.modal.add.label')}
+                    aria-haspopup="dialog"
+                    aria-label={t('child.form.modal.add.ariaLabel')}
                     className={styles.addNewChildButton}
                     iconStart={<IconPlusCircle />}
                     onClick={() => setIsOpen(true)}
@@ -416,9 +417,9 @@ const RegistrationForm = () => {
                       id="agree"
                       name="agree"
                       required={true}
-                      aria-label={t('registration.form.agree.input.label')}
+                      aria-labelledby="agree-label"
                     />
-                    <div className={styles.agreeLabel}>
+                    <div id="agree-label" className={styles.agreeLabel}>
                       <Trans
                         i18nKey="registration.form.agree.input.label"
                         components={[
@@ -428,6 +429,7 @@ const RegistrationForm = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             title={t('descriptionOfTheFile.title')}
+                            aria-describedby="agree-links-new-tab"
                           />,
                           <a
                             href={t('dataProtection.url')}
@@ -435,11 +437,15 @@ const RegistrationForm = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             title={t('dataProtection.title')}
+                            aria-describedby="agree-links-new-tab"
                           />,
                         ]}
                       />
                       <span className={styles.required}>&nbsp;*</span>
                     </div>
+                    <span id="agree-links-new-tab" className="visually-hidden">
+                      {t('common.openInNewTabAriaLabel')}
+                    </span>
                   </div>
                   <Button
                     type="submit"

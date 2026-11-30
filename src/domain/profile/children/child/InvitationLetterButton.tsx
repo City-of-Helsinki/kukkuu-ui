@@ -37,7 +37,7 @@ const InvitationLetterButton: React.FC<InvitationLetterButtonProps> = ({
           ? t('profile.events.invitationLetter.readButtonAriaLabel', {
               eventGroupName,
             })
-          : t('profile.events.invitationLetter.readButton')
+          : t('profile.events.invitationLetter.readButtonDefaultAriaLabel')
       }
     >
       {t('profile.events.invitationLetter.readButton')}
