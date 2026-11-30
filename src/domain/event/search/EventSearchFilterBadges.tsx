@@ -28,7 +28,6 @@ export const EventSearchFilterBadges: React.FC = () => {
         {activeBadges.map((badge) => (
           <Tag
             key={badge.id}
-            role="button"
             aria-label={t('search.filter.removeFilter', {
               filter: badge.label,
             })}

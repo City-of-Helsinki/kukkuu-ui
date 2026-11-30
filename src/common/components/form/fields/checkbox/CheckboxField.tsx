@@ -8,11 +8,21 @@ import styles from './checkboxField.module.scss';
 
 type Props = {
   name: string;
+  hideErrorText?: boolean;
 } & CheckboxProps;
 
-function CheckboxField({ name, onChange, className, ...rest }: Props) {
+function CheckboxField({
+  name,
+  onChange,
+  className,
+  hideErrorText = false,
+  ...rest
+}: Props) {
   const { t } = useTranslation();
   const [field, meta] = useField({ name });
+  const isInvalid = Boolean(meta.touched && meta.error);
+  const errorText =
+    !hideErrorText && isInvalid ? t(meta.error || '') : undefined;
 
   // NOTE: It seems like the onChange handlers of the useInput
   // and the custom implementation needs to be combined
@@ -32,11 +42,10 @@ function CheckboxField({ name, onChange, className, ...rest }: Props) {
         className={classNames(styles.checkboxField, className)}
         type="checkbox"
         checked={Boolean(field.value)}
+        errorText={errorText}
+        aria-invalid={isInvalid || undefined}
         onChange={onChangeHandler}
       />
-      {meta.error && meta.touched && (
-        <p className={styles.errorText}>{t(meta.error)}</p>
-      )}
     </div>
   );
 }

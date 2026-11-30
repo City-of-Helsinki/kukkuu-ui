@@ -994,6 +994,7 @@ describe('ProfileChildAccordionItem', () => {
       },
     };
 
+    const user = userEvent.setup();
     render(
       <ProfileChildAccordionItem child={mockChild} initiallyOpen={true} />,
       [missingInvitationMock]
@@ -1002,7 +1003,8 @@ describe('ProfileChildAccordionItem', () => {
     const readLetterBtn = await screen.findByRole('button', {
       name: /lue kutsukirje: kevät 2026/i,
     });
-    expect(readLetterBtn).toBeDisabled();
+    expect(readLetterBtn).toHaveAttribute('aria-disabled', 'true');
+    expect(readLetterBtn).not.toBeDisabled();
     expect(readLetterBtn).toHaveAttribute('aria-describedby');
 
     const tooltip = screen.getByRole('tooltip', { hidden: true });
@@ -1012,18 +1014,23 @@ describe('ProfileChildAccordionItem', () => {
     expect(readLetterBtn.getAttribute('aria-describedby')).toBe(tooltip.id);
 
     const wrapper = tooltip.parentElement;
-    expect(wrapper).toHaveAttribute(
-      'title',
-      'Kutsukirjettä ei ole vielä saatavilla.'
-    );
-    expect(wrapper).toHaveAttribute('tabindex', '0');
-    expect(wrapper).toHaveAttribute('aria-describedby', tooltip.id);
+    expect(wrapper).not.toHaveAttribute('tabindex');
+    expect(wrapper).not.toHaveAttribute('title');
 
-    wrapper?.focus();
-    expect(wrapper).toHaveFocus();
-    expect(wrapper).toHaveAccessibleDescription(
+    readLetterBtn.focus();
+    expect(readLetterBtn).toHaveFocus();
+    expect(readLetterBtn).toHaveAccessibleDescription(
       'Kutsukirjettä ei ole vielä saatavilla.'
     );
+
+    // Clicking disabled button does not open the modal
+    await user.click(readLetterBtn);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Pressing Escape dismisses the tooltip without moving focus
+    await user.keyboard('{Escape}');
+    expect(readLetterBtn).toHaveFocus();
+    expect(tooltip).toHaveAttribute('hidden');
   });
 
   it('displays a dash when the child has no default theme path', async () => {

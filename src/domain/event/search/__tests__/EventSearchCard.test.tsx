@@ -54,7 +54,7 @@ describe('EventSearchCard', () => {
     expect(screen.queryByText('Esimerkkimerkki 2')).not.toBeInTheDocument();
 
     const actionLink = screen.getByRole('link', {
-      name: 'Lue lisää',
+      name: 'Lue lisää: Musiikkiseikkailu',
     });
     expect(actionLink).toHaveAttribute(
       'href',
@@ -239,7 +239,9 @@ describe('EventSearchCard', () => {
     expect(
       screen.getByText('Olet jo ilmoittautunut tähän tapahtumaan.')
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lue lisää' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Lue lisää: Musiikkiseikkailu' })
+    ).toBeInTheDocument();
   });
 
   it('renders season enrolled badge and notice when child is enrolled in a sibling event of the season', () => {
@@ -256,7 +258,9 @@ describe('EventSearchCard', () => {
         'Olet jo ilmoittautunut toiseen tämän kauden tapahtumaan.'
       )
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lue lisää' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Lue lisää: Musiikkiseikkailu' })
+    ).toBeInTheDocument();
   });
 
   it('renders yearly limit reached notice when child reached yearly limit', () => {
@@ -270,7 +274,9 @@ describe('EventSearchCard', () => {
     expect(
       screen.getByText('Vuosittainen ilmoittautumiskiintiö on täynnä.')
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lue lisää' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Lue lisää: Musiikkiseikkailu' })
+    ).toBeInTheDocument();
   });
 
   it('renders enrolled badge and notice for external ticket system event with childPassword even if backend returns YearlyEnrolmentLimitReached', () => {
@@ -294,6 +300,25 @@ describe('EventSearchCard', () => {
     expect(
       screen.queryByText('Vuosittainen ilmoittautumiskiintiö on täynnä.')
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Lue lisää' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Lue lisää: Musiikkiseikkailu' })
+    ).toBeInTheDocument();
+  });
+
+  it('uses empty decorative alt attribute on card image when imageAltText is null', () => {
+    render(
+      <EventSearchCard
+        childId="child-1"
+        event={{
+          ...baseEvent,
+          image: 'https://example.com/music.jpg',
+          imageAltText: null,
+        }}
+      />
+    );
+
+    const img = screen.getByRole('presentation');
+    expect(img).toHaveAttribute('src', 'https://example.com/music.jpg');
+    expect(img).toHaveAttribute('alt', '');
   });
 });

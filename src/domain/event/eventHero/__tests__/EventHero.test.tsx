@@ -160,6 +160,29 @@ describe('EventHero', () => {
     });
   });
 
+  it('marks hero background image decorative when imageAltText is missing', () => {
+    const { container } = render(
+      <EventHero
+        event={{
+          ...baseEvent,
+          image: 'https://example.com/sirkus.jpg',
+          imageAltText: null,
+        }}
+        allOccurrences={[baseOccurrence]}
+        childId="child-1"
+      />
+    );
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    const bgEl = container.querySelector(
+      'div[aria-hidden="true"][style*="sirkus.jpg"]'
+    );
+    expect(bgEl).toBeInTheDocument();
+    expect(bgEl).toHaveStyle({
+      backgroundImage: 'url(https://example.com/sirkus.jpg)',
+    });
+  });
+
   it('does not render back arrow button', () => {
     render(
       <EventHero

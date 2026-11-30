@@ -1,5 +1,6 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import classNames from 'classnames';
 import { ButtonPresetTheme, IconDocument } from 'hds-react';
 
 import Button from '../../../../common/components/button/Button';
@@ -18,6 +19,7 @@ const InvitationLetterButton: React.FC<InvitationLetterButtonProps> = ({
 }) => {
   const { t } = useTranslation();
   const tooltipId = useId();
+  const [isTooltipDismissed, setIsTooltipDismissed] = useState(false);
   const missingTooltipText = t(
     'profile.events.invitationLetter.missingTooltip'
   );
@@ -28,9 +30,18 @@ const InvitationLetterButton: React.FC<InvitationLetterButtonProps> = ({
       theme={ButtonPresetTheme.Black}
       iconStart={<IconDocument aria-hidden="true" />}
       className={styles.invitationLetterButton}
-      disabled={!hasInvitationMessage}
-      onClick={onClick}
-      aria-haspopup="dialog"
+      aria-disabled={!hasInvitationMessage || undefined}
+      onClick={hasInvitationMessage ? onClick : undefined}
+      onKeyDown={
+        !hasInvitationMessage
+          ? (event) => {
+              if (event.key === 'Escape') {
+                setIsTooltipDismissed(true);
+              }
+            }
+          : undefined
+      }
+      aria-haspopup={hasInvitationMessage ? 'dialog' : undefined}
       aria-describedby={!hasInvitationMessage ? tooltipId : undefined}
       aria-label={
         eventGroupName
@@ -50,14 +61,19 @@ const InvitationLetterButton: React.FC<InvitationLetterButtonProps> = ({
 
   return (
     <span
-      className={styles.disabledTooltipWrapper}
-      title={missingTooltipText}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      aria-describedby={tooltipId}
+      className={classNames(styles.disabledTooltipWrapper, {
+        [styles.tooltipDismissed]: isTooltipDismissed,
+      })}
+      onMouseLeave={() => setIsTooltipDismissed(false)}
+      onBlur={() => setIsTooltipDismissed(false)}
     >
       {button}
-      <span id={tooltipId} role="tooltip" className={styles.tooltip}>
+      <span
+        id={tooltipId}
+        role="tooltip"
+        className={styles.tooltip}
+        hidden={isTooltipDismissed}
+      >
         {missingTooltipText}
       </span>
     </span>

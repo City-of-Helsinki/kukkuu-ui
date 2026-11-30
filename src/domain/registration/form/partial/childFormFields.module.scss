@@ -30,7 +30,7 @@ $childIconHeight: 4rem;
   display: flex;
   flex-direction: column;
 
-  label {
+  .fieldLabel {
     font-size: fonts.$font-size-sm;
     margin-bottom: variables.$baseMargin * 0.25;
     font-weight: fonts.$font-weight-bold;

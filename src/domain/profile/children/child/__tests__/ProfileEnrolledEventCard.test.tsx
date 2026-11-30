@@ -91,11 +91,33 @@ describe('ProfileEnrolledEventCard', () => {
       />
     );
 
-    const readMoreLink = screen.getByRole('link', { name: /lue lisää/i });
+    const readMoreLink = screen.getByRole('link', {
+      name: 'Lue lisää: Annantalon taidepaja',
+    });
     expect(readMoreLink).toHaveAttribute(
       'href',
       '/profile/child/child-1/event/event-1'
     );
+  });
+
+  it('uses empty decorative alt attribute when imageAltText is missing', () => {
+    render(
+      <ProfileEnrolledEventCard
+        childId="child-1"
+        enrolment={{
+          ...mockExternalEnrolment,
+          event: {
+            ...mockExternalEnrolment.event,
+            image: 'https://example.com/concert.jpg',
+            imageAltText: null,
+          },
+        }}
+      />
+    );
+
+    const img = screen.getByRole('presentation');
+    expect(img).toHaveAttribute('src', 'https://example.com/concert.jpg');
+    expect(img).toHaveAttribute('alt', '');
   });
 
   it('opens unenrol modal when cancel button is clicked', async () => {

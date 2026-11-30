@@ -1,5 +1,11 @@
-import { useState } from 'react';
-import { Formik, FormikProps, FieldArray } from 'formik';
+import { type RefObject, useEffect, useRef, useState } from 'react';
+import {
+  Formik,
+  FormikErrors,
+  FormikProps,
+  FieldArray,
+  useFormikContext,
+} from 'formik';
 import { useDispatch, useSelector } from 'react-redux';
 import { useMutation, useQuery } from '@apollo/client';
 import { useTranslation, Trans } from 'react-i18next';
@@ -60,7 +66,8 @@ const schema = yup.object().shape({
     phoneNumber: yup
       .string()
       .required('validation.general.required')
-      .max(255, 'validation.maxLength'),
+      .min(5, 'validation.phoneNumber.minLength')
+      .max(20, 'validation.phoneNumber.maxLength'),
     hasAcceptedCommunication: yup.boolean(),
     language: yup.string().max(255, 'validation.maxLength'),
   }),
@@ -103,12 +110,90 @@ const getLanguagesSpokenAtHomeEdges = (languages: string[]) => ({
   })),
 });
 
+const getFirstInvalidField = (
+  form: HTMLFormElement,
+  errors: FormikErrors<RegistrationFormValues>
+): HTMLElement | null => {
+  const candidateIds: string[] = [];
+
+  if (Array.isArray(errors.children)) {
+    errors.children.forEach((childError, index) => {
+      if (!childError || typeof childError === 'string') return;
+      if (childError.name) candidateIds.push(`children[${index}].name`);
+      if (childError.postalCode) {
+        candidateIds.push(`children[${index}].postalCode`);
+      }
+      if (childError.relationship) {
+        candidateIds.push(`children[${index}].relationship.type`);
+      }
+    });
+  }
+
+  if (errors.guardian) {
+    if (errors.guardian.phoneNumber) candidateIds.push('guardian.phoneNumber');
+    if (errors.guardian.firstName) candidateIds.push('guardian.firstName');
+    if (errors.guardian.lastName) candidateIds.push('guardian.lastName');
+  }
+
+  if (errors.agree) {
+    candidateIds.push('agree');
+  }
+
+  for (const id of candidateIds) {
+    const element =
+      document.getElementById(`${id}-main-button`) ||
+      document.getElementById(id);
+    if (
+      element instanceof HTMLElement &&
+      form.contains(element) &&
+      !element.hasAttribute('disabled')
+    ) {
+      return element;
+    }
+  }
+
+  return form.querySelector<HTMLElement>(
+    '[aria-invalid="true"]:not([disabled])'
+  );
+};
+
+const RegistrationFormErrorFocus = ({
+  formRef,
+}: {
+  formRef: RefObject<HTMLFormElement | null>;
+}) => {
+  const { submitCount, isValidating, errors } =
+    useFormikContext<RegistrationFormValues>();
+  const lastHandledSubmitCountRef = useRef(0);
+
+  useEffect(() => {
+    if (
+      submitCount === 0 ||
+      isValidating ||
+      submitCount === lastHandledSubmitCountRef.current
+    ) {
+      return;
+    }
+
+    lastHandledSubmitCountRef.current = submitCount;
+
+    if (Object.keys(errors).length === 0 || !formRef.current) {
+      return;
+    }
+
+    getFirstInvalidField(formRef.current, errors)?.focus();
+  }, [submitCount, isValidating, errors, formRef]);
+
+  return null;
+};
+
 const RegistrationForm = () => {
   const { i18n, t } = useTranslation();
   const currentLocale = getCurrentLanguage(i18n);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [isOpen, setIsOpen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const getPathname = useGetPathname();
   const { getUser } = useOidcClient();
   const user = getUser();
@@ -202,7 +287,7 @@ const RegistrationForm = () => {
                   values.guardian.hasAcceptedCommunication,
               };
 
-              submitChildrenAndGuardian({
+              return submitChildrenAndGuardian({
                 variables: {
                   children: backendSupportChildren,
                   guardian: backendSupportGuardian,
@@ -246,10 +331,13 @@ const RegistrationForm = () => {
               touched,
             }: FormikProps<RegistrationFormValues>) => (
               <form
+                ref={formRef}
                 onSubmit={handleSubmit}
                 id="registrationForm"
                 data-testid={FORM_TESTID}
+                noValidate
               >
+                <RegistrationFormErrorFocus formRef={formRef} />
                 <div className={styles.registrationGrayContainer}>
                   <h1>{t('registration.heading')}</h1>
                 </div>
@@ -326,6 +414,8 @@ const RegistrationForm = () => {
                     id="guardian.email"
                     data-testid={EMAIL_FIELD_TESTID}
                     name="guardian.email"
+                    type="email"
+                    autoComplete="email"
                     required={true}
                     disabled
                     label={t('registration.form.guardian.email.input.label')}
@@ -336,6 +426,8 @@ const RegistrationForm = () => {
                   <FormikTextInput
                     id="guardian.phoneNumber"
                     name="guardian.phoneNumber"
+                    type="tel"
+                    autoComplete="tel"
                     required={true}
                     label={t(
                       'registration.form.guardian.phoneNumber.input.label'
@@ -349,6 +441,7 @@ const RegistrationForm = () => {
                       required={true}
                       id="guardian.firstName"
                       name="guardian.firstName"
+                      autoComplete="given-name"
                       label={t(
                         'registration.form.guardian.firstName.input.label'
                       )}
@@ -360,6 +453,7 @@ const RegistrationForm = () => {
                       required={true}
                       id="guardian.lastName"
                       name="guardian.lastName"
+                      autoComplete="family-name"
                       label={t(
                         'registration.form.guardian.lastName.input.label'
                       )}
@@ -417,7 +511,13 @@ const RegistrationForm = () => {
                       id="agree"
                       name="agree"
                       required={true}
+                      hideErrorText
                       aria-labelledby="agree-label"
+                      aria-describedby={
+                        touched.agree && errors.agree
+                          ? 'agree-error'
+                          : undefined
+                      }
                     />
                     <div id="agree-label" className={styles.agreeLabel}>
                       <Trans
@@ -447,6 +547,15 @@ const RegistrationForm = () => {
                       {t('common.openInNewTabAriaLabel')}
                     </span>
                   </div>
+                  {touched.agree && errors.agree && (
+                    <div
+                      id="agree-error"
+                      role="alert"
+                      className={styles.agreeError}
+                    >
+                      {t(errors.agree)}
+                    </div>
+                  )}
                   <Button
                     type="submit"
                     theme={ButtonPresetTheme.Black}

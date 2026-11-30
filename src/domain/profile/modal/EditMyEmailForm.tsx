@@ -88,11 +88,17 @@ export default function EditMyEmailForm({
     return errors;
   };
 
-  // Focus on email field when the email changing form is opened
+  const changeEmailButtonRef = React.useRef<HTMLButtonElement>(null);
+  const wasChangingEmailRef = React.useRef(false);
+
+  // Focus email field when opening email change; restore focus to change button when closing
   React.useEffect(() => {
     if (isChangingEmail) {
       (document.querySelector(`#email`) as HTMLInputElement)?.focus();
+    } else if (wasChangingEmailRef.current) {
+      changeEmailButtonRef.current?.focus();
     }
+    wasChangingEmailRef.current = isChangingEmail;
   }, [isChangingEmail]);
 
   return (
@@ -109,16 +115,19 @@ export default function EditMyEmailForm({
         const hasEmailChanged = values.email !== originalEmail;
         const shouldLockActions = isSubmitting || !hasEmailChanged;
         return (
-          <Form>
+          <Form noValidate>
             <FormikTextInput
               className={styles.formField}
               id="email"
               name="email"
+              type="email"
+              autoComplete="email"
               readOnly={!isChangingEmail}
               label={t('registration.form.guardian.email.input.label')}
             />
             {!isChangingEmail && (
               <Button
+                ref={changeEmailButtonRef}
                 className={styles.emailChangeButton}
                 variant="supplementary"
                 onClick={() => {

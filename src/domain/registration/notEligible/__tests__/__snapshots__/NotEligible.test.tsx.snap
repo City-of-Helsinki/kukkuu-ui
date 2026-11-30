@@ -34,14 +34,13 @@ exports[`renders snapshot correctly 1`] = `
             href="https://tapahtumat.hel.fi/fi/haku?onlyChildrenEvents=true"
             rel="noopener noreferrer"
             target="_blank"
-            variant="primary"
           >
             <span
               class="hds-button__label"
             >
               Löydä lapsille sopivia kulttuuritapahtumia täältä
             </span>
-            <div
+            <span
               aria-hidden="true"
               class="_externalLinkIcon_ed0fc5"
             >
@@ -60,7 +59,7 @@ exports[`renders snapshot correctly 1`] = `
                   fill-rule="evenodd"
                 />
               </svg>
-            </div>
+            </span>
           </a>
         </div>
       </div>
