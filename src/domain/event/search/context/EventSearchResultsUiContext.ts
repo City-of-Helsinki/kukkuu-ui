@@ -19,6 +19,7 @@ export type EventSearchResultsUiContextType = {
   error?: ApolloError;
   isSticky: boolean;
   searchFormRef: React.RefObject<HTMLFormElement | null>;
+  resultsHeadingRef: React.RefObject<HTMLElement | null>;
   focusChildSelector: () => void;
   visibleChildThemePath: { slug: string; name: string } | null;
   dismissThemePathNotice: () => void;

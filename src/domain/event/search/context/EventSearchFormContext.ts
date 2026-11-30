@@ -2,6 +2,10 @@ import { createContext, useContext } from 'react';
 
 import { ChildSelectOption } from '../hooks/useChildSelectOptions';
 import type {
+  PendingSearchFocusSubmission,
+  SearchCommitSource,
+} from '../hooks/useSearchDraftSync';
+import type {
   EventSearchFilters,
   EventSearchFilterKey,
   FilterBadgeItem,
@@ -37,6 +41,14 @@ export type EventSearchFormContextType = {
   activeBadges: FilterBadgeItem[];
   /** Ref to the search form submit button, used as a focus continuity target. */
   submitButtonRef: React.RefObject<HTMLButtonElement | null>;
+  /** Monotonic counter incremented when the user explicitly submits a search or applies a theme path banner. */
+  searchSubmissionCount: number;
+  /** Identifies whether the most recent URL commit came from an explicit submit or a direct badge/clear action. */
+  lastCommitSource: SearchCommitSource;
+  /** Pending explicit search submission awaiting results heading focus once matching results finish loading. */
+  pendingFocusSubmission: PendingSearchFocusSubmission | null;
+  /** Clears the pending search focus submission after focus has been applied or abandoned. */
+  clearPendingFocusSubmission: (submissionId?: number) => void;
   /** Updates a single draft filter property without committing to the URL. */
   updateDraftFilter: <K extends EventSearchFilterKey>(
     key: K,

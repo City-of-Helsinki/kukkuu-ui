@@ -115,4 +115,27 @@ describe('VenueDetailsModal', () => {
 
     expect(trigger).toHaveFocus();
   });
+
+  it('uses h3 section headings when venue name is absent to avoid skipped heading levels', () => {
+    render(
+      <VenueDetailsModal
+        isOpen={true}
+        onClose={vi.fn()}
+        venue={{
+          ...mockVenue,
+          name: null,
+        }}
+      />
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Esteettömyystiedot' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Saapumisohjeet' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'WC- ja muut tilat' })
+    ).toBeInTheDocument();
+  });
 });

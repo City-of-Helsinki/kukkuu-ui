@@ -133,6 +133,20 @@ describe('useSearchDraftSync', () => {
       themePaths: ['tarina'],
       familyOnly: true,
     });
+    expect(result.current.pendingFocusSubmission).toEqual({
+      id: 1,
+      childId: 'child-2',
+      filters: {
+        ...DEFAULT_SEARCH_FILTERS,
+        themePaths: ['tarina'],
+        familyOnly: true,
+      },
+    });
+
+    act(() => {
+      result.current.clearPendingFocusSubmission(1);
+    });
+    expect(result.current.pendingFocusSubmission).toBeNull();
   });
 
   it('commits immediately on applyThemePathFilter and clearAllFilters and refocuses submitButtonRef', () => {
@@ -172,11 +186,24 @@ describe('useSearchDraftSync', () => {
       availableOnly: true,
       themePaths: ['jalki'],
     });
+    expect(result.current.lastCommitSource).toBe('submit');
+    expect(result.current.pendingFocusSubmission).toEqual({
+      id: 1,
+      childId: 'child-1',
+      filters: {
+        ...DEFAULT_SEARCH_FILTERS,
+        availableOnly: true,
+        themePaths: ['jalki'],
+      },
+    });
 
     act(() => {
       result.current.clearAllFilters();
       vi.runAllTimers();
     });
+
+    expect(result.current.lastCommitSource).toBe('direct');
+    expect(result.current.pendingFocusSubmission).toBeNull();
 
     expect(result.current.draftFilters).toEqual(DEFAULT_SEARCH_FILTERS);
     expect(commitSearchToUrl).toHaveBeenLastCalledWith(

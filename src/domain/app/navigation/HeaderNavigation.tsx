@@ -34,6 +34,7 @@
  */
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import groupBy from 'lodash/groupBy';
 import { useInRouterContext, useNavigate } from 'react-router';
 import type { LanguageOption } from 'hds-react';
@@ -166,6 +167,7 @@ export function HeaderNavigation({
     fallbackTranslations,
   } = useConfig();
 
+  const { t: tI18n } = useTranslation();
   const inRouter = useInRouterContext();
   const navigate = useNavigate();
 
@@ -287,6 +289,7 @@ export function HeaderNavigation({
           <NavMenuSkeleton />
         ))}
       <Header.NavigationMenu
+        aria-label={tI18n('navbar.primaryNavigationLabel')}
         className={isLoading ? styles.navMenuHiddenOnDesktop : undefined}
       >
         {isLoading ? (

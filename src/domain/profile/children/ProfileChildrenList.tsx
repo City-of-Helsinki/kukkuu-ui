@@ -39,7 +39,8 @@ export const ProfileChildrenEmptyState: React.FC<
   const { t } = useTranslation();
 
   return (
-    <Card border className={styles.emptyStateCard}>
+    // Override HDS Card's default role="region" since this card sits inside a named <section>
+    <Card border role={undefined} className={styles.emptyStateCard}>
       <h3 className={styles.emptyTitle}>
         {t('profile.children.emptyState.title')}
       </h3>

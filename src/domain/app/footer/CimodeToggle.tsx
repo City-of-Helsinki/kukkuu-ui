@@ -78,6 +78,7 @@ const CimodeToggle: FunctionComponent<CimodeToggleProps> = ({ className }) => {
         small
         placement="top"
         buttonClassName={styles.tooltipButton}
+        buttonLabel={t('footer.cimodeTooltipButtonLabel')}
         tooltipLabel={t('footer.cimodeTooltipLabel')}
       >
         {t('footer.cimodeTooltip')}

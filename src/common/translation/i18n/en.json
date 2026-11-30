@@ -504,6 +504,7 @@
       "languagesMultiple": "Languages: {{languages}}"
     },
     "sidebar": {
+      "ariaLabel": "Event summary",
       "dateTitle": "Date and time",
       "durationTitle": "Duration",
       "occurrencesCount": "{{count}} event times",
@@ -651,6 +652,7 @@
     "cimodeAriaOpen": "Translation tool, opens the tool in the bottom right corner of the screen",
     "cimodeHide": "Hide translation tool",
     "cimodeTooltip": "Opens a tool to inspect user interface translation keys (CIMODE).",
+    "cimodeTooltipButtonLabel": "More information about translation tool",
     "cimodeTooltipLabel": "More information about translation tool"
   },
   "home": {
@@ -800,6 +802,7 @@
     }
   },
   "navbar": {
+    "primaryNavigationLabel": "Primary navigation",
     "menuButton": {
       "label": "Menu"
     },
@@ -1177,6 +1180,8 @@
       "themePathLabel": "Theme path",
       "themePathPlaceholder": "Select theme path",
       "themePathTooltip": "A theme path groups events according to a theme tailored to the child's age group.",
+      "themePathTooltipButtonLabel": "More information about theme paths",
+      "themePathTooltipLabel": "Theme path",
       "dateLabel": "Events starting from",
       "datePlaceholder": "Select date",
       "dateFilterBadge": "From {{date}}",
