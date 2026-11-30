@@ -1,5 +1,27 @@
 @use '~styles/fonts';
 @use '~styles/variables';
+@use '~styles/layout';
+
+html,
+body {
+  overflow-x: clip;
+}
+
+// Prevent HDS Dialog from exceeding viewport width when accounting for horizontal margins,
+// and prevent its body padding-right scrollbar compensation from squeezing mobile layouts.
+[class*='Dialog-module_dialogContainer__'] [class*='Dialog-module_dialog__'] {
+  max-width: calc(100% - 2 * var(--spacing-s));
+}
+
+@include layout.respond-below(m) {
+  [class*='Dialog-module_dialogContainer__'] [class*='Dialog-module_dialog__'] {
+    max-width: calc(100% - 2 * var(--spacing-s)) !important;
+  }
+
+  body[class*='Dialog-module_dialogVisibleBodyWithHiddenScrollbars__'] {
+    padding-right: 0 !important;
+  }
+}
 
 // Override globally all text to use Helsinki font.
 
