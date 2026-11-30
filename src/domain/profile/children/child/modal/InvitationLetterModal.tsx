@@ -109,11 +109,10 @@ const InvitationLetterModal: React.FC<InvitationLetterModalProps> = ({
           </article>
         </div>
       </Dialog.Content>
-      <Dialog.ActionButtons className={styles.actionButtons}>
+      <Dialog.ActionButtons>
         <Button
           variant="primary"
           theme={ButtonPresetTheme.Black}
-          fullWidth
           onClick={onClose}
         >
           {t('profile.events.invitationLetter.modal.closeButton')}
