@@ -5,6 +5,9 @@ import { ButtonPresetTheme } from 'hds-react';
 import Button from '../../../common/components/button/Button';
 import LinkButton from '../../../common/components/button/LinkButton';
 import useGetPathname from '../../../common/route/utils/useGetPathname';
+import { DEFAULT_TIME_FORMAT } from '../../../common/time/TimeConstants';
+import { formatOccurrenceDateLong } from '../../../common/time/occurrenceTime';
+import { formatTime, newDate } from '../../../common/time/utils';
 import { TicketSystem } from '../../api/generatedTypes/graphql';
 import { externalTicketSystems } from '../constants/ExternalTicketSystemConstants';
 import { isOccurrenceFull } from '../EventUtils';
@@ -15,12 +18,14 @@ import type {
 
 export type ShowEnrolmentButtonProps = {
   onShow?: () => void;
+  dateTime?: string;
   fullWidth?: boolean;
   className?: string;
 };
 
 export const ShowEnrolmentButton: React.FC<ShowEnrolmentButtonProps> = ({
   onShow,
+  dateTime,
   fullWidth,
   className,
 }) => {
@@ -32,6 +37,14 @@ export const ShowEnrolmentButton: React.FC<ShowEnrolmentButtonProps> = ({
       fullWidth={fullWidth}
       onClick={onShow}
       className={className}
+      aria-haspopup="dialog"
+      aria-label={
+        dateTime
+          ? t('event.occurrencesTable.showEnrolmentButtonAriaLabel', {
+              dateTime,
+            })
+          : undefined
+      }
     >
       {t('event.occurrencesTable.showEnrolmentButton')}
     </Button>
@@ -40,42 +53,48 @@ export const ShowEnrolmentButton: React.FC<ShowEnrolmentButtonProps> = ({
 
 export type CancelEnrolmentButtonProps = {
   onCancel?: () => void;
+  dateTime?: string;
   fullWidth?: boolean;
   className?: string;
 };
 
 export const CancelEnrolmentButton: React.FC<CancelEnrolmentButtonProps> = ({
   onCancel,
+  dateTime,
   fullWidth,
   className,
 }) => (
   <ShowEnrolmentButton
     onShow={onCancel}
+    dateTime={dateTime}
     fullWidth={fullWidth}
     className={className}
   />
 );
 
 export type AlreadyEnrolledOtherButtonProps = {
+  dateTime?: string;
   fullWidth?: boolean;
   className?: string;
 };
 
 export const AlreadyEnrolledOtherButton: React.FC<
   AlreadyEnrolledOtherButtonProps
-> = ({ fullWidth, className }) => {
+> = ({ dateTime, fullWidth, className }) => {
   const { t } = useTranslation();
-  const label = t('event.occurrencesTable.alreadyEnrolledOther');
+  const titleLabel = t('event.occurrencesTable.alreadyEnrolledOther');
+  const ariaLabel = dateTime
+    ? t('event.occurrencesTable.alreadyEnrolledOtherAriaLabel', { dateTime })
+    : t('event.occurrencesTable.alreadyEnrolledOtherAriaLabelNoDate');
   return (
     <Button
       variant="primary"
       theme={ButtonPresetTheme.Black}
       disabled
-      aria-disabled="true"
       fullWidth={fullWidth}
       className={className}
-      aria-label={label}
-      title={label}
+      aria-label={ariaLabel}
+      title={titleLabel}
     >
       {t('event.occurrencesTable.enrolButton')}
     </Button>
@@ -97,7 +116,6 @@ export const CannotEnrolButton: React.FC<CannotEnrolButtonProps> = ({
       variant="primary"
       theme={ButtonPresetTheme.Black}
       disabled
-      aria-disabled="true"
       fullWidth={fullWidth}
       className={className}
     >
@@ -108,13 +126,14 @@ export const CannotEnrolButton: React.FC<CannotEnrolButtonProps> = ({
 
 export type ExternalTicketLinkButtonProps = {
   to: string;
+  dateTime?: string;
   fullWidth?: boolean;
   className?: string;
 };
 
 export const ExternalTicketLinkButton: React.FC<
   ExternalTicketLinkButtonProps
-> = ({ to, fullWidth, className }) => {
+> = ({ to, dateTime, fullWidth, className }) => {
   const { t } = useTranslation();
   return (
     <LinkButton
@@ -123,6 +142,13 @@ export const ExternalTicketLinkButton: React.FC<
       theme={ButtonPresetTheme.Black}
       fullWidth={fullWidth}
       className={className}
+      aria-label={
+        dateTime
+          ? t('event.occurrencesTable.enrolExternalButtonAriaLabel', {
+              dateTime,
+            })
+          : undefined
+      }
     >
       {t('event.occurrencesTable.enrolButton')}
     </LinkButton>
@@ -131,12 +157,14 @@ export const ExternalTicketLinkButton: React.FC<
 
 export type EnrolButtonProps = {
   onEnrol: () => void;
+  dateTime?: string;
   fullWidth?: boolean;
   className?: string;
 };
 
 export const EnrolButton: React.FC<EnrolButtonProps> = ({
   onEnrol,
+  dateTime,
   fullWidth,
   className,
 }) => {
@@ -148,6 +176,12 @@ export const EnrolButton: React.FC<EnrolButtonProps> = ({
       fullWidth={fullWidth}
       onClick={onEnrol}
       className={className}
+      aria-haspopup="dialog"
+      aria-label={
+        dateTime
+          ? t('event.occurrencesTable.enrolButtonAriaLabel', { dateTime })
+          : undefined
+      }
     >
       {t('event.occurrencesTable.enrolButton')}
     </Button>
@@ -156,13 +190,14 @@ export const EnrolButton: React.FC<EnrolButtonProps> = ({
 
 export type UnsubscribeNotificationButtonProps = {
   onUnsubscribe: () => void;
+  dateTime?: string;
   fullWidth?: boolean;
   className?: string;
 };
 
 export const UnsubscribeNotificationButton: React.FC<
   UnsubscribeNotificationButtonProps
-> = ({ onUnsubscribe, fullWidth, className }) => {
+> = ({ onUnsubscribe, dateTime, fullWidth, className }) => {
   const { t } = useTranslation();
   return (
     <Button
@@ -171,6 +206,14 @@ export const UnsubscribeNotificationButton: React.FC<
       fullWidth={fullWidth}
       onClick={onUnsubscribe}
       className={className}
+      aria-label={
+        dateTime
+          ? t(
+              'event.occurrencesTable.cancelNotificationSubscriptionAriaLabel',
+              { dateTime }
+            )
+          : undefined
+      }
     >
       {t('event.occurrencesTable.cancelNotificationSubscription')}
     </Button>
@@ -179,13 +222,14 @@ export const UnsubscribeNotificationButton: React.FC<
 
 export type SubscribeNotificationButtonProps = {
   onSubscribe: () => void;
+  dateTime?: string;
   fullWidth?: boolean;
   className?: string;
 };
 
 export const SubscribeNotificationButton: React.FC<
   SubscribeNotificationButtonProps
-> = ({ onSubscribe, fullWidth, className }) => {
+> = ({ onSubscribe, dateTime, fullWidth, className }) => {
   const { t } = useTranslation();
   return (
     <Button
@@ -194,6 +238,14 @@ export const SubscribeNotificationButton: React.FC<
       fullWidth={fullWidth}
       onClick={onSubscribe}
       className={className}
+      aria-haspopup="dialog"
+      aria-label={
+        dateTime
+          ? t('event.occurrencesTable.subscribeNotificationButtonAriaLabel', {
+              dateTime,
+            })
+          : undefined
+      }
     >
       {t('event.occurrencesTable.subscribeNotificationButton')}
     </Button>
@@ -247,7 +299,16 @@ export const EventOccurrenceActionButton: EventOccurrenceActionButtonComponent =
   fullWidth,
   className,
 }) => {
+  const { t, i18n } = useTranslation();
   const getPathname = useGetPathname();
+
+  const occDate = occurrence.time ? newDate(occurrence.time) : null;
+  const formattedDateTime =
+    occDate && !Number.isNaN(occDate.getTime())
+      ? `${formatOccurrenceDateLong(occurrence.time, i18n.language)} ${t(
+          'common.dateTimeSeparator'
+        )} ${formatTime(occDate, DEFAULT_TIME_FORMAT)}`
+      : undefined;
 
   const isFull = isOccurrenceFull(occurrence.remainingCapacity);
   const hasSpots = !isFull;
@@ -273,6 +334,7 @@ export const EventOccurrenceActionButton: EventOccurrenceActionButtonComponent =
     return (
       <ShowEnrolmentButton
         onShow={() => handleShowEnrolment?.(occurrence)}
+        dateTime={formattedDateTime}
         fullWidth={fullWidth}
         className={className}
       />
@@ -281,7 +343,11 @@ export const EventOccurrenceActionButton: EventOccurrenceActionButtonComponent =
 
   if (isEnrolledInOtherOcc) {
     return (
-      <AlreadyEnrolledOtherButton fullWidth={fullWidth} className={className} />
+      <AlreadyEnrolledOtherButton
+        dateTime={formattedDateTime}
+        fullWidth={fullWidth}
+        className={className}
+      />
     );
   }
 
@@ -293,6 +359,7 @@ export const EventOccurrenceActionButton: EventOccurrenceActionButtonComponent =
     return (
       <ExternalTicketLinkButton
         to={redirectUrl}
+        dateTime={formattedDateTime}
         fullWidth={fullWidth}
         className={className}
       />
@@ -303,6 +370,7 @@ export const EventOccurrenceActionButton: EventOccurrenceActionButtonComponent =
     return (
       <EnrolButton
         onEnrol={() => onEnrol(occurrence)}
+        dateTime={formattedDateTime}
         fullWidth={fullWidth}
         className={className}
       />
@@ -313,6 +381,7 @@ export const EventOccurrenceActionButton: EventOccurrenceActionButtonComponent =
     return (
       <UnsubscribeNotificationButton
         onUnsubscribe={() => onUnsubscribe(occurrence)}
+        dateTime={formattedDateTime}
         fullWidth={fullWidth}
         className={className}
       />
@@ -322,6 +391,7 @@ export const EventOccurrenceActionButton: EventOccurrenceActionButtonComponent =
   return (
     <SubscribeNotificationButton
       onSubscribe={() => onSubscribe(occurrence)}
+      dateTime={formattedDateTime}
       fullWidth={fullWidth}
       className={className}
     />

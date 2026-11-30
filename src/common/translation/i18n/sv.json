@@ -71,6 +71,7 @@
     "form": {
       "modal": {
         "add": {
+          "ariaLabel": "Lägg till barn. Öppnar en dialogruta.",
           "label": "Lägg till barn",
           "text": "Lägg till fadderbarn"
         },
@@ -202,7 +203,7 @@
       "heading": "Närstående vuxen",
       "edit": {
         "buttonText": "Redigera uppgifter",
-        "ariaLabel": "Redigera den närstående vuxnas uppgifter. Öppnar en dialogruta."
+        "ariaLabel": "Redigera uppgifter: närstående vuxen. Öppnar en dialogruta."
       }
     },
     "common": {
@@ -235,6 +236,7 @@
             "heading": "Är du säker på att du vill radera barnets uppgifter?",
             "text": "Om du raderar barnets uppgifter får barnet inte längre inbjudan till evenemang."
           },
+          "ariaLabel": "Radera barnets uppgifter. Öppnar en dialogruta.",
           "text": "Radera barnets uppgifter"
         },
         "edit": {
@@ -254,7 +256,7 @@
       },
       "edit": {
         "buttonText": "Redigera uppgifter",
-        "ariaLabel": "Redigera barnets {{name}} uppgifter. Öppnar en dialogruta."
+        "ariaLabel": "Redigera uppgifter: {{name}}. Öppnar en dialogruta."
       },
       "themePath": "Temastig: {{themePath}}"
     },
@@ -303,6 +305,7 @@
       "invitationLetter": {
         "readButton": "Läs inbjudningsbrevet",
         "readButtonAriaLabel": "Läs inbjudningsbrevet för säsongen {{eventGroupName}}. Öppnar en dialogruta.",
+        "readButtonDefaultAriaLabel": "Läs inbjudningsbrevet. Öppnar en dialogruta.",
         "missingTooltip": "Inbjudningsbrevet är inte tillgängligt ännu.",
         "modal": {
           "title": "Inbjudningsbrev: {{eventGroupName}}",
@@ -491,6 +494,7 @@
       "viewPasswordButton": "Visa lösenord",
       "enrolledBadge": "Anmäld",
       "cancelEnrolmentButton": "Avboka anmälan",
+      "cancelEnrolmentAriaLabel": "Avboka anmälan till evenemanget {{eventName}}. Öppnar en dialogruta.",
       "viewAllOccurrencesLink": "Se alla tidpunkter",
       "dateRangeWithCount": "{{dateRange}} ({{count}} tillfällen)",
       "dateRangeWithCount_one": "{{dateRange}} ({{count}} tillfälle)",
@@ -546,13 +550,20 @@
       "speechlessAriaLabel": "Föreställning utan tal",
       "close": "Stäng",
       "venueAddressAriaLabel": "Visa adress: {{address}}",
-      "venueInfoAriaLabel": "Visa platsinformation: {{venue}}",
+      "venueInfoAriaLabel": "{{venue}}, visa platsinformation. Öppnar en dialogruta.",
       "enrolButton": "Anmäl dig",
+      "enrolButtonAriaLabel": "Anmäl dig, {{dateTime}}. Öppnar en dialogruta.",
+      "enrolExternalButtonAriaLabel": "Anmäl dig, {{dateTime}}",
       "showEnrolmentButton": "Se detaljer",
+      "showEnrolmentButtonAriaLabel": "Se detaljer, {{dateTime}}. Öppnar en dialogruta.",
       "cancelButton": "Avboka",
       "alreadyEnrolledOther": "Anmäld till en annan tid",
+      "alreadyEnrolledOtherAriaLabel": "Anmäl dig, {{dateTime}} – anmäld till en annan tid",
+      "alreadyEnrolledOtherAriaLabelNoDate": "Anmäl dig – anmäld till en annan tid",
       "subscribeNotificationButton": "Beställ avisering",
+      "subscribeNotificationButtonAriaLabel": "Beställ avisering, {{dateTime}}. Öppnar en dialogruta.",
       "cancelNotificationSubscription": "Avbeställ avisering",
+      "cancelNotificationSubscriptionAriaLabel": "Avbeställ avisering, {{dateTime}}",
       "action": "Åtgärd",
       "noOccurrences": "Inga kommande evenemangstider tillgängliga."
     },

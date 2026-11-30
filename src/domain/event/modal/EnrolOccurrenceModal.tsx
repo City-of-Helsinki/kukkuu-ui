@@ -18,6 +18,7 @@ import {
   NumberInput,
 } from 'hds-react';
 
+import { useDialogFocusRestore } from '../../../common/accessibility/useDialogFocusRestore';
 import Icon from '../../../common/components/icon/Icon';
 import { publicSvgIconPaths } from '../../../public_files';
 import useGetPathname from '../../../common/route/utils/useGetPathname';
@@ -101,6 +102,7 @@ export const EnrolOccurrenceModal: React.FC<EnrolOccurrenceModalProps> = ({
   const [extraChildren, setExtraChildren] = useState(0);
   const [extraAdults, setExtraAdults] = useState(0);
   const [isUnenrolOpen, setIsUnenrolOpen] = useState(false);
+  const focusAfterCloseRef = useDialogFocusRestore(isOpen);
 
   // Dialog ARIA IDs
   const titleId = 'enrol-occurrence-dialog-title';
@@ -333,6 +335,11 @@ export const EnrolOccurrenceModal: React.FC<EnrolOccurrenceModalProps> = ({
         isOpen={isOpen && !isUnenrolOpen}
         close={onClose}
         closeButtonLabelText={t('common.closeButton.altText')}
+        focusAfterCloseRef={
+          isUnenrolOpen
+            ? undefined
+            : (focusAfterCloseRef as React.RefObject<HTMLElement>)
+        }
         variant="primary"
         className={styles.modal}
       >
@@ -483,6 +490,7 @@ export const EnrolOccurrenceModal: React.FC<EnrolOccurrenceModalProps> = ({
                 onClick={handleOpenUnenrol}
                 variant={ButtonVariant.Danger}
                 iconStart={<IconTrash aria-hidden="true" />}
+                aria-haspopup="dialog"
               >
                 {t('event.enrolModal.success.unenrolButton')}
               </Button>
@@ -505,6 +513,7 @@ export const EnrolOccurrenceModal: React.FC<EnrolOccurrenceModalProps> = ({
           extraChildrenCount={extraChildren}
           extraGuardiansCount={extraAdults}
           onSuccess={onClose}
+          focusAfterCloseRef={focusAfterCloseRef}
         />
       )}
     </>

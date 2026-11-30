@@ -38,6 +38,7 @@ const Home = () => {
   const scrollToForm = (formRef: RefObject<HTMLDivElement | null>) => {
     if (formRef?.current) {
       globalThis.window.scrollTo(0, formRef.current.offsetTop);
+      formRef.current.focus({ preventScroll: true });
     }
   };
 

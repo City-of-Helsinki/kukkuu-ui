@@ -23,6 +23,7 @@ function useHashAnchorLinks() {
 
         if (element) {
           element.scrollIntoView();
+          element.focus({ preventScroll: true });
         }
       }, 0);
     }

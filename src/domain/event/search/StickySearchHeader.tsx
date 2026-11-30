@@ -45,7 +45,7 @@ export const StickySearchHeader: React.FC = () => {
             <span className={styles.stickyChildBadge}>{activeChildName}</span>
           </div>
           <a
-            href="#child-selector"
+            href="#child-selector-main-button"
             aria-label={t('search.stickyHeader.editSearch')}
             className={styles.editSearchLink}
             onClick={handleEditSearchClick}

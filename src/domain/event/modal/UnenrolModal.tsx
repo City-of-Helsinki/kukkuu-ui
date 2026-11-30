@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@apollo/client';
 import { Link } from 'react-router';
@@ -19,6 +19,7 @@ import {
   StatusLabel,
 } from 'hds-react';
 
+import { useDialogFocusRestore } from '../../../common/accessibility/useDialogFocusRestore';
 import useGetPathname from '../../../common/route/utils/useGetPathname';
 import unenrolOccurrenceMutation from '../mutations/unenrolOccurrenceMutation';
 import {
@@ -75,7 +76,67 @@ export interface UnenrolModalProps {
   onSuccess?: () => void;
   extraChildrenCount?: number | null;
   extraGuardiansCount?: number | null;
+  focusAfterCloseRef?: React.RefObject<HTMLElement | null>;
 }
+
+const findFocusableInContainer = (
+  container: HTMLElement | null
+): HTMLElement | null => {
+  if (!container?.isConnected) return null;
+  const control = container.querySelector<HTMLElement>(
+    'button:not([disabled]), a[href]'
+  );
+  return control?.isConnected ? control : null;
+};
+
+/**
+ * Resolves a connected focus target after unenrolment refreshes the DOM.
+ * Prefers the original trigger if still connected, then the replacement
+ * action control in the same cell/row, then the occurrences table heading,
+ * and finally the main page heading/landmark.
+ */
+const resolveConnectedFocusTarget = (
+  opener: HTMLElement | null,
+  actionContainer: HTMLElement | null,
+  tableRow: HTMLElement | null
+): HTMLElement | null => {
+  if (opener?.isConnected) {
+    return opener;
+  }
+
+  const actionControl = findFocusableInContainer(actionContainer);
+  if (actionControl) {
+    return actionControl;
+  }
+
+  const rowControl = findFocusableInContainer(tableRow);
+  if (rowControl) {
+    return rowControl;
+  }
+
+  const occurrencesTableHeading = document.getElementById('occurrences-table');
+  if (occurrencesTableHeading?.isConnected) {
+    return occurrencesTableHeading;
+  }
+
+  const mainHeading = document.querySelector<HTMLElement>('main h1, h1');
+  if (mainHeading?.isConnected) {
+    if (!mainHeading.hasAttribute('tabindex')) {
+      mainHeading.setAttribute('tabindex', '-1');
+    }
+    return mainHeading;
+  }
+
+  const main = document.querySelector<HTMLElement>('main, [role="main"]');
+  if (main?.isConnected) {
+    if (!main.hasAttribute('tabindex')) {
+      main.setAttribute('tabindex', '-1');
+    }
+    return main;
+  }
+
+  return null;
+};
 
 /**
  * Modal dialog allowing a guardian to confirm or cancel unenrolling a child from an event occurrence.
@@ -93,6 +154,7 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
   onSuccess,
   extraChildrenCount: propExtraChildrenCount,
   extraGuardiansCount: propExtraGuardiansCount,
+  focusAfterCloseRef: externalFocusAfterCloseRef,
 }) => {
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
@@ -100,6 +162,52 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
   const { profile, refetchProfile } = useProfileContext();
   const titleId = useId();
   const descriptionId = useId();
+  const focusAfterCloseRef = useDialogFocusRestore(
+    isOpen,
+    externalFocusAfterCloseRef
+  );
+  const dialogFocusAfterCloseRef = useRef<HTMLElement | null>(null);
+  const actionContainerRef = useRef<HTMLElement | null>(null);
+  const tableRowRef = useRef<HTMLElement | null>(null);
+  const hasSucceededRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+
+    hasSucceededRef.current = false;
+    const opener = focusAfterCloseRef.current;
+    dialogFocusAfterCloseRef.current = opener;
+    actionContainerRef.current = opener?.parentElement ?? null;
+    tableRowRef.current =
+      opener?.closest<HTMLElement>('tr, [id^="occurrence-accordion-"]') ?? null;
+  }, [isOpen, focusAfterCloseRef]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const opener = focusAfterCloseRef.current;
+
+    return () => {
+      if (!hasSucceededRef.current) return;
+
+      const actionContainer = actionContainerRef.current;
+      const tableRow = tableRowRef.current;
+
+      queueMicrotask(() => {
+        if (
+          !document.activeElement ||
+          document.activeElement === document.body ||
+          !document.activeElement.isConnected
+        ) {
+          resolveConnectedFocusTarget(
+            opener,
+            actionContainer,
+            tableRow
+          )?.focus();
+        }
+      });
+    };
+  }, [isOpen, focusAfterCloseRef]);
 
   // If occurrence data was not passed in, query it
   const { data: queryData } = useQuery<OccurrenceQuery>(occurrenceQuery, {
@@ -177,10 +285,16 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
       }),
       awaitRefetchQueries: true,
       onCompleted: async (data) => {
+        hasSucceededRef.current = true;
         await handleUnenrolCompleted(data, {
         dispatch,
         refetchProfile,
         navigateToProfile: () => {
+          dialogFocusAfterCloseRef.current = resolveConnectedFocusTarget(
+            focusAfterCloseRef.current,
+            actionContainerRef.current,
+            tableRowRef.current
+          );
           setIsOpen(false);
           toast.success(
             t(
@@ -224,6 +338,9 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
       isOpen={isOpen}
       close={() => setIsOpen(false)}
       closeButtonLabelText={t('common.closeButton.altText')}
+      focusAfterCloseRef={
+        dialogFocusAfterCloseRef as React.RefObject<HTMLElement>
+      }
       variant="primary"
       className={styles.modal}
     >

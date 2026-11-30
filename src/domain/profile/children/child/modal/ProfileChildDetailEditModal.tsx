@@ -1,6 +1,7 @@
 import { FunctionComponent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useDialogFocusRestore } from '../../../../../common/accessibility/useDialogFocusRestore';
 import { Child } from '../../../../child/types/ChildInputTypes';
 import ChildFormModal from '../../../../child/modal/ChildFormModal';
 import { ChildFormType } from '../../../../child/enums';
@@ -29,6 +30,7 @@ const ProfileChildDetailEditModal: FunctionComponent<{
   const [isFormOpen, setIsFormOpen] = useState(true);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [isNonEligibleAlertOpen, toggleNonEligiblePrompt] = useState(false);
+  useDialogFocusRestore(true, undefined, true);
 
   const onFormModalToggle = (isOpen: boolean) => {
     if (isOpen === false) {

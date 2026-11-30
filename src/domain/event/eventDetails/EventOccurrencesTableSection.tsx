@@ -72,7 +72,7 @@ export const EventOccurrencesTableSection: React.FC<
       aria-labelledby="occurrences-table"
     >
       <ContentContainer>
-        <h2 id="occurrences-table" className={styles.heading}>
+        <h2 id="occurrences-table" tabIndex={-1} className={styles.heading}>
           {t('event.occurrencesTable.title')}
         </h2>
 

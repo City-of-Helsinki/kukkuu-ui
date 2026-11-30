@@ -1,6 +1,13 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Accordion } from 'hds-react';
+import {
+  Button as HdsButton,
+  ButtonSize,
+  ButtonVariant,
+  IconAngleDown,
+  IconAngleUp,
+  useAccordion,
+} from 'hds-react';
 
 import { DEFAULT_TIME_FORMAT } from '../../../common/time/TimeConstants';
 import {
@@ -8,7 +15,6 @@ import {
   formatOccurrenceTimeRange,
 } from '../../../common/time/occurrenceTime';
 import { formatTime, newDate } from '../../../common/time/utils';
-import { getCurrentLanguage } from '../../../common/translation/TranslationUtils';
 import type {
   EventOccurrencesTableEvent,
   EventOccurrencesTableOccurrence,
@@ -17,6 +23,7 @@ import { getOccurrenceStatus } from './occurrenceStatus';
 import { useOccurrenceFeatures } from '../hooks/useOccurrenceFeatures';
 import { OccurrenceAccordionHeading } from './components/OccurrenceAccordionHeading';
 import { OccurrenceDetailsList } from './components/OccurrenceDetailsList';
+import styles from './eventOccurrenceAccordionItem.module.scss';
 
 export type EventOccurrenceAccordionItemProps = {
   occurrence: EventOccurrencesTableOccurrence;
@@ -53,7 +60,11 @@ export const EventOccurrenceAccordionItem: React.FC<
   onUnsubscribe,
   onVenueInfoClick,
 }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const headerButtonRef = useRef<HTMLButtonElement>(null);
+  const { isOpen, buttonProps, contentProps, closeAccordion } = useAccordion({
+    initiallyOpen,
+  });
 
   const formattedDate = formatOccurrenceDateLong(
     occurrence.time,
@@ -64,6 +75,9 @@ export const EventOccurrenceAccordionItem: React.FC<
     occurrence.time,
     event.duration
   );
+  const timeSeparator = t('common.dateTimeSeparator');
+  const closeLabel = t('event.occurrencesTable.close');
+  const closeAriaLabel = `${closeLabel} ${formattedDate} ${timeSeparator} ${startTime}`;
 
   const isEnrolledHere = enrolledOccurrenceId === occurrence.id;
   const status = getOccurrenceStatus({
@@ -74,43 +88,84 @@ export const EventOccurrenceAccordionItem: React.FC<
   const { languageText, accessibilities, isSpeechless } =
     useOccurrenceFeatures(occurrence);
 
-  const heading = (
-    <OccurrenceAccordionHeading
-      formattedDate={formattedDate}
-      formattedStartTime={startTime}
-      status={status}
-      remainingCapacity={occurrence.remainingCapacity}
-      accessibilities={accessibilities}
-      speechless={isSpeechless}
-    />
-  );
+  const accordionId = `occurrence-accordion-${occurrence.id}`;
+  const headingId = `${accordionId}-heading`;
+  const contentId = `${accordionId}-content`;
+
+  const handleClose = () => {
+    closeAccordion();
+    headerButtonRef.current?.focus();
+  };
 
   return (
-    <Accordion
-      card
-      border
-      closeButton
-      initiallyOpen={initiallyOpen}
-      heading={heading as unknown as string}
-      headingLevel={3}
-      language={getCurrentLanguage(i18n)}
-      id={`occurrence-accordion-${occurrence.id}`}
-    >
-      <OccurrenceDetailsList
-        occurrence={occurrence}
-        event={event}
-        childId={childId}
-        enrolledOccurrenceId={enrolledOccurrenceId}
-        formattedTimeRange={formattedTimeRange}
-        languageText={languageText}
-        accessibilities={accessibilities}
-        onEnrol={onEnrol}
-        onCancelEnrolment={onCancelEnrolment}
-        onSubscribe={onSubscribe}
-        onUnsubscribe={onUnsubscribe}
-        onVenueInfoClick={onVenueInfoClick}
-      />
-    </Accordion>
+    <div id={accordionId} className={styles.accordion}>
+      <div className={styles.accordionHeader}>
+        <h3 id={headingId} className={styles.heading}>
+          <button
+            ref={headerButtonRef}
+            type="button"
+            {...buttonProps}
+            aria-controls={contentId}
+            className={styles.headerButton}
+          >
+            <OccurrenceAccordionHeading
+              formattedDate={formattedDate}
+              formattedStartTime={startTime}
+              status={status}
+              remainingCapacity={occurrence.remainingCapacity}
+              accessibilities={accessibilities}
+              speechless={isSpeechless}
+            />
+            {isOpen ? (
+              <IconAngleUp
+                aria-hidden="true"
+                className={styles.toggleIcon}
+              />
+            ) : (
+              <IconAngleDown
+                aria-hidden="true"
+                className={styles.toggleIcon}
+              />
+            )}
+          </button>
+        </h3>
+      </div>
+
+      <section
+        id={contentId}
+        aria-labelledby={headingId}
+        className={styles.accordionContent}
+        {...contentProps}
+      >
+        <OccurrenceDetailsList
+          occurrence={occurrence}
+          event={event}
+          childId={childId}
+          enrolledOccurrenceId={enrolledOccurrenceId}
+          formattedTimeRange={formattedTimeRange}
+          languageText={languageText}
+          accessibilities={accessibilities}
+          onEnrol={onEnrol}
+          onCancelEnrolment={onCancelEnrolment}
+          onSubscribe={onSubscribe}
+          onUnsubscribe={onUnsubscribe}
+          onVenueInfoClick={onVenueInfoClick}
+        />
+
+        <HdsButton
+          type="button"
+          data-testid={`${accordionId}-closeButton`}
+          aria-label={closeAriaLabel}
+          className={styles.closeButton}
+          size={ButtonSize.Small}
+          variant={ButtonVariant.Supplementary}
+          iconEnd={<IconAngleUp aria-hidden="true" />}
+          onClick={handleClose}
+        >
+          {closeLabel}
+        </HdsButton>
+      </section>
+    </div>
   );
 };
 

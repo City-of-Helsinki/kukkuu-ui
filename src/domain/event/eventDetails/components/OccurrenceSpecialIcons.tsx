@@ -36,23 +36,30 @@ export const OccurrenceSpecialIcons: React.FC<OccurrenceSpecialIconsProps> = ({
   }
 
   if (!interactive) {
+    const accessibilityText =
+      hasAccessibilities && accessibilities ? accessibilities.join(', ') : '';
     return (
       <span className={classNames(styles.specialIconsWrapper, className)}>
         {hasAccessibilities && (
-          <span
-            className={styles.indicatorIcon}
-            aria-hidden="true"
-          >
-            <IconUniversalAccess size={iconSize} />
-          </span>
+          <>
+            <span className={styles.indicatorIcon} aria-hidden="true">
+              <IconUniversalAccess size={iconSize} />
+            </span>
+            <span className="visually-hidden">
+              {t('event.occurrencesTable.accessibilityLabel')}:{' '}
+              {accessibilityText}
+            </span>
+          </>
         )}
         {speechless && (
-          <span
-            className={styles.indicatorIcon}
-            aria-hidden="true"
-          >
-            <IconSpeechless size={iconSize} />
-          </span>
+          <>
+            <span className={styles.indicatorIcon} aria-hidden="true">
+              <IconSpeechless size={iconSize} />
+            </span>
+            <span className="visually-hidden">
+              {t('event.occurrencesTable.speechlessLabel')}
+            </span>
+          </>
         )}
       </span>
     );

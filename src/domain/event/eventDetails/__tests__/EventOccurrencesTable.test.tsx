@@ -91,8 +91,8 @@ describe('EventOccurrencesTable', () => {
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
 
-    // Mobile accordions are NOT rendered on desktop
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    // Mobile accordions are NOT rendered on desktop; table wrapper exposes a scrollable region
+    expect(screen.getByRole('region')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Ma 14\.9\.2026 •/ })
     ).not.toBeInTheDocument();
@@ -108,14 +108,17 @@ describe('EventOccurrencesTable', () => {
     // Occ-1: Available spots
     expect(screen.getByText('Ma 14.9.2026 klo 18:30')).toBeInTheDocument();
     expect(
-      screen.getAllByRole('button', { name: testVenueName })
+      screen.getAllByRole('button', {
+        name: `${testVenueName}, näytä paikan tiedot. Avaa valintaikkunan.`,
+      })
     ).toHaveLength(3);
     expect(screen.getByText('66')).toBeInTheDocument();
 
     const enrolButtons = screen.getAllByRole('button', {
-      name: 'Ilmoittaudu',
+      name: /^Ilmoittaudu, /i,
     });
     expect(enrolButtons).toHaveLength(1);
+    expect(enrolButtons[0]).toHaveAttribute('aria-haspopup', 'dialog');
   });
 
   it('renders "Täynnä" badge and notification buttons for full occurrences', () => {
@@ -136,10 +139,10 @@ describe('EventOccurrencesTable', () => {
 
     // Subscribe and unsubscribe buttons
     expect(
-      screen.getByRole('button', { name: 'Tilaa ilmoitus' })
+      screen.getByRole('button', { name: /^Tilaa ilmoitus, /i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Peruuta ilmoitus' })
+      screen.getByRole('button', { name: /^Peruuta ilmoitus, /i })
     ).toBeInTheDocument();
   });
 
@@ -157,7 +160,7 @@ describe('EventOccurrencesTable', () => {
       />
     );
 
-    const enrolButton = screen.getByRole('button', { name: 'Ilmoittaudu' });
+    const enrolButton = screen.getByRole('button', { name: /^Ilmoittaudu, /i });
     await user.click(enrolButton);
 
     expect(handleEnrol).toHaveBeenCalledWith(baseOccurrences[0]);
@@ -179,10 +182,14 @@ describe('EventOccurrencesTable', () => {
       />
     );
 
-    await user.click(screen.getByRole('button', { name: 'Tilaa ilmoitus' }));
+    await user.click(
+      screen.getByRole('button', { name: /^Tilaa ilmoitus, /i })
+    );
     expect(handleSubscribe).toHaveBeenCalledWith(baseOccurrences[1]);
 
-    await user.click(screen.getByRole('button', { name: 'Peruuta ilmoitus' }));
+    await user.click(
+      screen.getByRole('button', { name: /^Peruuta ilmoitus, /i })
+    );
     expect(handleUnsubscribe).toHaveBeenCalledWith(baseOccurrences[2]);
   });
 
@@ -248,7 +255,7 @@ describe('EventOccurrencesTable', () => {
       />
     );
 
-    const link = screen.getByRole('link', { name: 'Ilmoittaudu' });
+    const link = screen.getByRole('link', { name: /^Ilmoittaudu, /i });
     expect(link).toHaveAttribute(
       'href',
       '/profile/child/child-1/event/event-1/redirect'
@@ -319,7 +326,7 @@ describe('EventOccurrencesTable', () => {
       />
     );
 
-    const link = screen.getByRole('link', { name: 'Ilmoittaudu' });
+    const link = screen.getByRole('link', { name: /^Ilmoittaudu, /i });
     expect(link).toHaveAttribute(
       'href',
       '/profile/child/child-1/event/event-1/redirect'
@@ -375,9 +382,10 @@ describe('EventOccurrencesTable', () => {
     );
 
     const cancelButton = screen.getByRole('button', {
-      name: 'Katso tiedot',
+      name: /^Katso tiedot, /i,
     });
     expect(cancelButton).toBeInTheDocument();
+    expect(cancelButton).toHaveAttribute('aria-haspopup', 'dialog');
 
     await user.click(cancelButton);
     expect(onCancel).toHaveBeenCalledWith(
@@ -386,7 +394,7 @@ describe('EventOccurrencesTable', () => {
 
     // Other rows should have disabled buttons
     const disabledButtons = screen.getAllByRole('button', {
-      name: 'Ilmoittautunut toiseen aikaan',
+      name: /ilmoittautunut toiseen aikaan/i,
     });
     expect(disabledButtons).toHaveLength(2);
     expect(disabledButtons[0]).toBeDisabled();
@@ -482,9 +490,10 @@ describe('EventOccurrencesTable', () => {
     );
 
     const infoBtn = screen.getByRole('button', {
-      name: detailedVenue.name,
+      name: `${detailedVenue.name}, näytä paikan tiedot. Avaa valintaikkunan.`,
     });
     expect(infoBtn).toBeInTheDocument();
+    expect(infoBtn).toHaveAttribute('aria-haspopup', 'dialog');
     await user.click(infoBtn);
     expect(handleVenueInfoClick).toHaveBeenCalledWith(
       occurrenceWithDetailedVenue.venue
@@ -528,11 +537,17 @@ describe('EventOccurrencesTable', () => {
 
       // Content inside expanded accordion is accessible
       expect(
-        screen.getByRole('button', { name: 'Ilmoittaudu' })
+        screen.getByRole('button', { name: /^Ilmoittaudu, /i })
       ).toBeInTheDocument();
-      expect(
-        screen.getByRole('button', { name: /^Sulje/i })
-      ).toBeInTheDocument();
+      const closeButton = screen.getByRole('button', { name: /^Sulje/i });
+      expect(closeButton).toBeInTheDocument();
+      expect(closeButton).toHaveAttribute(
+        'aria-label',
+        'Sulje Ma 14.9.2026 klo 18:30'
+      );
+      expect(closeButton.getAttribute('aria-label')).not.toContain(
+        '[object Object]'
+      );
     } finally {
       useMediaQueryLessThanMock.mockReturnValue(false);
     }
