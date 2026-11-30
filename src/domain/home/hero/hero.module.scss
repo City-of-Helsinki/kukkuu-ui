@@ -94,7 +94,8 @@
     gap: variables.$spacing-m;
     margin: variables.$spacing-xl 0 0;
 
-    button {
+    button,
+    a {
       width: 100%;
       @include layout.respond-above(s) {
         width: auto;

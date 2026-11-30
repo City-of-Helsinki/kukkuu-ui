@@ -23,6 +23,8 @@ function FormikTextInput({
   const { t } = useTranslation();
 
   const [field, meta] = useField({ name, validate });
+  const isInvalid = Boolean(meta.touched && meta.error);
+  const errorText = isInvalid ? t(meta.error || '') : undefined;
 
   return (
     // Since hds-react version 0.16.0, using <TextInput /> in a position
@@ -34,10 +36,10 @@ function FormikTextInput({
         {...field}
         id={id}
         className={styles.formField}
-        invalid={meta.touched && Boolean(meta.error)}
-        helperText={
-          (Boolean(meta.touched) && t(meta.error || '')) || helperText
-        }
+        invalid={isInvalid}
+        aria-invalid={isInvalid || undefined}
+        errorText={errorText}
+        helperText={helperText}
         required={required}
         {...rest}
       />

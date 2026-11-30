@@ -101,7 +101,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
             name="name"
             required={true}
             label={t('registration.form.child.name.input.label')}
-            autoComplete="new-password"
+            autoComplete="off"
             placeholder={t('registration.form.child.name.input.placeholder')}
           />
           {!isEditForm && (
@@ -120,6 +120,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
             id="postalCode"
             name="postalCode"
             required={true}
+            autoComplete="postal-code"
             label={t('registration.form.child.postalCode.input.label')}
             placeholder={t(
               'registration.form.child.postalCode.input.placeholder'

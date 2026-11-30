@@ -98,9 +98,9 @@ function UserNavigation({
         id="helsinkiProfileButton"
         label={t('navbar.profileDropdown.helsinkiProfile.text')}
         external
-        openInExternalDomainAriaLabel={t(
+        openInExternalDomainAriaLabel={`${t(
           'common.openInExternalDomainAriaLabel'
-        )}
+        )}. ${t('common.openInNewTabAriaLabel')}.`}
         onClick={() => {
           closeUserDropdown();
           closeMobileMenu();

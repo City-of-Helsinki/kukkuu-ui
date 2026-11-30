@@ -84,7 +84,9 @@ describe('EventInfoSidebar', () => {
     expect(screen.getByText('Paikka')).toBeInTheDocument();
     expect(screen.getByText('Oodi Lastenmaailma')).toBeInTheDocument();
     expect(screen.getByText('Töölönlahdenkatu 4')).toBeInTheDocument();
-    const mapLink = screen.getByRole('link', { name: /Avaa kartta/i });
+    const mapLink = screen.getByRole('link', {
+      name: /Avaa kartta.*Avautuu uudessa välilehdessä/i,
+    });
     expect(mapLink).toHaveAttribute(
       'href',
       'https://www.google.com/maps/search/?api=1&query=T%C3%B6%C3%B6l%C3%B6nlahdenkatu%204'

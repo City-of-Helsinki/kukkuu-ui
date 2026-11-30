@@ -536,6 +536,9 @@ describe('<UserNavigation />', () => {
       name: /Helsinki-profiili/i,
     });
     expect(helsinkiProfileButton).toBeInTheDocument();
+    expect(helsinkiProfileButton).toHaveAccessibleName(
+      /Avautuu uudessa välilehdessä/i
+    );
 
     const logoutItem = screen.getByRole('button', {
       name: 'Kirjaudu ulos',

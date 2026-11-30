@@ -88,7 +88,7 @@ export const EventSearchCard: React.FC<EventSearchCardProps> = ({
         {event.image ? (
           <img
             src={event.image}
-            alt={event.imageAltText || event.name || ''}
+            alt={event.imageAltText || ''}
             className={styles.image}
           />
         ) : (
@@ -180,7 +180,19 @@ export const EventSearchCard: React.FC<EventSearchCardProps> = ({
         )}
 
         <div className={styles.actions}>
-          <LinkButton to={detailsUrl} variant="primary" theme={ButtonPresetTheme.Black} fullWidth>
+          <LinkButton
+            to={detailsUrl}
+            variant="primary"
+            theme={ButtonPresetTheme.Black}
+            fullWidth
+            aria-label={
+              event.name
+                ? t('search.card.readMoreButtonAriaLabel', {
+                    eventName: event.name,
+                  })
+                : undefined
+            }
+          >
             {t('search.card.readMoreButton')}
           </LinkButton>
         </div>

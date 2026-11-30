@@ -92,3 +92,13 @@ $plusIconHeight: 2rem;
 .agreeLabel {
   margin-left: -3px;
 }
+
+.agreeError {
+  background-color: var(--color-error-light);
+  border-left: 8px solid var(--color-error);
+  color: var(--color-black);
+  font-size: var(--fontsize-body-m);
+  line-height: var(--lineheight-l);
+  margin-top: var(--spacing-2-xs);
+  padding: var(--spacing-2-xs);
+}

@@ -20,7 +20,23 @@
 
   .invitationLetterButton {
     margin-left: 0;
-    pointer-events: none;
+
+    &[aria-disabled='true'] {
+      --color: var(--color-black-40);
+      --color-hover: var(--color-black-40);
+      --color-focus: var(--color-black-40);
+      --color-active: var(--color-black-40);
+      --background-color: transparent;
+      --background-color-hover: transparent;
+      --background-color-focus: transparent;
+      --background-color-active: transparent;
+      --border-color: transparent;
+      --border-color-hover: transparent;
+      --border-color-focus: transparent;
+      --border-color-active: transparent;
+      color: var(--color-black-40);
+      cursor: not-allowed;
+    }
   }
 
   .tooltip {
@@ -42,8 +58,8 @@
     transition: opacity 0.15s ease-in-out;
   }
 
-  &:hover .tooltip,
-  &:focus-within .tooltip {
+  &:not(.tooltipDismissed):hover .tooltip,
+  &:not(.tooltipDismissed):focus-within .tooltip {
     visibility: visible;
     opacity: 1;
   }

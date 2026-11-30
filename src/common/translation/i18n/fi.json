@@ -127,7 +127,9 @@
     "form": {
       "leave": {
         "warning": {
-          "text": "Oletko varma että haluat poistua sivulta? Kaikki tallentamattomat tiedot katoavat."
+          "title": "Poistutaanko sivulta?",
+          "text": "Oletko varma että haluat poistua sivulta? Kaikki tallentamattomat tiedot katoavat.",
+          "confirm": "Poistu sivulta"
         }
       }
     },
@@ -296,6 +298,7 @@
       "cancelEnrolmentAriaLabel": "Peruuta ilmoittautuminen tapahtumaan {{eventName}}. Avaa valintaikkunan.",
       "cancelDisabledTooltip": "Ilmoittautumista ei voi enää perua verkossa, koska tapahtuman alkuun on liian vähän aikaa.",
       "readMoreButton": "Lue lisää",
+      "readMoreButtonAriaLabel": "Lue lisää: {{eventName}}",
       "enrolled": {
         "heading": "Tulevat tapahtumasi"
       },
@@ -1016,6 +1019,10 @@
     "general": {
       "required": "Pakollinen kenttä"
     },
+    "phoneNumber": {
+      "maxLength": "Puhelinnumerossa voi olla enintään 20 merkkiä",
+      "minLength": "Puhelinnumerossa on oltava vähintään 5 merkkiä"
+    },
     "postalCode": {
       "invalidFormat": "Väärä formaatti"
     }
@@ -1217,6 +1224,7 @@
     "card": {
       "enrolButton": "Ilmoittaudu",
       "readMoreButton": "Lue lisää",
+      "readMoreButtonAriaLabel": "Lue lisää: {{eventName}}",
       "readMoreAndEnrolButton": "Lue lisää ja ilmoittaudu",
       "languages": "Kielet: {{languages}}",
       "dateRangeWithCount": "{{dateRange}} ({{count}} tapahtuma-aikaa)",
