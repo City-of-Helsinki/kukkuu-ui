@@ -61,12 +61,16 @@ const ChildFormFields: React.FunctionComponent<ChildFormFieldProps> = ({
         </div>
         <div className={styles.childFixedInfo}>
           <div className={styles.childBirthyear}>
-            <label>{t('registration.form.child.birthyear.input.label')}</label>
+            <span className={styles.fieldLabel}>
+              {t('registration.form.child.birthyear.input.label')}
+            </span>
             <p>{child.birthyear}</p>
           </div>
 
           <div className={styles.childHomeCity}>
-            <label>{t('registration.form.child.homeCity.input.label')}</label>
+            <span className={styles.fieldLabel}>
+              {t('registration.form.child.homeCity.input.label')}
+            </span>
             <p>{child.homeCity}</p>
           </div>
         </div>
@@ -77,7 +81,7 @@ const ChildFormFields: React.FunctionComponent<ChildFormFieldProps> = ({
             name={`children[${childIndex}].name`}
             required={true}
             label={t('registration.form.child.name.input.label')}
-            autoComplete="new-password"
+            autoComplete="off"
             placeholder={t('registration.form.child.name.input.placeholder')}
           />
         </div>
@@ -87,6 +91,7 @@ const ChildFormFields: React.FunctionComponent<ChildFormFieldProps> = ({
           name={`children[${childIndex}].postalCode`}
           label={t('registration.form.child.postalCode.input.label')}
           required={true}
+          autoComplete="postal-code"
           placeholder={t(
             'registration.form.child.postalCode.input.placeholder'
           )}

@@ -95,4 +95,19 @@ describe('<HomeHero />', () => {
     expect(screen.getByTestId('hero-image-skeleton')).toBeInTheDocument();
     expect(screen.getAllByTestId('skeleton-line').length).toBeGreaterThan(0);
   });
+
+  it('renders go-to-profile action as a semantic link when authenticated with profile', () => {
+    render(
+      <HomeHero
+        userHasProfile={true}
+        userIsAuthenticated={true}
+        scrollToForm={vi.fn()}
+      />
+    );
+
+    const profileLink = screen.getByRole('link', {
+      name: 'Oma kummilapsiprofiili',
+    });
+    expect(profileLink).toHaveAttribute('href', '/profile');
+  });
 });

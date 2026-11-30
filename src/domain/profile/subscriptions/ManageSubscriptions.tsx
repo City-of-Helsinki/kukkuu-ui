@@ -1,8 +1,9 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@apollo/client';
 import { toast } from 'react-toastify';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
-import { useOidcClient } from 'hds-react';
+import { Notification, useOidcClient } from 'hds-react';
 
 import {
   MyCommunicationSubscriptionsDocument,
@@ -29,7 +30,9 @@ const ManageSubscriptions = () => {
     { variables: { authToken } }
   );
 
-  if (error) {
+  useEffect(() => {
+    if (!error) return;
+
     // Navigate to unauthorized ("the login") view
     // if not an auth token was used while the user was not logged in.
     if (!isLoggedIn) {
@@ -37,7 +40,7 @@ const ManageSubscriptions = () => {
         toastId: 'MyCommunicationSubscriptionsQuery',
         delay: 0,
         // close automatically if an auth token has been used.
-        autoClose: isLoggedIn ? false : 5000,
+        autoClose: 5000,
       });
       navigate(`/unauthorized?next=${location.pathname}`);
     } else {
@@ -51,7 +54,7 @@ const ManageSubscriptions = () => {
         }
       );
     }
-  }
+  }, [error, isLoggedIn, location.pathname, navigate, t]);
 
   const { firstName, hasAcceptedCommunication } =
     subscriptionsData?.myCommunicationSubscriptions ?? {
@@ -71,9 +74,22 @@ const ManageSubscriptions = () => {
         firstName,
       })}
       form={
-        <LoadingSpinner isLoading={loading || !subscriptionsData}>
-          <ManageSubscriptionsForm initialValues={initialValues} />
-        </LoadingSpinner>
+        error && isLoggedIn ? (
+          <div role="alert">
+            <Notification
+              type="error"
+              notificationAriaLabel={t(
+                'consent.texts.ui.notificationAriaLabel'
+              )}
+            >
+              {t('subscriptions.manage.form.query.authenticatedErrorMessage')}
+            </Notification>
+          </div>
+        ) : (
+          <LoadingSpinner isLoading={loading || !subscriptionsData}>
+            <ManageSubscriptionsForm initialValues={initialValues} />
+          </LoadingSpinner>
+        )
       }
     />
   );

@@ -11,19 +11,26 @@ export type PromptProps = {
 export const Prompt = ({ message, onConfirm, onCancel }: PromptProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = React.useState(false);
+  const dialogId = React.useId();
+  const titleId = React.useId();
+  const descriptionId = React.useId();
   const close = () => setIsOpen(false);
-  const titleId = 'confirmation-dialog-title';
-  const descriptionId = 'confirmation-dialog-info';
+  const handleCancel = () => {
+    onCancel();
+    close();
+  };
   return (
     <Dialog
-      id="confirmation-dialog"
+      id={dialogId}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       isOpen={isOpen}
+      close={handleCancel}
+      closeButtonLabelText={t('common.closeButton.altText')}
     >
       <Dialog.Header
         id={titleId}
-        title=""
+        title={t('common.form.leave.warning.title')}
         iconStart={<IconQuestionCircle aria-hidden="true" />}
       />
       <Dialog.Content>
@@ -38,16 +45,10 @@ export const Prompt = ({ message, onConfirm, onCancel }: PromptProps) => {
             close();
           }}
         >
-          {t('') ?? 'Continue'}
+          {t('common.form.leave.warning.confirm')}
         </Button>
-        <Button
-          onClick={() => {
-            onCancel();
-            close();
-          }}
-          variant={ButtonVariant.Secondary}
-        >
-          {t('common:backButton') ?? 'Cancel'}
+        <Button onClick={handleCancel} variant={ButtonVariant.Secondary}>
+          {t('common.modal.cancel.text')}
         </Button>
       </Dialog.ActionButtons>
     </Dialog>

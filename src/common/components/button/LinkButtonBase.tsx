@@ -25,34 +25,51 @@ type Props = LinkButtonBaseProps & {
   as?: string | React.ComponentType<any>;
   children?: React.ReactNode;
   className?: string;
+  'aria-label'?: string;
+  rel?: string;
 };
 
 const LinkButtonBase = ({
   as = 'a',
   openInNewTab = false,
+  variant,
   theme,
   fullWidth = false,
   iconStart,
   children,
   className,
+  'aria-label': ariaLabel,
+  rel,
   ...delegated
 }: Props) => {
   const { t } = useTranslation();
-  const variant = delegated.variant;
+  const rawBaseLabel = ariaLabel ?? getNodeText(children);
+  const baseLabel =
+    typeof rawBaseLabel === 'string' || typeof rawBaseLabel === 'number'
+      ? String(rawBaseLabel).trim()
+      : '';
+  const openInNewTabLabel = t('common.openInNewTabAriaLabel');
+  const newTabAriaLabel = baseLabel
+    ? `${baseLabel.replace(/\.$/, '')}. ${openInNewTabLabel}`
+    : openInNewTabLabel;
+  const resolvedAriaLabel = openInNewTab ? newTabAriaLabel : ariaLabel;
+  const resolvedRel = openInNewTab ? (rel ?? 'noopener noreferrer') : rel;
   const externalLinkIcon = openInNewTab ? (
-    <div className={classNames(styles.externalLinkIcon)} aria-hidden="true">
+    <span className={classNames(styles.externalLinkIcon)} aria-hidden="true">
       <IconLinkExternal />
-    </div>
+    </span>
   ) : null;
   return React.createElement(
     as,
     {
+      ...delegated,
       ...(openInNewTab && {
         target: '_blank',
-        'aria-label':
-          getNodeText(children) + '. ' + t('common.openInNewTabAriaLabel'),
       }),
-      ...delegated,
+      ...(resolvedRel !== undefined && { rel: resolvedRel }),
+      ...(resolvedAriaLabel !== undefined && {
+        'aria-label': resolvedAriaLabel,
+      }),
       className: classNames(
         className,
         'hds-button',

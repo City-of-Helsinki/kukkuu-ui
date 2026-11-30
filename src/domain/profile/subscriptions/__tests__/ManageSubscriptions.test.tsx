@@ -146,5 +146,10 @@ describe('ManageSubscriptions', () => {
         }
       );
     });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'subscriptions.manage.form.query.authenticatedErrorMessage'
+    );
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });

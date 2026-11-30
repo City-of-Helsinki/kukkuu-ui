@@ -175,4 +175,64 @@ it('keeps email readOnly on blur and enables editing only via change button', as
 
   expect(emailInput).not.toHaveAttribute('readonly');
   expect(emailInput).toHaveFocus();
+
+  // Clicking Cancel inside EditMyEmailForm restores focus to the change button
+  const emailCancelButton = screen.getAllByRole('button', {
+    name: 'Peruuta',
+  })[0];
+  await user.click(emailCancelButton);
+
+  const restoredChangeButton = screen.getByRole('button', {
+    name: 'Vaihda sähköposti',
+  });
+  expect(emailInput).toHaveAttribute('readonly');
+  expect(restoredChangeButton).toHaveFocus();
+});
+
+it('rejects phone numbers shorter than 5 characters via Formik validation', async () => {
+  const user = userEvent.setup();
+  const setIsOpen = vi.fn();
+  initModal();
+  render(<EditProfileModal {...defaultProps} setIsOpen={setIsOpen} />, mocks);
+
+  const phoneInput = screen.getByRole('textbox', { name: 'Puhelinnumero *' });
+  await user.clear(phoneInput);
+  await user.type(phoneInput, '1234');
+  await user.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+  await waitFor(() => {
+    expect(phoneInput).toHaveAttribute('aria-invalid', 'true');
+  });
+  expect(
+    screen.getByText('Puhelinnumerossa on oltava vähintään 5 merkkiä')
+  ).toBeInTheDocument();
+  expect(setIsOpen).not.toHaveBeenCalled();
+});
+
+it('rejects phone numbers longer than 20 characters via Formik validation', async () => {
+  const user = userEvent.setup();
+  const setIsOpen = vi.fn();
+  initModal();
+  render(
+    <EditProfileModal
+      {...defaultProps}
+      initialValues={{
+        ...initialValues,
+        phoneNumber: '012345678901234567890',
+      }}
+      setIsOpen={setIsOpen}
+    />,
+    mocks
+  );
+
+  const phoneInput = screen.getByRole('textbox', { name: 'Puhelinnumero *' });
+  await user.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+  await waitFor(() => {
+    expect(phoneInput).toHaveAttribute('aria-invalid', 'true');
+  });
+  expect(
+    screen.getByText('Puhelinnumerossa voi olla enintään 20 merkkiä')
+  ).toBeInTheDocument();
+  expect(setIsOpen).not.toHaveBeenCalled();
 });

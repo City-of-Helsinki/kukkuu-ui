@@ -60,18 +60,24 @@ const ManageSubscriptionsForm = ({
       onSubmit={onSubmit}
       validationSchema={schema}
     >
-      <Form aria-label={t('subscriptions.manage.title')}>
-        <CheckboxField
-          id={'hasAcceptedCommunication'}
-          name={'hasAcceptedCommunication'}
-          label={t(
-            'subscriptions.manage.form.fields.hasAcceptedCommunication.label'
-          )}
-        />
-        <Button type="submit" theme={ButtonPresetTheme.Black}>
-          {t('subscriptions.manage.form.submit.button.label')}
-        </Button>
-      </Form>
+      {({ isSubmitting }) => (
+        <Form noValidate aria-label={t('subscriptions.manage.title')}>
+          <CheckboxField
+            id={'hasAcceptedCommunication'}
+            name={'hasAcceptedCommunication'}
+            label={t(
+              'subscriptions.manage.form.fields.hasAcceptedCommunication.label'
+            )}
+          />
+          <Button
+            type="submit"
+            theme={ButtonPresetTheme.Black}
+            disabled={isSubmitting}
+          >
+            {t('subscriptions.manage.form.submit.button.label')}
+          </Button>
+        </Form>
+      )}
     </Formik>
   );
 };

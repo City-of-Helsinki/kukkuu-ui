@@ -100,11 +100,13 @@ export const CimodeIndicator: React.FC = () => {
     <div
       id={CIMODE_INDICATOR_ELEMENT_ID}
       className={styles.indicatorContainer}
-      role="status"
-      aria-live="polite"
       data-testid="cimode-indicator"
     >
-      <span className={styles.indicatorText}>
+      <span
+        className={styles.indicatorText}
+        role="status"
+        aria-live="polite"
+      >
         <span
           className={
             active ? styles.indicatorTagActive : styles.indicatorTagInactive
@@ -132,7 +134,7 @@ export const CimodeIndicator: React.FC = () => {
         title="Close CIMODE widget"
         data-testid="cimode-close-button"
       >
-        ✕
+        <span aria-hidden="true">✕</span>
       </button>
     </div>
   );

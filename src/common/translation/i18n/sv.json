@@ -127,7 +127,9 @@
     "form": {
       "leave": {
         "warning": {
-          "text": "Är du säker på att du vill lämna sidan? All osparad information kommer att förloras."
+          "title": "Lämna sidan?",
+          "text": "Är du säker på att du vill lämna sidan? All osparad information kommer att förloras.",
+          "confirm": "Lämna sidan"
         }
       }
     },
@@ -296,6 +298,7 @@
       "cancelEnrolmentAriaLabel": "Avboka anmälan till evenemanget {{eventName}}. Öppnar en dialogruta.",
       "cancelDisabledTooltip": "Anmälan kan inte längre avbokas på nätet eftersom det är för kort tid kvar till evenemangets start.",
       "readMoreButton": "Läs mer",
+      "readMoreButtonAriaLabel": "Läs mer: {{eventName}}",
       "enrolled": {
         "heading": "Dina kommande evenemang"
       },
@@ -1016,6 +1019,10 @@
     "general": {
       "required": "Obligatoriskt fält"
     },
+    "phoneNumber": {
+      "maxLength": "Telefonnumret får innehålla högst 20 tecken",
+      "minLength": "Telefonnumret måste innehålla minst 5 tecken"
+    },
     "postalCode": {
       "invalidFormat": "Ogiltigt format"
     }
@@ -1217,6 +1224,7 @@
     "card": {
       "enrolButton": "Anmäl dig",
       "readMoreButton": "Läs mer",
+      "readMoreButtonAriaLabel": "Läs mer: {{eventName}}",
       "readMoreAndEnrolButton": "Läs mer och anmäl dig",
       "languages": "Språk: {{languages}}",
       "dateRangeWithCount": "{{dateRange}} ({{count}} tillfällen)",

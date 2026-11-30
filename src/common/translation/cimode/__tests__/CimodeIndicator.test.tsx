@@ -28,8 +28,16 @@ describe('CimodeIndicator', () => {
     render(<CimodeIndicator />);
 
     expect(screen.getByTestId('cimode-indicator')).toBeInTheDocument();
-    expect(screen.getByText('CIMODE')).toBeInTheDocument();
-    expect(screen.getByText('Showing translation keys')).toBeInTheDocument();
+    expect(screen.getByTestId('cimode-indicator')).not.toHaveAttribute('role');
+    const statusRegion = screen.getByRole('status');
+    expect(statusRegion).toHaveTextContent('CIMODE');
+    expect(statusRegion).toHaveTextContent('Showing translation keys');
+    expect(
+      statusRegion.querySelector('[data-testid="cimode-toggle-button"]')
+    ).toBeNull();
+    expect(
+      statusRegion.querySelector('[data-testid="cimode-close-button"]')
+    ).toBeNull();
     expect(screen.getByTestId('cimode-toggle-button')).toHaveTextContent(
       'Disable'
     );

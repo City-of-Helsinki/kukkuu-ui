@@ -104,7 +104,7 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
   const occurrence = isInternal ? enrolment.occurrence : null;
 
   const eventImage = event.image ? (
-    <img src={event.image} alt={event.imageAltText || event.name || ''} />
+    <img src={event.image} alt={event.imageAltText || ''} />
   ) : (
     <PlaceholderImage />
   );
@@ -200,6 +200,13 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
             variant="secondary"
             theme={ButtonPresetTheme.Black}
             className={styles.readMoreButton}
+            aria-label={
+              event.name
+                ? t('profile.events.readMoreButtonAriaLabel', {
+                    eventName: event.name,
+                  })
+                : undefined
+            }
           >
             {t('profile.events.readMoreButton')}
           </LinkButton>

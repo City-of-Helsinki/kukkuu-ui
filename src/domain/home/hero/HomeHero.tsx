@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import {
   ButtonPresetTheme,
   IconAlertCircle,
@@ -10,6 +9,7 @@ import {
 import { ContentContainer } from '@city-of-helsinki/react-helsinki-headless-cms';
 
 import Button from '../../../common/components/button/Button';
+import LinkButton from '../../../common/components/button/LinkButton';
 import useGetPathname from '../../../common/route/utils/useGetPathname';
 import Config from '../../config';
 import {
@@ -45,7 +45,6 @@ const HomeHero = ({
   isLoading = false,
 }: HomeHeroProps) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const getPathname = useGetPathname();
   const { login } = useOidcClient();
 
@@ -109,12 +108,13 @@ const HomeHero = ({
                 // a profile, and the user is authenticated.
               }
               {userHasProfile && userIsAuthenticated && (
-                <Button
+                <LinkButton
+                  to={getPathname('/profile')}
+                  variant="primary"
                   theme={ButtonPresetTheme.Black}
-                  onClick={() => navigate(getPathname('/profile'))}
                 >
                   {t('common.profile.goToProfile.buttonText')}
-                </Button>
+                </LinkButton>
               )}
               {!userIsAuthenticated && (
                 <Button
