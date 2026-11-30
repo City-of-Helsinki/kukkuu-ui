@@ -277,6 +277,7 @@ export const EventTicketSystemSection: React.FC<
   return (
     <section
       id="ticket-system-section"
+      tabIndex={-1}
       className={styles.ticketSystemSection}
       aria-labelledby="ticket-system-heading"
     >

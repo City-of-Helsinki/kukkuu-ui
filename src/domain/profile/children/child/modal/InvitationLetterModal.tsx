@@ -1,8 +1,9 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ButtonPresetTheme, Dialog } from 'hds-react';
 import { HtmlToReact } from '@city-of-helsinki/react-helsinki-headless-cms';
 
+import { useDialogFocusRestore } from '../../../../../common/accessibility/useDialogFocusRestore';
 import Button from '../../../../../common/components/button/Button';
 import styles from './invitationLetterModal.module.scss';
 
@@ -64,16 +65,7 @@ const InvitationLetterModal: React.FC<InvitationLetterModalProps> = ({
   eventGroup,
 }) => {
   const { t } = useTranslation();
-  const openerRef = useRef<HTMLElement | null>(null);
-
-  useLayoutEffect(() => {
-    if (isOpen) {
-      openerRef.current =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
-    }
-  }, [isOpen]);
+  const openerRef = useDialogFocusRestore(isOpen);
 
   const trimmedMessage = eventGroup?.invitationMessage?.trim();
 

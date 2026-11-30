@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ButtonPresetTheme, Dialog } from 'hds-react';
 
+import { useDialogFocusRestore } from '../../../common/accessibility/useDialogFocusRestore';
 import Button from '../../../common/components/button/Button';
 import Paragraph from '../../../common/components/paragraph/Paragraph';
 import styles from './venueDetailsModal.module.scss';
@@ -133,6 +134,7 @@ export const VenueDetailsModal: VenueDetailsModalComponent = ({
   venue,
 }) => {
   const { t } = useTranslation();
+  const focusAfterCloseRef = useDialogFocusRestore(isOpen);
 
   if (!venue) {
     return null;
@@ -149,6 +151,7 @@ export const VenueDetailsModal: VenueDetailsModalComponent = ({
       isOpen={isOpen}
       close={onClose}
       closeButtonLabelText={t('common.closeButton.altText')}
+      focusAfterCloseRef={focusAfterCloseRef as React.RefObject<HTMLElement>}
       variant="primary"
       className={styles.modal}
     >

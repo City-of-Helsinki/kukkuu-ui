@@ -52,8 +52,11 @@ describe('EventOccurrenceActionButton', () => {
       />
     );
 
-    const btn = screen.getByRole('button', { name: 'Ilmoittaudu' });
+    const btn = screen.getByRole('button', {
+      name: 'Ilmoittaudu, Ma 14.9.2026 klo 18:30. Avaa valintaikkunan.',
+    });
     expect(btn).toBeInTheDocument();
+    expect(btn).toHaveAttribute('aria-haspopup', 'dialog');
     await user.click(btn);
     expect(handleEnrol).toHaveBeenCalledWith(availableOcc);
   });
@@ -74,8 +77,11 @@ describe('EventOccurrenceActionButton', () => {
       />
     );
 
-    const btn = screen.getByRole('button', { name: 'Katso tiedot' });
+    const btn = screen.getByRole('button', {
+      name: 'Katso tiedot, Ma 14.9.2026 klo 18:30. Avaa valintaikkunan.',
+    });
     expect(btn).toBeInTheDocument();
+    expect(btn).toHaveAttribute('aria-haspopup', 'dialog');
     await user.click(btn);
     expect(handleCancel).toHaveBeenCalledWith(availableOcc);
   });
@@ -94,10 +100,11 @@ describe('EventOccurrenceActionButton', () => {
     );
 
     const btn = screen.getByRole('button', {
-      name: 'Ilmoittautunut toiseen aikaan',
+      name: 'Ilmoittaudu, Ma 14.9.2026 klo 18:30 – ilmoittautunut toiseen aikaan',
     });
     expect(btn).toBeDisabled();
-    expect(btn).toHaveAttribute('aria-label', 'Ilmoittautunut toiseen aikaan');
+    expect(btn).not.toHaveAttribute('aria-disabled');
+    expect(btn).toHaveAttribute('title', 'Ilmoittautunut toiseen aikaan');
   });
 
   it('renders subscribe button when occurrence is full and not subscribed', async () => {
@@ -114,8 +121,11 @@ describe('EventOccurrenceActionButton', () => {
       />
     );
 
-    const btn = screen.getByRole('button', { name: 'Tilaa ilmoitus' });
+    const btn = screen.getByRole('button', {
+      name: 'Tilaa ilmoitus, Ma 14.9.2026 klo 18:30. Avaa valintaikkunan.',
+    });
     expect(btn).toBeInTheDocument();
+    expect(btn).toHaveAttribute('aria-haspopup', 'dialog');
     await user.click(btn);
     expect(handleSubscribe).toHaveBeenCalledWith(fullOcc);
   });
@@ -134,8 +144,11 @@ describe('EventOccurrenceActionButton', () => {
       />
     );
 
-    const btn = screen.getByRole('button', { name: 'Peruuta ilmoitus' });
+    const btn = screen.getByRole('button', {
+      name: 'Peruuta ilmoitus, Ma 14.9.2026 klo 18:30',
+    });
     expect(btn).toBeInTheDocument();
+    expect(btn).not.toHaveAttribute('aria-haspopup');
     await user.click(btn);
     expect(handleUnsubscribe).toHaveBeenCalledWith(subscribedOcc);
   });
@@ -160,7 +173,9 @@ describe('EventOccurrenceActionButton', () => {
       />
     );
 
-    const link = screen.getByRole('link', { name: 'Ilmoittaudu' });
+    const link = screen.getByRole('link', {
+      name: 'Ilmoittaudu, Ma 14.9.2026 klo 18:30',
+    });
     expect(link).toHaveAttribute(
       'href',
       '/profile/child/child-1/event/event-1/redirect'

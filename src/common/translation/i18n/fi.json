@@ -71,6 +71,7 @@
     "form": {
       "modal": {
         "add": {
+          "ariaLabel": "Lisää lapsi. Avaa valintaikkunan.",
           "label": "Lisää lapsi",
           "text": "Lisää kummilapsi"
         },
@@ -202,7 +203,7 @@
       "heading": "Lähiaikuinen",
       "edit": {
         "buttonText": "Muokkaa tietoja",
-        "ariaLabel": "Muokkaa lähiaikuisen tietoja. Avaa valintaikkunan."
+        "ariaLabel": "Muokkaa tietoja: lähiaikuinen. Avaa valintaikkunan."
       }
     },
     "common": {
@@ -235,6 +236,7 @@
             "heading": "Haluatko varmasti poistaa lapsen tiedot?",
             "text": "Poistamalla lapsen tiedot, lapsi ei enää saa kutsuja tapahtumiin."
           },
+          "ariaLabel": "Poista lapsen tiedot. Avaa valintaikkunan.",
           "text": "Poista lapsen tiedot"
         },
         "edit": {
@@ -254,7 +256,7 @@
       },
       "edit": {
         "buttonText": "Muokkaa tietoja",
-        "ariaLabel": "Muokkaa lapsen {{name}} tietoja. Avaa valintaikkunan."
+        "ariaLabel": "Muokkaa tietoja: {{name}}. Avaa valintaikkunan."
       },
       "themePath": "Teemapolku: {{themePath}}"
     },
@@ -302,7 +304,8 @@
       },
       "invitationLetter": {
         "readButton": "Lue kutsukirje",
-        "readButtonAriaLabel": "Lue kauden {{eventGroupName}} kutsukirje. Avaa valintaikkunan.",
+        "readButtonAriaLabel": "Lue kutsukirje: {{eventGroupName}}. Avaa valintaikkunan.",
+        "readButtonDefaultAriaLabel": "Lue kutsukirje. Avaa valintaikkunan.",
         "missingTooltip": "Kutsukirjettä ei ole vielä saatavilla.",
         "modal": {
           "title": "Kutsukirje: {{eventGroupName}}",
@@ -491,6 +494,7 @@
       "viewPasswordButton": "Katso salasana",
       "enrolledBadge": "Ilmoittautunut",
       "cancelEnrolmentButton": "Peruuta ilmoittautuminen",
+      "cancelEnrolmentAriaLabel": "Peruuta ilmoittautuminen tapahtumaan {{eventName}}. Avaa valintaikkunan.",
       "viewAllOccurrencesLink": "Katso kaikki ajankohdat",
       "dateRangeWithCount": "{{dateRange}} ({{count}} tapahtuma-aikaa)",
       "dateRangeWithCount_one": "{{dateRange}} ({{count}} tapahtuma-aika)",
@@ -546,13 +550,20 @@
       "speechlessAriaLabel": "Sanaton esitys",
       "close": "Sulje",
       "venueAddressAriaLabel": "Näytä osoite: {{address}}",
-      "venueInfoAriaLabel": "Näytä paikan tiedot: {{venue}}",
+      "venueInfoAriaLabel": "{{venue}}, näytä paikan tiedot. Avaa valintaikkunan.",
       "enrolButton": "Ilmoittaudu",
+      "enrolButtonAriaLabel": "Ilmoittaudu, {{dateTime}}. Avaa valintaikkunan.",
+      "enrolExternalButtonAriaLabel": "Ilmoittaudu, {{dateTime}}",
       "showEnrolmentButton": "Katso tiedot",
+      "showEnrolmentButtonAriaLabel": "Katso tiedot, {{dateTime}}. Avaa valintaikkunan.",
       "cancelButton": "Peruuta",
       "alreadyEnrolledOther": "Ilmoittautunut toiseen aikaan",
+      "alreadyEnrolledOtherAriaLabel": "Ilmoittaudu, {{dateTime}} – ilmoittautunut toiseen aikaan",
+      "alreadyEnrolledOtherAriaLabelNoDate": "Ilmoittaudu – ilmoittautunut toiseen aikaan",
       "subscribeNotificationButton": "Tilaa ilmoitus",
+      "subscribeNotificationButtonAriaLabel": "Tilaa ilmoitus, {{dateTime}}. Avaa valintaikkunan.",
       "cancelNotificationSubscription": "Peruuta ilmoitus",
+      "cancelNotificationSubscriptionAriaLabel": "Peruuta ilmoitus, {{dateTime}}",
       "action": "Toiminto",
       "noOccurrences": "Ei tulevia tapahtuma-aikoja saatavilla."
     },

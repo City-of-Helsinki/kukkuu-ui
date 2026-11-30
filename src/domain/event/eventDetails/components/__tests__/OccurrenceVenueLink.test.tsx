@@ -24,8 +24,11 @@ describe('OccurrenceVenueLink', () => {
       <OccurrenceVenueLink venue={venue} onVenueInfoClick={onVenueClick} />
     );
 
-    const button = screen.getByRole('button', { name: venue.name });
+    const button = screen.getByRole('button', {
+      name: `${venue.name}, näytä paikan tiedot. Avaa valintaikkunan.`,
+    });
     expect(button).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog');
 
     await user.click(button);
     expect(onVenueClick).toHaveBeenCalledWith(venue);
@@ -46,10 +49,23 @@ describe('OccurrenceVenueLink', () => {
     );
 
     expect(
-      screen.getByRole('button', { name: venueName })
+      screen.getByRole('button', {
+        name: `${venueName}, näytä paikan tiedot. Avaa valintaikkunan.`,
+      })
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Näytä osoite/ })
     ).not.toBeInTheDocument();
+  });
+
+  it('preserves apostrophes and ampersands in accessible name without HTML escaping', () => {
+    const venueName = "O'Conner & Sons";
+    render(<OccurrenceVenueLink venue={{ name: venueName }} />);
+
+    expect(
+      screen.getByRole('button', {
+        name: "O'Conner & Sons, näytä paikan tiedot. Avaa valintaikkunan.",
+      })
+    ).toBeInTheDocument();
   });
 });

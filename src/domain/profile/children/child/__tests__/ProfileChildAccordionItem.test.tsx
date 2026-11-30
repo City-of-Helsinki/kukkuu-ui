@@ -201,7 +201,7 @@ describe('ProfileChildAccordionItem', () => {
     });
 
     const editBtn = screen.getByRole('button', {
-      name: /muokkaa lapsen elias tietoja/i,
+      name: /muokkaa tietoja: elias/i,
     });
     expect(editBtn).toBeInTheDocument();
     expect(editBtn).toHaveAttribute('aria-haspopup', 'dialog');
@@ -850,12 +850,12 @@ describe('ProfileChildAccordionItem', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: /muokkaa lapsen elias tietoja/i })
+        screen.getByRole('button', { name: /muokkaa tietoja: elias/i })
       ).toBeInTheDocument();
     });
 
     await user.click(
-      screen.getByRole('button', { name: /muokkaa lapsen elias tietoja/i })
+      screen.getByRole('button', { name: /muokkaa tietoja: elias/i })
     );
 
     expect(screen.getByTestId('child-edit-modal')).toBeInTheDocument();
@@ -904,7 +904,7 @@ describe('ProfileChildAccordionItem', () => {
     );
 
     const readLetterBtn = await screen.findByRole('button', {
-      name: /lue kauden syksy 2026 kutsukirje/i,
+      name: /lue kutsukirje: syksy 2026/i,
     });
     expect(readLetterBtn).toBeEnabled();
     expect(readLetterBtn).toHaveAttribute('aria-haspopup', 'dialog');
@@ -1000,7 +1000,7 @@ describe('ProfileChildAccordionItem', () => {
     );
 
     const readLetterBtn = await screen.findByRole('button', {
-      name: /lue kauden kevät 2026 kutsukirje/i,
+      name: /lue kutsukirje: kevät 2026/i,
     });
     expect(readLetterBtn).toBeDisabled();
     expect(readLetterBtn).toHaveAttribute('aria-describedby');

@@ -12,6 +12,11 @@ exports[`renders snapshot correctly 1`] = `
         <div
           class="_notEligible_3932a8"
         >
+          <h1
+            class="visually-hidden"
+          >
+            Voi harmi!
+          </h1>
           <div
             class="_imgWrapper_1fbb90 _notEligibleFace_3932a8"
           >
@@ -24,17 +29,38 @@ exports[`renders snapshot correctly 1`] = `
             Valitettavasti lapsen syntymävuosi tai kotipaikkakunta eivät oikeuta häntä Kulttuurin kummilapset -toimintaan.
           </p>
           <a
+            aria-label="Löydä lapsille sopivia kulttuuritapahtumia täältä. Avautuu uudessa välilehdessä"
+            class="_goBackButton_3932a8 hds-button hds-button--primary hds-button--theme-black"
             href="https://tapahtumat.hel.fi/fi/haku?onlyChildrenEvents=true"
+            rel="noopener noreferrer"
             target="_blank"
+            variant="primary"
           >
-            <button
-              class="Button-module_button__P7hTI Button-module_primary__b-5q5 Button-module_theme-black__fKE1n _goBackButton_3932a8"
-              type="button"
+            <span
+              class="hds-button__label"
             >
-              <span>
-                Löydä lapsille sopivia kulttuuritapahtumia täältä
-              </span>
-            </button>
+              Löydä lapsille sopivia kulttuuritapahtumia täältä
+            </span>
+            <div
+              aria-hidden="true"
+              class="_externalLinkIcon_ed0fc5"
+            >
+              <svg
+                aria-hidden="true"
+                aria-label="link-external"
+                class="Icon-module_icon__JQmVx icon_hds-icon__O6EV0 Icon-module_small__nAApk icon_hds-icon--size-s__SloSo"
+                role="img"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  clip-rule="evenodd"
+                  d="M5 3V19H21V21H3V3H5ZM21 3V12H19V6.413L9.91421 15.5L8.5 14.0858L17.585 5H12V3H21Z"
+                  fill="currentColor"
+                  fill-rule="evenodd"
+                />
+              </svg>
+            </div>
           </a>
         </div>
       </div>

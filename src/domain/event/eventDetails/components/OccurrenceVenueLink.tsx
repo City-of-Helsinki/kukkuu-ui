@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 
 import { OccurrenceLocationTooltip } from './OccurrenceLocationTooltip';
@@ -32,6 +33,7 @@ export const OccurrenceVenueLink: React.FC<OccurrenceVenueLinkProps> = ({
   showLocationTooltip = true,
   className,
 }) => {
+  const { t } = useTranslation();
   const venueName = venue?.name?.trim();
 
   if (!venueName) {
@@ -43,6 +45,10 @@ export const OccurrenceVenueLink: React.FC<OccurrenceVenueLinkProps> = ({
       <button
         type="button"
         className={styles.venueLink}
+        aria-haspopup="dialog"
+        aria-label={t('event.occurrencesTable.venueInfoAriaLabel', {
+          venue: venueName,
+        })}
         onClick={() => {
           if (venue) {
             onVenueInfoClick?.(venue);

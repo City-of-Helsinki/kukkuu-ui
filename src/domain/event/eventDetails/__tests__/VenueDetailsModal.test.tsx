@@ -1,3 +1,4 @@
+import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -85,5 +86,33 @@ describe('VenueDetailsModal', () => {
     );
     expect(screen.getByText('Esteettömyystiedot')).toBeInTheDocument();
     expect(screen.getByText('Hissi käytettävissä')).toBeInTheDocument();
+  });
+
+  it('restores focus to the triggering button when closed', async () => {
+    const user = userEvent.setup();
+    const Harness = () => {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Avaa paikkatiedot
+          </button>
+          <VenueDetailsModal
+            isOpen={open}
+            onClose={() => setOpen(false)}
+            venue={mockVenue}
+          />
+        </>
+      );
+    };
+
+    render(<Harness />);
+    const trigger = screen.getByRole('button', { name: 'Avaa paikkatiedot' });
+    await user.click(trigger);
+
+    const closeButtons = screen.getAllByRole('button', { name: 'Sulje' });
+    await user.click(closeButtons[closeButtons.length - 1]);
+
+    expect(trigger).toHaveFocus();
   });
 });
