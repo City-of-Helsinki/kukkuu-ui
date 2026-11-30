@@ -40,6 +40,7 @@ const ProfileEventGroupCard: React.FC<ProfileEventGroupCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const getPathname = useGetPathname();
+  const hasGroupName = Boolean(eventGroup.name?.trim());
   const hasInvitationMessage = Boolean(eventGroup.invitationMessage?.trim());
 
   const promptText =
@@ -58,7 +59,7 @@ const ProfileEventGroupCard: React.FC<ProfileEventGroupCardProps> = ({
       data-testid={`event-group-box-${eventGroup.id}`}
     >
       <div className={styles.eventGroupHeader}>
-        {eventGroup.name && (
+        {hasGroupName && (
           <h5 className={styles.eventGroupHeading}>{eventGroup.name}</h5>
         )}
         <InvitationLetterButton
@@ -75,6 +76,7 @@ const ProfileEventGroupCard: React.FC<ProfileEventGroupCardProps> = ({
               key={enrolment.id}
               childId={childId}
               enrolment={enrolment}
+              headingLevel={hasGroupName ? 'h6' : 'h5'}
             />
           ))}
         </div>

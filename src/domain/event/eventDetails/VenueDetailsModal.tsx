@@ -48,20 +48,24 @@ export const VenueDescriptionSection: React.FC<
   );
 };
 
+export type VenueSectionHeadingLevel = 'h3' | 'h4';
+
 export type VenueAccessibilitySectionProps = {
   accessibilityInfo?: string | null;
+  headingLevel?: VenueSectionHeadingLevel;
 };
 
 export const VenueAccessibilitySection: React.FC<
   VenueAccessibilitySectionProps
-> = ({ accessibilityInfo }) => {
+> = ({ accessibilityInfo, headingLevel = 'h4' }) => {
   const { t } = useTranslation();
   if (!accessibilityInfo) return null;
+  const Heading = headingLevel;
   return (
     <div className={styles.section}>
-      <h4 className={styles.sectionTitle}>
+      <Heading className={styles.sectionTitle}>
         {t('event.venueModal.accessibility')}
-      </h4>
+      </Heading>
       <Paragraph text={accessibilityInfo} />
     </div>
   );
@@ -69,18 +73,20 @@ export const VenueAccessibilitySection: React.FC<
 
 export type VenueArrivalInstructionsSectionProps = {
   arrivalInstructions?: string | null;
+  headingLevel?: VenueSectionHeadingLevel;
 };
 
 export const VenueArrivalInstructionsSection: React.FC<
   VenueArrivalInstructionsSectionProps
-> = ({ arrivalInstructions }) => {
+> = ({ arrivalInstructions, headingLevel = 'h4' }) => {
   const { t } = useTranslation();
   if (!arrivalInstructions) return null;
+  const Heading = headingLevel;
   return (
     <div className={styles.section}>
-      <h4 className={styles.sectionTitle}>
+      <Heading className={styles.sectionTitle}>
         {t('event.venueModal.arrivalInstructions')}
-      </h4>
+      </Heading>
       <Paragraph text={arrivalInstructions} />
     </div>
   );
@@ -88,18 +94,20 @@ export const VenueArrivalInstructionsSection: React.FC<
 
 export type VenueWcAndFacilitiesSectionProps = {
   wcAndFacilities?: string | null;
+  headingLevel?: VenueSectionHeadingLevel;
 };
 
 export const VenueWcAndFacilitiesSection: React.FC<
   VenueWcAndFacilitiesSectionProps
-> = ({ wcAndFacilities }) => {
+> = ({ wcAndFacilities, headingLevel = 'h4' }) => {
   const { t } = useTranslation();
   if (!wcAndFacilities) return null;
+  const Heading = headingLevel;
   return (
     <div className={styles.section}>
-      <h4 className={styles.sectionTitle}>
+      <Heading className={styles.sectionTitle}>
         {t('event.venueModal.wcAndFacilities')}
-      </h4>
+      </Heading>
       <Paragraph text={wcAndFacilities} />
     </div>
   );
@@ -166,12 +174,15 @@ export const VenueDetailsModal: VenueDetailsModalComponent = ({
           <VenueDescriptionSection description={venue.description} />
           <VenueAccessibilitySection
             accessibilityInfo={venue.accessibilityInfo}
+            headingLevel={venue.name ? 'h4' : 'h3'}
           />
           <VenueArrivalInstructionsSection
             arrivalInstructions={venue.arrivalInstructions}
+            headingLevel={venue.name ? 'h4' : 'h3'}
           />
           <VenueWcAndFacilitiesSection
             wcAndFacilities={venue.wcAndFacilities}
+            headingLevel={venue.name ? 'h4' : 'h3'}
           />
         </div>
       </Dialog.Content>

@@ -15,32 +15,40 @@ import styles from './childEventsSearch.module.scss';
 export const EventSearchError: React.FC = () => {
   const { t } = useTranslation();
   const getPathname = useGetPathname();
-  const { retry } = useEventSearchResultsUiContext();
+  const { retry, resultsHeadingRef } = useEventSearchResultsUiContext();
 
   return (
     <section
+      ref={resultsHeadingRef}
+      tabIndex={-1}
       className={styles.resultsSection}
       aria-label={t('search.results.sectionLabel', 'Hakutulokset')}
     >
-      <Notification
-        type="error"
-        label={t('search.error.title')}
-        className={styles.searchErrorNotification}
-      >
-        <p>{t('search.error.failedToLoadEvents')}</p>
-        <div className={styles.searchErrorActions}>
-          <Button
-            variant="secondary"
-            theme={ButtonPresetTheme.Black}
-            onClick={retry}
-          >
-            {t('search.error.retryButton')}
-          </Button>
-          <Link to={getPathname('/profile')} className={styles.searchErrorLink}>
-            {t('search.error.returnToProfile')}
-          </Link>
-        </div>
-      </Notification>
+      <div role="alert">
+        <Notification
+          type="error"
+          notificationAriaLabel={t('consent.texts.ui.notificationAriaLabel')}
+          label={t('search.error.title')}
+          className={styles.searchErrorNotification}
+        >
+          <p>{t('search.error.failedToLoadEvents')}</p>
+          <div className={styles.searchErrorActions}>
+            <Button
+              variant="secondary"
+              theme={ButtonPresetTheme.Black}
+              onClick={retry}
+            >
+              {t('search.error.retryButton')}
+            </Button>
+            <Link
+              to={getPathname('/profile')}
+              className={styles.searchErrorLink}
+            >
+              {t('search.error.returnToProfile')}
+            </Link>
+          </div>
+        </Notification>
+      </div>
     </section>
   );
 };

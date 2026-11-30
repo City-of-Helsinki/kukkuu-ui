@@ -15,6 +15,7 @@ describe('ProfileChildSkeleton', () => {
 
     const skeleton = screen.getByTestId('profile-child-skeleton');
     expect(skeleton).toBeInTheDocument();
+    expect(skeleton).toHaveAttribute('role', 'status');
     expect(skeleton).toHaveAttribute('aria-busy', 'true');
     expect(skeleton).toHaveAttribute('aria-live', 'polite');
     expect(skeleton).toHaveAttribute('aria-label', 'Ladataan');

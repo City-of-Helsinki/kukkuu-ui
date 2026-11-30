@@ -351,9 +351,9 @@ export const EnrolOccurrenceModal: React.FC<EnrolOccurrenceModalProps> = ({
                 {renderEventCard()}
 
                 <div className={styles.participantsSection}>
-                  <h4 className={styles.participantsTitle}>
+                  <h3 className={styles.participantsTitle}>
                     {t('event.enrolModal.participantsTitle')}
-                  </h4>
+                  </h3>
 
                   <div className={styles.participantBlock}>
                     <span className={styles.participantLabel}>
@@ -417,6 +417,9 @@ export const EnrolOccurrenceModal: React.FC<EnrolOccurrenceModalProps> = ({
                 <Notification
                   type="info"
                   size={NotificationSize.Small}
+                  notificationAriaLabel={t(
+                    'consent.texts.ui.notificationAriaLabel'
+                  )}
                   className={styles.notification}
                 >
                   {t('event.enrolModal.noticePreRegisteredOnly')}
@@ -467,6 +470,9 @@ export const EnrolOccurrenceModal: React.FC<EnrolOccurrenceModalProps> = ({
                 <Notification
                   type="info"
                   size={NotificationSize.Small}
+                  notificationAriaLabel={t(
+                    'consent.texts.ui.notificationAriaLabel'
+                  )}
                   className={styles.notification}
                 >
                   {t('event.enrolModal.noticePreRegisteredOnly')}

@@ -32,6 +32,7 @@ export const ChildThemePathNotification: React.FC = () => {
       <Notification
         type="info"
         dismissible
+        notificationAriaLabel={t('consent.texts.ui.notificationAriaLabel')}
         closeButtonLabelText={t('search.notification.dismissNotice')}
         onClose={dismissThemePathNotice}
         className={styles.themePathNotification}

@@ -46,7 +46,11 @@ export const ThemePathFilterField: React.FC = () => {
           language: currentLang,
         }}
         tooltip={
-          <Tooltip placement="top">
+          <Tooltip
+            placement="top"
+            buttonLabel={t('search.filter.themePathTooltipButtonLabel')}
+            tooltipLabel={t('search.filter.themePathTooltipLabel')}
+          >
             {t('search.filter.themePathTooltip')}
           </Tooltip>
         }

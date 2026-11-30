@@ -14,6 +14,7 @@ const ProfileChildSkeleton: React.FC<ProfileChildSkeletonProps> = ({
 
   return (
     <div
+      role="status"
       aria-busy="true"
       aria-live="polite"
       aria-label={t('common.loading')}

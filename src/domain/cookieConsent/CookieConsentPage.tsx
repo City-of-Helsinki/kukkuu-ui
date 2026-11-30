@@ -9,6 +9,7 @@ const CookieConsentPage: FunctionComponent = () => {
 
   return (
     <PageWrapper title={t('cookieConsent.title')}>
+      <h1 className="visually-hidden">{t('cookieConsent.title')}</h1>
       <CookieConsent isPage appName={t('appName')} />
     </PageWrapper>
   );

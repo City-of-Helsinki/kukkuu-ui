@@ -504,6 +504,7 @@
       "languagesMultiple": "Kielet: {{languages}}"
     },
     "sidebar": {
+      "ariaLabel": "Tapahtuman perustiedot",
       "dateTitle": "Ajankohta",
       "durationTitle": "Kesto",
       "occurrencesCount": "{{count}} tapahtuma-aikaa",
@@ -649,6 +650,7 @@
     "cimodeAriaOpen": "Käännöstyökalu, avaa työkalun ruudun oikeaan alakulmaan",
     "cimodeHide": "Piilota käännöstyökalu",
     "cimodeTooltip": "Avaa työkalun käyttöliittymän käännösavainten (CIMODE) tarkasteluun.",
+    "cimodeTooltipButtonLabel": "Lisätietoa käännöstyökalusta",
     "cimodeTooltipLabel": "Lisätietoa käännöstyökalusta"
   },
   "home": {
@@ -798,6 +800,7 @@
     }
   },
   "navbar": {
+    "primaryNavigationLabel": "Päänavigaatio",
     "menuButton": {
       "label": "Valikko"
     },
@@ -1175,6 +1178,8 @@
       "themePathLabel": "Teemapolku",
       "themePathPlaceholder": "Valitse teemapolku",
       "themePathTooltip": "Teemapolku ryhmittelee tapahtumia tietyn teeman mukaan lapsen ikäkaudelle.",
+      "themePathTooltipButtonLabel": "Lisätietoa teemapoluista",
+      "themePathTooltipLabel": "Teemapolku",
       "dateLabel": "Tapahtuma alkaen",
       "datePlaceholder": "Valitse päivä",
       "dateFilterBadge": "{{date}} alkaen",

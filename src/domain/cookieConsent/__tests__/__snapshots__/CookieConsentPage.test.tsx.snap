@@ -8,6 +8,11 @@ exports[`renders snapshot correctly 1`] = `
     <div
       class="_container_996049"
     >
+      <h1
+        class="visually-hidden"
+      >
+        Evästeasetukset
+      </h1>
       <div
         id="hds-cookie-consent-full-page"
       >
