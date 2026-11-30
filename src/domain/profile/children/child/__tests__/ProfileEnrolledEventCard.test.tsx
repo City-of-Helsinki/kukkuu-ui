@@ -24,6 +24,15 @@ const mockInternalEnrolment = {
     id: 'occ-1',
     time: '2026-09-12T10:00:00.000Z',
     languages: [{ __typename: 'LanguageNode' as const, alpha3Code: 'fin', name: 'suomi' }],
+    accessibilities: [
+      {
+        __typename: 'AccessibilityNode' as const,
+        id: 'acc-1',
+        slug: 'hearing',
+        name: 'Kuulemisen tuki',
+        sortOrder: 1,
+      },
+    ],
     venue: {
       __typename: 'VenueNode' as const,
       id: 'venue-1',
@@ -39,6 +48,15 @@ const mockInternalEnrolment = {
       image: 'https://example.com/image.png',
       imageAltText: 'Taidepaja',
       participantsPerInvite: 'FAMILY' as any,
+      themePaths: [
+        {
+          __typename: 'ThemePathNode' as const,
+          id: 'tp-tarina',
+          slug: 'tarina',
+          name: 'Tarina',
+        },
+      ],
+      ticketSystem: null,
       eventGroup: null,
     },
   },
@@ -56,6 +74,11 @@ const mockExternalEnrolment = {
     image: '',
     imageAltText: null,
     participantsPerInvite: 'FAMILY' as any,
+    themePaths: [],
+    ticketSystem: {
+      __typename: 'TicketmasterEventTicketSystem' as const,
+      type: 'TICKETMASTER' as any,
+    },
     eventGroup: null,
   },
 };
@@ -72,7 +95,18 @@ describe('ProfileEnrolledEventCard', () => {
     );
 
     expect(screen.getByText('Annantalon taidepaja')).toBeInTheDocument();
-    expect(screen.getByText('Ilmoittautunut')).toBeInTheDocument();
+    expect(screen.getByTestId('profile-enrolled-badge')).toHaveTextContent(
+      'Ilmoittautunut'
+    );
+    expect(screen.getByTestId('event-badge-family')).toHaveTextContent(
+      'Perhetapahtuma'
+    );
+    expect(
+      screen.getByTestId('event-badge-theme-path-tarina')
+    ).toHaveTextContent('Teemapolku: Tarina');
+    expect(
+      screen.getByTestId('event-badge-accessibility-hearing')
+    ).toHaveTextContent('Kuulemisen tuki');
     expect(screen.getByText('Oma muotokuva')).toBeInTheDocument();
     expect(screen.getByText(/Annankatu 30, Helsinki/)).toBeInTheDocument();
     expect(screen.getByText(/suomi/i)).toBeInTheDocument();

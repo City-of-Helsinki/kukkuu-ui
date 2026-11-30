@@ -2611,6 +2611,18 @@ export type EnrolmentEventFieldsFragment = {
   image: string;
   imageAltText: string | null;
   participantsPerInvite: EventParticipantsPerInvite;
+  themePaths: Array<{
+    __typename?: 'ThemePathNode';
+    id: string;
+    slug: string;
+    name: string;
+  }>;
+  ticketSystem:
+    | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
+    | { __typename?: 'LippupisteEventTicketSystem'; type: TicketSystem }
+    | { __typename?: 'TicketmasterEventTicketSystem'; type: TicketSystem }
+    | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+    | null;
   eventGroup: {
     __typename?: 'EventGroupNode';
     id: string;
@@ -2690,6 +2702,13 @@ export type EnrolmentOccurrenceFieldsFragment = {
     alpha3Code: string;
     name: string | null;
   }>;
+  accessibilities: Array<{
+    __typename?: 'AccessibilityNode';
+    id: string;
+    slug: string;
+    name: string;
+    sortOrder: number | null;
+  }>;
   venue: {
     __typename?: 'VenueNode';
     id: string;
@@ -2705,6 +2724,18 @@ export type EnrolmentOccurrenceFieldsFragment = {
     image: string;
     imageAltText: string | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    themePaths: Array<{
+      __typename?: 'ThemePathNode';
+      id: string;
+      slug: string;
+      name: string;
+    }>;
+    ticketSystem:
+      | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'LippupisteEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'TicketmasterEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+      | null;
     eventGroup: {
       __typename?: 'EventGroupNode';
       id: string;
@@ -2728,6 +2759,13 @@ export type ActiveInternalEnrolmentFieldsFragment = {
       alpha3Code: string;
       name: string | null;
     }>;
+    accessibilities: Array<{
+      __typename?: 'AccessibilityNode';
+      id: string;
+      slug: string;
+      name: string;
+      sortOrder: number | null;
+    }>;
     venue: {
       __typename?: 'VenueNode';
       id: string;
@@ -2743,6 +2781,18 @@ export type ActiveInternalEnrolmentFieldsFragment = {
       image: string;
       imageAltText: string | null;
       participantsPerInvite: EventParticipantsPerInvite;
+      themePaths: Array<{
+        __typename?: 'ThemePathNode';
+        id: string;
+        slug: string;
+        name: string;
+      }>;
+      ticketSystem:
+        | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
+        | { __typename?: 'LippupisteEventTicketSystem'; type: TicketSystem }
+        | { __typename?: 'TicketmasterEventTicketSystem'; type: TicketSystem }
+        | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+        | null;
       eventGroup: {
         __typename?: 'EventGroupNode';
         id: string;
@@ -2766,6 +2816,18 @@ export type ActiveTicketmasterEnrolmentFieldsFragment = {
     image: string;
     imageAltText: string | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    themePaths: Array<{
+      __typename?: 'ThemePathNode';
+      id: string;
+      slug: string;
+      name: string;
+    }>;
+    ticketSystem:
+      | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'LippupisteEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'TicketmasterEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+      | null;
     eventGroup: {
       __typename?: 'EventGroupNode';
       id: string;
@@ -2788,6 +2850,18 @@ export type ActiveLippupisteEnrolmentFieldsFragment = {
     image: string;
     imageAltText: string | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    themePaths: Array<{
+      __typename?: 'ThemePathNode';
+      id: string;
+      slug: string;
+      name: string;
+    }>;
+    ticketSystem:
+      | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'LippupisteEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'TicketmasterEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+      | null;
     eventGroup: {
       __typename?: 'EventGroupNode';
       id: string;
@@ -2810,6 +2884,18 @@ export type ActiveTixlyEnrolmentFieldsFragment = {
     image: string;
     imageAltText: string | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    themePaths: Array<{
+      __typename?: 'ThemePathNode';
+      id: string;
+      slug: string;
+      name: string;
+    }>;
+    ticketSystem:
+      | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'LippupisteEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'TicketmasterEventTicketSystem'; type: TicketSystem }
+      | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+      | null;
     eventGroup: {
       __typename?: 'EventGroupNode';
       id: string;
@@ -2838,6 +2924,13 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
               alpha3Code: string;
               name: string | null;
             }>;
+            accessibilities: Array<{
+              __typename?: 'AccessibilityNode';
+              id: string;
+              slug: string;
+              name: string;
+              sortOrder: number | null;
+            }>;
             venue: {
               __typename?: 'VenueNode';
               id: string;
@@ -2853,6 +2946,27 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
               image: string;
               imageAltText: string | null;
               participantsPerInvite: EventParticipantsPerInvite;
+              themePaths: Array<{
+                __typename?: 'ThemePathNode';
+                id: string;
+                slug: string;
+                name: string;
+              }>;
+              ticketSystem:
+                | {
+                    __typename?: 'InternalEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | {
+                    __typename?: 'LippupisteEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | {
+                    __typename?: 'TicketmasterEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+                | null;
               eventGroup: {
                 __typename?: 'EventGroupNode';
                 id: string;
@@ -2875,6 +2989,24 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
             image: string;
             imageAltText: string | null;
             participantsPerInvite: EventParticipantsPerInvite;
+            themePaths: Array<{
+              __typename?: 'ThemePathNode';
+              id: string;
+              slug: string;
+              name: string;
+            }>;
+            ticketSystem:
+              | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
+              | {
+                  __typename?: 'LippupisteEventTicketSystem';
+                  type: TicketSystem;
+                }
+              | {
+                  __typename?: 'TicketmasterEventTicketSystem';
+                  type: TicketSystem;
+                }
+              | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+              | null;
             eventGroup: {
               __typename?: 'EventGroupNode';
               id: string;
@@ -2896,6 +3028,24 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
             image: string;
             imageAltText: string | null;
             participantsPerInvite: EventParticipantsPerInvite;
+            themePaths: Array<{
+              __typename?: 'ThemePathNode';
+              id: string;
+              slug: string;
+              name: string;
+            }>;
+            ticketSystem:
+              | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
+              | {
+                  __typename?: 'LippupisteEventTicketSystem';
+                  type: TicketSystem;
+                }
+              | {
+                  __typename?: 'TicketmasterEventTicketSystem';
+                  type: TicketSystem;
+                }
+              | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+              | null;
             eventGroup: {
               __typename?: 'EventGroupNode';
               id: string;
@@ -2917,6 +3067,24 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
             image: string;
             imageAltText: string | null;
             participantsPerInvite: EventParticipantsPerInvite;
+            themePaths: Array<{
+              __typename?: 'ThemePathNode';
+              id: string;
+              slug: string;
+              name: string;
+            }>;
+            ticketSystem:
+              | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
+              | {
+                  __typename?: 'LippupisteEventTicketSystem';
+                  type: TicketSystem;
+                }
+              | {
+                  __typename?: 'TicketmasterEventTicketSystem';
+                  type: TicketSystem;
+                }
+              | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+              | null;
             eventGroup: {
               __typename?: 'EventGroupNode';
               id: string;
@@ -3083,6 +3251,13 @@ export type ChildByIdQueryFieldsFragment = {
                 alpha3Code: string;
                 name: string | null;
               }>;
+              accessibilities: Array<{
+                __typename?: 'AccessibilityNode';
+                id: string;
+                slug: string;
+                name: string;
+                sortOrder: number | null;
+              }>;
               venue: {
                 __typename?: 'VenueNode';
                 id: string;
@@ -3098,6 +3273,30 @@ export type ChildByIdQueryFieldsFragment = {
                 image: string;
                 imageAltText: string | null;
                 participantsPerInvite: EventParticipantsPerInvite;
+                themePaths: Array<{
+                  __typename?: 'ThemePathNode';
+                  id: string;
+                  slug: string;
+                  name: string;
+                }>;
+                ticketSystem:
+                  | {
+                      __typename?: 'InternalEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'LippupisteEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'TicketmasterEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'TixlyEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | null;
                 eventGroup: {
                   __typename?: 'EventGroupNode';
                   id: string;
@@ -3120,6 +3319,27 @@ export type ChildByIdQueryFieldsFragment = {
               image: string;
               imageAltText: string | null;
               participantsPerInvite: EventParticipantsPerInvite;
+              themePaths: Array<{
+                __typename?: 'ThemePathNode';
+                id: string;
+                slug: string;
+                name: string;
+              }>;
+              ticketSystem:
+                | {
+                    __typename?: 'InternalEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | {
+                    __typename?: 'LippupisteEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | {
+                    __typename?: 'TicketmasterEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+                | null;
               eventGroup: {
                 __typename?: 'EventGroupNode';
                 id: string;
@@ -3141,6 +3361,27 @@ export type ChildByIdQueryFieldsFragment = {
               image: string;
               imageAltText: string | null;
               participantsPerInvite: EventParticipantsPerInvite;
+              themePaths: Array<{
+                __typename?: 'ThemePathNode';
+                id: string;
+                slug: string;
+                name: string;
+              }>;
+              ticketSystem:
+                | {
+                    __typename?: 'InternalEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | {
+                    __typename?: 'LippupisteEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | {
+                    __typename?: 'TicketmasterEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+                | null;
               eventGroup: {
                 __typename?: 'EventGroupNode';
                 id: string;
@@ -3162,6 +3403,27 @@ export type ChildByIdQueryFieldsFragment = {
               image: string;
               imageAltText: string | null;
               participantsPerInvite: EventParticipantsPerInvite;
+              themePaths: Array<{
+                __typename?: 'ThemePathNode';
+                id: string;
+                slug: string;
+                name: string;
+              }>;
+              ticketSystem:
+                | {
+                    __typename?: 'InternalEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | {
+                    __typename?: 'LippupisteEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | {
+                    __typename?: 'TicketmasterEventTicketSystem';
+                    type: TicketSystem;
+                  }
+                | { __typename?: 'TixlyEventTicketSystem'; type: TicketSystem }
+                | null;
               eventGroup: {
                 __typename?: 'EventGroupNode';
                 id: string;
@@ -3299,6 +3561,13 @@ export type ChildByIdQuery = {
                   alpha3Code: string;
                   name: string | null;
                 }>;
+                accessibilities: Array<{
+                  __typename?: 'AccessibilityNode';
+                  id: string;
+                  slug: string;
+                  name: string;
+                  sortOrder: number | null;
+                }>;
                 venue: {
                   __typename?: 'VenueNode';
                   id: string;
@@ -3314,6 +3583,30 @@ export type ChildByIdQuery = {
                   image: string;
                   imageAltText: string | null;
                   participantsPerInvite: EventParticipantsPerInvite;
+                  themePaths: Array<{
+                    __typename?: 'ThemePathNode';
+                    id: string;
+                    slug: string;
+                    name: string;
+                  }>;
+                  ticketSystem:
+                    | {
+                        __typename?: 'InternalEventTicketSystem';
+                        type: TicketSystem;
+                      }
+                    | {
+                        __typename?: 'LippupisteEventTicketSystem';
+                        type: TicketSystem;
+                      }
+                    | {
+                        __typename?: 'TicketmasterEventTicketSystem';
+                        type: TicketSystem;
+                      }
+                    | {
+                        __typename?: 'TixlyEventTicketSystem';
+                        type: TicketSystem;
+                      }
+                    | null;
                   eventGroup: {
                     __typename?: 'EventGroupNode';
                     id: string;
@@ -3336,6 +3629,30 @@ export type ChildByIdQuery = {
                 image: string;
                 imageAltText: string | null;
                 participantsPerInvite: EventParticipantsPerInvite;
+                themePaths: Array<{
+                  __typename?: 'ThemePathNode';
+                  id: string;
+                  slug: string;
+                  name: string;
+                }>;
+                ticketSystem:
+                  | {
+                      __typename?: 'InternalEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'LippupisteEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'TicketmasterEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'TixlyEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | null;
                 eventGroup: {
                   __typename?: 'EventGroupNode';
                   id: string;
@@ -3357,6 +3674,30 @@ export type ChildByIdQuery = {
                 image: string;
                 imageAltText: string | null;
                 participantsPerInvite: EventParticipantsPerInvite;
+                themePaths: Array<{
+                  __typename?: 'ThemePathNode';
+                  id: string;
+                  slug: string;
+                  name: string;
+                }>;
+                ticketSystem:
+                  | {
+                      __typename?: 'InternalEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'LippupisteEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'TicketmasterEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'TixlyEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | null;
                 eventGroup: {
                   __typename?: 'EventGroupNode';
                   id: string;
@@ -3378,6 +3719,30 @@ export type ChildByIdQuery = {
                 image: string;
                 imageAltText: string | null;
                 participantsPerInvite: EventParticipantsPerInvite;
+                themePaths: Array<{
+                  __typename?: 'ThemePathNode';
+                  id: string;
+                  slug: string;
+                  name: string;
+                }>;
+                ticketSystem:
+                  | {
+                      __typename?: 'InternalEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'LippupisteEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'TicketmasterEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | {
+                      __typename?: 'TixlyEventTicketSystem';
+                      type: TicketSystem;
+                    }
+                  | null;
                 eventGroup: {
                   __typename?: 'EventGroupNode';
                   id: string;
@@ -5560,6 +5925,14 @@ export const EnrolmentEventFieldsFragmentDoc = gql`
     image
     imageAltText
     participantsPerInvite
+    themePaths {
+      id
+      slug
+      name
+    }
+    ticketSystem {
+      type
+    }
     eventGroup {
       ...EnrolmentEventGroupFields
     }
@@ -5573,6 +5946,12 @@ export const EnrolmentOccurrenceFieldsFragmentDoc = gql`
     languages {
       alpha3Code
       name
+    }
+    accessibilities {
+      id
+      slug
+      name
+      sortOrder
     }
     venue {
       ...EnrolmentVenueFields

@@ -16,6 +16,14 @@ export const childByIdQuery = gql`
     image
     imageAltText
     participantsPerInvite
+    themePaths {
+      id
+      slug
+      name
+    }
+    ticketSystem {
+      type
+    }
     eventGroup {
       ...EnrolmentEventGroupFields
     }
@@ -66,6 +74,12 @@ export const childByIdQuery = gql`
     languages {
       alpha3Code
       name
+    }
+    accessibilities {
+      id
+      slug
+      name
+      sortOrder
     }
     venue {
       ...EnrolmentVenueFields

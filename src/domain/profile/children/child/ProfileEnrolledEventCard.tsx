@@ -3,13 +3,11 @@ import { useTranslation } from 'react-i18next';
 import {
   ButtonPresetTheme,
   Card,
-  IconCheck,
   IconClock,
   IconGlobe,
   IconLocation,
   IconTrash,
   IconSize,
-  StatusLabel,
 } from 'hds-react';
 
 import Button from '../../../../common/components/button/Button';
@@ -20,6 +18,7 @@ import {
   formatOccurrenceTimeRange,
 } from '../../../../common/time/occurrenceTime';
 import { shouldAllowUnenrolment } from '../../../event/EventUtils';
+import EventBadges from '../../../event/components/EventBadges';
 import { useOccurrenceFeatures } from '../../../event/hooks/useOccurrenceFeatures';
 import UnenrolModal from '../../../event/modal/UnenrolModal';
 import useGetPathname from '../../../../common/route/utils/useGetPathname';
@@ -139,15 +138,6 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
           <h5 id={`enrolled-event-title-${enrolment.id}`} className={styles.title}>
             {event.name}
           </h5>
-          <div className={styles.badgeContainer}>
-            <StatusLabel
-              type="alert"
-              iconStart={<IconCheck aria-hidden="true" />}
-              className={styles.enrolledBadge}
-            >
-              {t('profile.events.enrolledBadge')}
-            </StatusLabel>
-          </div>
         </div>
 
         {event.shortDescription && (
@@ -162,6 +152,16 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
             t={t}
           />
         )}
+
+        <EventBadges
+          event={event}
+          occurrences={occurrence ? [occurrence] : []}
+          isEnrolled
+          showCount={false}
+          enrolledBadgeText={t('profile.events.enrolledBadge')}
+          enrolledBadgeTestId="profile-enrolled-badge"
+          className={styles.badgeList}
+        />
 
         <div className={styles.actions}>
           {isInternal && occurrence && (
