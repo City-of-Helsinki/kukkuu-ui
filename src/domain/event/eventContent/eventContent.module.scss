@@ -51,6 +51,15 @@
             p {
               margin: 0 0 1rem;
             }
+
+            a {
+              color: var(--color-black, #000000);
+              text-decoration: underline;
+
+              &:hover {
+                color: var(--color-black-80, #333333);
+              }
+            }
           }
         }
       }
