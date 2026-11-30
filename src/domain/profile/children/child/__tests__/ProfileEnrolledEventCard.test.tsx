@@ -113,6 +113,11 @@ describe('ProfileEnrolledEventCard', () => {
       name: /peruuta ilmoittautuminen tapahtumaan annantalon taidepaja/i,
     });
     expect(cancelButton).toBeEnabled();
+    expect(cancelButton.className).toMatch(/danger/i);
+
+    const readMoreLink = screen.getByRole('link', { name: /lue lisää/i });
+    expect(readMoreLink.className).toMatch(/secondary/i);
+    expect(readMoreLink.className).toMatch(/theme-black/i);
 
     await user.click(cancelButton);
     expect(screen.getByTestId('unenrol-modal')).toBeInTheDocument();
