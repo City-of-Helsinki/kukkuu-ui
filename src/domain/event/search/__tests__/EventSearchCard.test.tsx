@@ -323,37 +323,45 @@ describe('EventSearchCard', () => {
     expect(img).toHaveAttribute('alt', '');
   });
 
-  it('prefetches eventQuery on hover, focus, and touchstart of the read more link', async () => {
-    const prefetchResult = vi.fn().mockReturnValue({
-      data: {
-        event: null,
-      },
-    });
-
-    render(<EventSearchCard childId="child-1" event={baseEvent} />, [
-      {
-        request: {
-          query: eventQuery,
-          variables: { id: 'event-123', childId: 'child-1' },
+  it.each([
+    ['mouseEnter', (el: HTMLElement) => fireEvent.mouseEnter(el)],
+    ['focus', (el: HTMLElement) => fireEvent.focus(el)],
+    ['touchStart', (el: HTMLElement) => fireEvent.touchStart(el)],
+  ])(
+    'prefetches eventQuery on %s of the read more link and deduplicates via cache-first',
+    async (_triggerName, trigger) => {
+      const prefetchResult = vi.fn().mockReturnValue({
+        data: {
+          event: null,
         },
-        maxUsageCount: Infinity,
-        result: prefetchResult,
-      },
-    ]);
+      });
 
-    const link = screen.getByRole('link', {
-      name: 'Lue lisää: Musiikkiseikkailu',
-    });
+      render(<EventSearchCard childId="child-1" event={baseEvent} />, [
+        {
+          request: {
+            query: eventQuery,
+            variables: { id: 'event-123', childId: 'child-1' },
+          },
+          maxUsageCount: Infinity,
+          result: prefetchResult,
+        },
+      ]);
 
-    fireEvent.mouseEnter(link);
+      const link = screen.getByRole('link', {
+        name: 'Lue lisää: Musiikkiseikkailu',
+      });
 
-    await waitFor(() => {
+      trigger(link);
+
+      await waitFor(() => {
+        expect(prefetchResult).toHaveBeenCalledTimes(1);
+      });
+
+      // Subsequent interactions should hit cache-first without duplicate network calls
+      fireEvent.mouseEnter(link);
+      fireEvent.focus(link);
+      fireEvent.touchStart(link);
       expect(prefetchResult).toHaveBeenCalledTimes(1);
-    });
-
-    // Subsequent focus/touchstart should hit cache-first without duplicate network calls
-    fireEvent.focus(link);
-    fireEvent.touchStart(link);
-    expect(prefetchResult).toHaveBeenCalledTimes(1);
-  });
+    }
+  );
 });

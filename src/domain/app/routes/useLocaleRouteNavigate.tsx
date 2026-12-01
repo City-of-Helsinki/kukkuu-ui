@@ -31,23 +31,21 @@ export const useLocaleRouteNavigate = () => {
     }
   }, [i18n, locale, currentLocale]);
 
+  const shouldPrefixPathnameWithLocale =
+    !isSupportedLocale(locale) && isSupportedLocale(currentLocale);
+  const redirectUrl = shouldPrefixPathnameWithLocale
+    ? `/${currentLocale}${location.pathname}${location.hash}${location.search}`
+    : null;
+
   React.useEffect(() => {
-    const shouldPrefixPathnameWithLocale =
-      !isSupportedLocale(locale) && isSupportedLocale(currentLocale);
-    if (shouldPrefixPathnameWithLocale) {
-      const redirectUrl = `/${currentLocale}${location.pathname}${location.hash}${location.search}`;
+    if (redirectUrl) {
       // eslint-disable-next-line no-console
       console.info('Navigate to', redirectUrl);
       navigate(redirectUrl, {
         replace: true,
       });
     }
-  }, [
-    location.pathname,
-    location.search,
-    location.hash,
-    currentLocale,
-    locale,
-    navigate,
-  ]);
+  }, [redirectUrl, navigate]);
+
+  return redirectUrl;
 };

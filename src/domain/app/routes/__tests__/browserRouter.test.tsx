@@ -15,6 +15,7 @@ import {
   cmsArticleLoader,
   cmsPageLoader,
   getAppRoutes,
+  localeRedirectLoader,
 } from '../browserRouter';
 
 describe('browserRouter loaders', () => {
@@ -66,6 +67,44 @@ describe('browserRouter loaders', () => {
       } as unknown as LoaderFunctionArgs);
 
       expect(result).toBeNull();
+    });
+
+    it('returns null without querying CMS when pathname lacks a supported locale prefix', async () => {
+      const querySpy = vi.spyOn(headlessCmsClient, 'query');
+
+      const request = new Request(
+        'https://kukkuu.fi/profile/child/child-1/event/ev-1'
+      );
+      const result = await cmsPageLoader({
+        request,
+      } as unknown as LoaderFunctionArgs);
+
+      expect(querySpy).not.toHaveBeenCalled();
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('localeRedirectLoader', () => {
+    it('redirects unprefixed routes to the active locale prefix before rendering child routes', () => {
+      const response = localeRedirectLoader({
+        params: { locale: 'events' },
+        request: new Request('https://kukkuu.fi/events?child=child-1'),
+      } as unknown as LoaderFunctionArgs);
+
+      expect(response).toBeInstanceOf(Response);
+      expect((response as Response).status).toBe(302);
+      expect((response as Response).headers.get('Location')).toBe(
+        '/fi/events?child=child-1'
+      );
+    });
+
+    it('returns null when the route already has a supported locale prefix', () => {
+      const response = localeRedirectLoader({
+        params: { locale: 'fi' },
+        request: new Request('https://kukkuu.fi/fi/events?child=child-1'),
+      } as unknown as LoaderFunctionArgs);
+
+      expect(response).toBeNull();
     });
   });
 
