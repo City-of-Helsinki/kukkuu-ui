@@ -5,6 +5,8 @@ import { useProfileChildRouteAuthorization } from '../useProfileChildRouteAuthor
 
 const mockNavigate = vi.fn();
 const mockQueryIsChildOfProfile = vi.fn();
+const mockIsAuthenticated = vi.fn(() => true);
+const mockIsRenewing = vi.fn(() => false);
 let mockParams: { childId?: string } = {};
 let mockProfileContext = {
   profile: null as {
@@ -34,6 +36,13 @@ vi.mock('../../../profile/hooks/useProfileContext', () => ({
   useProfileContext: () => mockProfileContext,
 }));
 
+vi.mock('hds-react', () => ({
+  useOidcClient: () => ({
+    isAuthenticated: mockIsAuthenticated,
+    isRenewing: mockIsRenewing,
+  }),
+}));
+
 vi.mock('../../../profile/route/useIsChildOfProfile', () => ({
   default: () => mockQueryIsChildOfProfile,
 }));
@@ -41,6 +50,8 @@ vi.mock('../../../profile/route/useIsChildOfProfile', () => ({
 describe('useProfileChildRouteAuthorization', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsAuthenticated.mockReturnValue(true);
+    mockIsRenewing.mockReturnValue(false);
     mockParams = { childId: 'child-1' };
     mockProfileContext = {
       profile: {
@@ -97,6 +108,47 @@ describe('useProfileChildRouteAuthorization', () => {
 
     await waitFor(() => {
       expect(mockQueryIsChildOfProfile).toHaveBeenCalledWith('child-1');
+    });
+  });
+
+  it('does not redirect to /unauthorized while user is authenticated and profile is still initializing', async () => {
+    mockProfileContext = {
+      profile: null,
+      isLoading: false,
+      isFetchCalled: false,
+    };
+    mockIsAuthenticated.mockReturnValue(true);
+    mockQueryIsChildOfProfile.mockResolvedValue(false);
+
+    renderHook(() => useProfileChildRouteAuthorization());
+
+    await waitFor(() => {
+      expect(mockQueryIsChildOfProfile).toHaveBeenCalledWith('child-1');
+    });
+
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('redirects to /unauthorized when user is not authenticated and profile is missing', async () => {
+    mockProfileContext = {
+      profile: null,
+      isLoading: false,
+      isFetchCalled: false,
+    };
+    mockIsAuthenticated.mockReturnValue(false);
+    mockIsRenewing.mockReturnValue(false);
+    mockQueryIsChildOfProfile.mockResolvedValue(false);
+
+    renderHook(() => useProfileChildRouteAuthorization());
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        {
+          pathname: '/fi/unauthorized',
+          search: '?next=/fi/profile/child/child-1/event/ev-1',
+        },
+        expect.objectContaining({ state: expect.any(Object) })
+      );
     });
   });
 });

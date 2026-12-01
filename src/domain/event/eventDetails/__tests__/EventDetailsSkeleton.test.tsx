@@ -14,9 +14,11 @@ describe('EventDetailsSkeleton', () => {
     const { container } = render(<EventDetailsSkeleton />);
 
     const skeleton = screen.getByTestId('event-details-skeleton');
+    const status = screen.getByRole('status');
     expect(skeleton).toBeInTheDocument();
     expect(skeleton).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent('Ladataan');
+    expect(status).toHaveTextContent('Ladataan');
+    expect(skeleton).not.toContainElement(status);
 
     // Decorative layout is hidden from assistive tech
     const decorativeRoot = skeleton.querySelector('[aria-hidden="true"]');
