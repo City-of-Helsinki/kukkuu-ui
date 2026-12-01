@@ -1378,4 +1378,94 @@ describe('ChildEventsSearch', () => {
       expect(screen.getByText('Tarinatuokio')).toBeInTheDocument();
     });
   });
+
+  it('keeps the filter form mounted and renders a skeleton loader in the results section while search results are loading', async () => {
+    const user = userEvent.setup();
+    const initialMock = getSuccessEventsMock();
+    const delayedFilteredMock: MockedResponse = {
+      request: {
+        query: eventsSearchQuery,
+        variables: defaultSearchVars({ hasFreeSpots: true }),
+      },
+      delay: 150,
+      result: {
+        data: {
+          child: {
+            __typename: 'ChildNode',
+            id: 'child-1',
+            name: 'Malla Mallikas',
+            birthyear: 2020,
+            themePath: null,
+          },
+          events: {
+            __typename: 'EventsConnection',
+            count: 1,
+            pageInfo: {
+              __typename: 'PageInfo',
+              hasNextPage: false,
+              endCursor: 'cursor-1',
+            },
+            edges: [
+              {
+                __typename: 'EventEdge',
+                cursor: 'cursor-1',
+                node: {
+                  __typename: 'EventNode',
+                  ...testEventNode,
+                  id: 'ev-free',
+                  name: 'Vapaa kulttuuritapahtuma',
+                },
+              },
+            ],
+          },
+        },
+      },
+    };
+
+    render(<ChildEventsSearch />, [initialMock, delayedFilteredMock]);
+
+    await waitFor(() => {
+      expect(screen.getByText('Kulttuuriseikkailu')).toBeInTheDocument();
+    });
+
+    const formBeforeSubmit = document.getElementById(
+      'child-events-search-form'
+    );
+    expect(formBeforeSubmit).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: 'Näytä vain tapahtumat, joissa on tilaa',
+      })
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Etsi tapahtumia' })
+    );
+
+    const skeleton = await screen.findByTestId('event-search-results-skeleton');
+    expect(skeleton).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Hakutulokset' })
+    ).toHaveAttribute('aria-busy', 'true');
+    // Filter form stays mounted rather than being replaced by a full-page spinner
+    expect(document.getElementById('child-events-search-form')).toBe(
+      formBeforeSubmit
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId('event-search-results-skeleton')
+      ).not.toBeInTheDocument();
+      expect(screen.getByText('Vapaa kulttuuritapahtuma')).toBeInTheDocument();
+    });
+
+    expect(
+      screen.getByRole('region', { name: 'Hakutulokset' })
+    ).not.toHaveAttribute('aria-busy');
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { level: 2, name: '1 hakutulos' })
+      ).toHaveFocus();
+    });
+  });
 });
