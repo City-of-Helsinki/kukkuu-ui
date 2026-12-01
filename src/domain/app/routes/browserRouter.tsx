@@ -1,6 +1,16 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import {
+  createBrowserRouter,
+  redirect,
+  type LoaderFunctionArgs,
+  type RouteObject,
+} from 'react-router';
 import trim from 'lodash/trim';
 
+import i18n from '../../../common/translation/i18n/i18nInit';
+import {
+  DEFAULT_LANGUAGE,
+  SUPPORT_LANGUAGES,
+} from '../../../common/translation/TranslationConstants';
 import AppConfig from '../AppConfig';
 import { cmsArticleLoader, cmsPageLoader } from './cmsLoaders';
 import { getLegacyCmsPageRedirectRoutes } from './legacyCmsRedirectRoutes';
@@ -34,6 +44,28 @@ import ApplicationError from '../errorElement/ApplicationError';
 
 export { cmsArticleLoader, cmsPageLoader };
 
+const supportedLocales = Object.values(SUPPORT_LANGUAGES) as string[];
+
+/**
+ * Redirects unprefixed routes (e.g. `/events`, `/profile/child/...`) to the active
+ * locale prefix before React Router renders any child route, preventing a flash of
+ * the front page (`Home`) or `NotFound` during client-side navigation.
+ */
+export const localeRedirectLoader = ({
+  params,
+  request,
+}: LoaderFunctionArgs) => {
+  const locale = params.locale;
+  if (locale && supportedLocales.includes(locale)) {
+    return null;
+  }
+  const url = new URL(request.url);
+  const activeLocale = supportedLocales.includes(i18n.language)
+    ? i18n.language
+    : DEFAULT_LANGUAGE;
+  return redirect(`/${activeLocale}${url.pathname}${url.search}${url.hash}`);
+};
+
 /**
  * Generates the application route hierarchy.
  *
@@ -62,6 +94,7 @@ export const getAppRoutes = (): RouteObject[] => [
   {
     path: '/:locale/*',
     Component: WithLocaleRoute(Layout),
+    loader: localeRedirectLoader,
     errorElement: <ApplicationError />,
     children: [
       {

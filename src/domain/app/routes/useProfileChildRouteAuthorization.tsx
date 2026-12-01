@@ -1,5 +1,6 @@
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useEffect, useMemo } from 'react';
+import { useOidcClient } from 'hds-react';
 
 import useGetPathname from '../../../common/route/utils/useGetPathname';
 import useIsChildOfProfile from '../../profile/route/useIsChildOfProfile';
@@ -46,6 +47,9 @@ export const useProfileChildRouteAuthorization = () => {
   }, [childId, isChildInLoadedProfile, queryIsChildOfProfile]);
 
   const [loadingIsAuthorized, isAuthorized] = useAuthorization(authorization);
+  const { isAuthenticated, isRenewing } = useOidcClient();
+  const isUserAuthenticated = Boolean(isAuthenticated?.());
+  const isAuthRenewing = Boolean(isRenewing?.());
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -101,6 +105,8 @@ export const useProfileChildRouteAuthorization = () => {
       !profile &&
       !isProfileLoading &&
       !loadingIsAuthorized &&
+      !isUserAuthenticated &&
+      !isAuthRenewing &&
       !location.pathname.includes(unauthorizedPath) // prevent forever loop
     ) {
       // eslint-disable-next-line no-console
@@ -118,7 +124,9 @@ export const useProfileChildRouteAuthorization = () => {
   }, [
     childId,
     getPathname,
+    isAuthRenewing,
     isProfileLoading,
+    isUserAuthenticated,
     loadingIsAuthorized,
     location,
     navigate,
