@@ -1,28 +1,49 @@
 import React from 'react';
-import { useInRouterContext, useLocation } from 'react-router';
+import {
+  NavigationType,
+  useInRouterContext,
+  useLocation,
+  useNavigationType,
+} from 'react-router';
 
 import { RESET_FOCUS_ID } from './constants';
 
 const ResetFocusInner = ({
   pathname,
+  shouldReset = true,
 }: {
   pathname?: string;
+  shouldReset?: boolean;
 }): React.ReactElement => {
   const node = React.useRef<HTMLDivElement>(null);
+  const hasMountedRef = React.useRef(false);
+  const prevPathnameRef = React.useRef<string | undefined>(undefined);
 
   React.useEffect(() => {
+    if (hasMountedRef.current && prevPathnameRef.current === pathname) {
+      return;
+    }
+    hasMountedRef.current = true;
+    prevPathnameRef.current = pathname;
+
     const isClient = globalThis.window !== undefined;
-    if (isClient) {
+    if (isClient && shouldReset) {
       node.current?.focus();
     }
-  }, [pathname]);
+  }, [pathname, shouldReset]);
 
   return <div ref={node} tabIndex={-1} id={RESET_FOCUS_ID} />;
 };
 
 const ResetFocusWithRouter = (): React.ReactElement => {
   const { pathname } = useLocation();
-  return <ResetFocusInner pathname={pathname} />;
+  const navigationType = useNavigationType();
+  return (
+    <ResetFocusInner
+      pathname={pathname}
+      shouldReset={navigationType !== NavigationType.Pop}
+    />
+  );
 };
 
 /**
