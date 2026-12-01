@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import useGetPathname from '../../../common/route/utils/useGetPathname';
 import useIsChildOfProfile from '../../profile/route/useIsChildOfProfile';
@@ -23,12 +23,29 @@ export const useProfileChildRouteAuthorization = () => {
     isFetchCalled: isProfileFetchCalled,
   } = useProfileContext();
   const queryIsChildOfProfile = useIsChildOfProfile();
-  // If the child id is not given,
-  // the authorization is fixed to true,
-  // but the loading is fixed to false.
-  const [loadingIsAuthorized, isAuthorized] = useAuthorization(
-    childId ? () => queryIsChildOfProfile(childId) : true
-  );
+  const isChildInLoadedProfile = useMemo(() => {
+    if (!childId || !profile) {
+      return null;
+    }
+    return Boolean(
+      profile.children?.edges?.some((edge) => edge?.node?.id === childId)
+    );
+  }, [childId, profile]);
+
+  // If no childId is given, authorization is synchronously true.
+  // If profile is already loaded in context, resolve child ownership synchronously
+  // to avoid an async loading spinner flash on in-app navigations.
+  const authorization = useMemo(() => {
+    if (!childId) {
+      return true;
+    }
+    if (isChildInLoadedProfile !== null) {
+      return isChildInLoadedProfile;
+    }
+    return () => queryIsChildOfProfile(childId);
+  }, [childId, isChildInLoadedProfile, queryIsChildOfProfile]);
+
+  const [loadingIsAuthorized, isAuthorized] = useAuthorization(authorization);
   const navigate = useNavigate();
 
   useEffect(() => {
