@@ -33,7 +33,7 @@ const Event = () => {
     nextFetchPolicy: 'cache-first',
   });
 
-  if (loading && !data) return <EventDetailsSkeleton />;
+  if (loading && !data?.event) return <EventDetailsSkeleton />;
 
   if (error) {
     // eslint-disable-next-line no-console

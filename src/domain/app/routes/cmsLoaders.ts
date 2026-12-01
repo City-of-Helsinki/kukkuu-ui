@@ -7,6 +7,9 @@ import {
 
 import defaultHeadlessCmsClient from '../../headlessCms/client';
 import { getArticleUriFromPathname } from '../../../utils/cmsUtils';
+import { SUPPORT_LANGUAGES } from '../../../common/translation/TranslationConstants';
+
+const supportedLocales = Object.values(SUPPORT_LANGUAGES) as string[];
 
 /**
  * Route loader for headless CMS pages.
@@ -22,6 +25,10 @@ export const cmsPageLoader = async (
 ) => {
   try {
     const url = new URL(request.url);
+    const firstSegment = url.pathname.split('/').filter(Boolean)[0];
+    if (!firstSegment || !supportedLocales.includes(firstSegment)) {
+      return null;
+    }
     return await client.query({
       query: PageDocument,
       variables: { id: url.pathname },
