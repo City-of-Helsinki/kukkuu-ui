@@ -7,6 +7,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import Link from '../common/components/link/Link';
+import RHHCRoutedLink from '../common/components/link/RHHCRoutedLink';
 import headlessCmsClient from '../domain/headlessCms/client';
 import { SUPPORT_LANGUAGES } from '../common/translation/TranslationConstants';
 import PageMeta from '../domain/app/layout/utilityComponents/PageMeta';
@@ -50,14 +51,12 @@ export default function useRHHCConfig(): Config {
       components: {
         ...rhhcDefaultConfig.components,
         A: ({ href, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-          <Link href={href} to={href ?? ''} prefetch="intent" {...props} />
+          <Link href={href} to={href ?? ''} {...props} />
         ),
-        Link: ({
-          href,
-          ...props
-        }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-          <Link href={href} to={href ?? ''} prefetch="intent" {...props} />
-        ),
+        // RHHC's LinkBase hardcodes <a> instead of using components.A, so
+        // components.Link must not render its own <a>. Can be removed if
+        // react-helsinki-headless-cms updates LinkBase to use components.A.
+        Link: RHHCRoutedLink,
         ArticleCardContent: (props: ArticleDetailsProps) => (
           <ArticleDetails {...props} />
         ),
