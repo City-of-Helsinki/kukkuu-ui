@@ -380,5 +380,22 @@ describe('Event', () => {
         )
       ).toBeInTheDocument();
     });
+
+    it('renders EventDetailsSkeleton while eventQuery is loading', async () => {
+      renderEvent([
+        {
+          ...eventWithOccurrencesMock,
+          delay: 100,
+        },
+      ]);
+
+      expect(screen.getByTestId('event-details-skeleton')).toBeInTheDocument();
+
+      await waitFor(() => {
+        expect(
+          screen.queryByTestId('event-details-skeleton')
+        ).not.toBeInTheDocument();
+      });
+    });
   });
 });
