@@ -1,4 +1,5 @@
 import React from 'react';
+import { Navigate } from 'react-router';
 
 import { useLocaleRouteNavigate } from './useLocaleRouteNavigate';
 
@@ -7,7 +8,10 @@ type Props = {
 };
 
 const WithLocaleRouteComponent = ({ Component, ...rest }: Props) => {
-  useLocaleRouteNavigate();
+  const redirectUrl = useLocaleRouteNavigate();
+  if (redirectUrl) {
+    return <Navigate to={redirectUrl} replace />;
+  }
   return <Component {...rest} />;
 };
 

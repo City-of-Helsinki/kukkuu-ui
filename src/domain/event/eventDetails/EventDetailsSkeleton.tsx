@@ -17,13 +17,14 @@ export const EventDetailsSkeleton: React.FC = () => {
   const { t } = useTranslation();
 
   return (
-    <div
-      aria-busy="true"
-      className={styles.eventDetailsPage}
-      data-testid="event-details-skeleton"
-    >
+    <>
       <output className="visually-hidden">{t('common.loading')}</output>
-      <div aria-hidden="true">
+      <div
+        aria-busy="true"
+        className={styles.eventDetailsPage}
+        data-testid="event-details-skeleton"
+      >
+        <div aria-hidden="true">
         <div className={styles.breadcrumbsWrapper}>
           <div className={styles.breadcrumbs}>
             <SkeletonLine width="16rem" height="1.25rem" />
@@ -72,8 +73,9 @@ export const EventDetailsSkeleton: React.FC = () => {
             </div>
           </div>
         </ContentContainer>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
