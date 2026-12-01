@@ -1,8 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
+import { ConfigProvider } from '@city-of-helsinki/react-helsinki-headless-cms';
 
 import { customRender as render } from '../../../../common/test/customRender';
+import useRHHCConfig from '../../../../hooks/useRHHCConfig';
 import HomeCmsContent from '../HomeCmsContent';
+
+const WithAppRHHCConfig: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => <ConfigProvider config={useRHHCConfig()}>{children}</ConfigProvider>;
 
 describe('<HomeCmsContent />', () => {
   it('renders nothing when content is undefined or empty whitespace', () => {
@@ -55,5 +62,34 @@ describe('<HomeCmsContent />', () => {
     expect(
       screen.queryByTestId('home-cms-content-skeleton')
     ).not.toBeInTheDocument();
+  });
+
+  it('renders a single <a> element for internal CMS links without nesting errors', () => {
+    const consoleErrorSpy = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    const htmlContent = `
+      <p><a href="/fi/ohjeita-ja-ukk">Ohjeet ja usein kysyttyä</a></p>
+    `;
+
+    const { container } = render(
+      <WithAppRHHCConfig>
+        <HomeCmsContent content={htmlContent} />
+      </WithAppRHHCConfig>
+    );
+
+    expect(container.querySelectorAll('a')).toHaveLength(1);
+    expect(container.querySelector('a a')).toBeNull();
+
+    const nestingErrors = consoleErrorSpy.mock.calls.filter((args) =>
+      args.some(
+        (arg) =>
+          typeof arg === 'string' && arg.includes('cannot be a descendant')
+      )
+    );
+    expect(nestingErrors).toHaveLength(0);
+
+    consoleErrorSpy.mockRestore();
   });
 });

@@ -63,3 +63,37 @@ export const emptyFooterMenuQueryResponse = {
     },
   },
 } as const;
+
+export const prefetchableFooterMenuMock: MockedResponse = {
+  request: {
+    query: MenuDocument,
+    variables: {
+      id: AppConfig.cmsFooterMenuNames['fi'],
+      menuIdentifiersOnly: true,
+    },
+  },
+  result: {
+    data: {
+      menu: {
+        id: 'footer-menu-prefetchable',
+        menuItems: {
+          nodes: [
+            {
+              id: 'footer-page-1',
+              parentId: null,
+              order: 1,
+              target: null,
+              title: null,
+              path: '/fi/pages/kayttoehdot',
+              label: 'Käyttöehdot',
+              connectedNode: null,
+              __typename: 'MenuItem',
+            },
+          ],
+          __typename: 'MenuToMenuItemConnection',
+        },
+        __typename: 'Menu',
+      },
+    },
+  },
+};
