@@ -1,14 +1,19 @@
 import * as React from 'react';
 import { MockedResponse } from '@apollo/client/testing';
 import { vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { PageDocument } from '@city-of-helsinki/react-helsinki-headless-cms/apollo';
 
 import Footer from '../Footer';
 import { customRender as render } from '../../../../common/test/customRender';
-import { footerMenuMock } from '../__mocks__/footerMenuMock';
+import {
+  footerMenuMock,
+  prefetchableFooterMenuMock,
+} from '../__mocks__/footerMenuMock';
 import { languagesMock } from '../__mocks__/languagesMock';
 import AppConfig from '../../AppConfig';
+import headlessCmsClient from '../../../headlessCms/client';
 import {
   isCimodeIndicatorRequested,
   setCimodeIndicatorRequested,
@@ -198,4 +203,40 @@ it('renders accessible skeleton pills while footer menu is loading', async () =>
   expect(
     screen.queryByTestId('footer-skeleton-wrapper')
   ).not.toBeInTheDocument();
+});
+
+it('triggers idle prefetching for CMS footer menu items when menu items load', async () => {
+  const querySpy = vi.spyOn(headlessCmsClient, 'query').mockResolvedValue({
+    data: { page: null },
+  } as never);
+
+  render(<Footer />, [prefetchableFooterMenuMock, languagesMock]);
+
+  await screen.findByText('Käyttöehdot');
+
+  await waitFor(() => {
+    expect(querySpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        query: PageDocument,
+        variables: { id: '/fi/pages/kayttoehdot' },
+        fetchPolicy: 'cache-first',
+      })
+    );
+  });
+
+  querySpy.mockRestore();
+});
+
+it('skips prefetching for non-CMS footer menu paths', async () => {
+  const querySpy = vi.spyOn(headlessCmsClient, 'query').mockResolvedValue({
+    data: { page: null },
+  } as never);
+
+  render(<Footer />, mocks);
+
+  await screen.findByText('Saavutettavuusseloste');
+  await new Promise((resolve) => setTimeout(resolve, 100));
+
+  expect(querySpy).not.toHaveBeenCalled();
+  querySpy.mockRestore();
 });

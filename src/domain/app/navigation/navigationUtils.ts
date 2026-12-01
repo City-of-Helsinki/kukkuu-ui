@@ -251,6 +251,7 @@ export const extractMenuItems = (
 
 /**
  * Prefetches internal CMS pages and articles referenced by menu items into Apollo Client cache.
+ * Skips non-CMS routes and legacy top-level redirect slugs outside `/pages` and `/articles`.
  */
 export const prefetchCmsMenuItems = (
   menuItems: (MenuItem | null | undefined)[],

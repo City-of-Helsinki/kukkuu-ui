@@ -13,7 +13,6 @@ export type LinkProps = Omit<
 > & {
   href?: string | null;
   to?: RouterLinkProps['to'];
-  prefetch?: RouterLinkProps['prefetch'];
   ref?: React.Ref<HTMLAnchorElement>;
 };
 

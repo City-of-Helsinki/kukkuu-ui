@@ -1,4 +1,4 @@
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MenuItem } from '@city-of-helsinki/react-helsinki-headless-cms';
 import { useMenuQuery } from '@city-of-helsinki/react-helsinki-headless-cms/apollo';
@@ -18,6 +18,11 @@ import { isInternalHref } from '../../../common/route/utils/isInternalHref';
 import { FooterPillSkeleton } from '../../../common/components/skeleton/CmsSkeleton';
 import { useCmsLoadingState } from '../../../hooks/useCmsLoadingState';
 import AppConfig from '../AppConfig';
+import headlessCmsClient from '../../headlessCms/client';
+import {
+  prefetchCmsMenuItems,
+  scheduleIdle,
+} from '../navigation/navigationUtils';
 import CimodeToggle from './CimodeToggle';
 
 type ValidMenuItem = {
@@ -49,6 +54,17 @@ const Footer: FunctionComponent = () => {
     useCmsLoadingState(footerMenuQuery);
   const footerLinks =
     footerMenuQuery.data?.menu?.menuItems?.nodes?.filter(isValidMenuItem) ?? [];
+
+  const footerMenuItems = footerMenuQuery.data?.menu?.menuItems?.nodes;
+  useEffect(() => {
+    if (!footerMenuItems || footerMenuItems.length === 0) {
+      return;
+    }
+
+    return scheduleIdle(() => {
+      prefetchCmsMenuItems(footerMenuItems, i18n.language, headlessCmsClient);
+    });
+  }, [footerMenuItems, i18n.language]);
 
   return (
     <HDSFooter title={t('appName')} theme="dark" className={styles.footer}>
