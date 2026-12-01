@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { NavigationType, useLocation, useNavigationType } from 'react-router';
 
 export const updateLocaleParam = (
   url: string,
@@ -20,10 +20,19 @@ export const updateLocaleParam = (
  */
 export function ScrollToTop() {
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  const prevPathnameRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
-    globalThis.window.scrollTo(0, 0);
-  }, [pathname]);
+    if (prevPathnameRef.current === pathname) {
+      return;
+    }
+    prevPathnameRef.current = pathname;
+
+    if (navigationType !== NavigationType.Pop) {
+      globalThis.window.scrollTo(0, 0);
+    }
+  }, [pathname, navigationType]);
 
   return null;
 }
