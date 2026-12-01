@@ -307,6 +307,12 @@
 
   .resultsSection {
     margin-top: var(--spacing-xl);
+    scroll-margin-top: 6rem;
+
+    &[tabindex='-1']:focus-visible {
+      outline: 3px solid var(--color-coat-of-arms, #0072c6);
+      outline-offset: 4px;
+    }
 
     .resultsHeader {
       margin-bottom: var(--spacing-l);
@@ -316,6 +322,12 @@
         font-weight: 700;
         margin: 0 0 var(--spacing-2-xs);
         color: var(--color-black);
+        scroll-margin-top: 6rem;
+
+        &:focus-visible {
+          outline: 3px solid var(--color-coat-of-arms, #0072c6);
+          outline-offset: 4px;
+        }
       }
 
       .childSubheading {
@@ -356,6 +368,57 @@
       gap: var(--spacing-m);
     }
 
+    .resultsSkeletonCard {
+      background-color: var(--color-white, #fff);
+      border: 1px solid var(--color-black-20);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      @include layout.respond-above(m) {
+        flex-direction: row;
+        min-height: 23rem;
+      }
+
+      .resultsSkeletonImage {
+        width: 100%;
+        height: 16rem;
+        background-color: var(--color-black-5);
+        flex-shrink: 0;
+
+        @include layout.respond-above(m) {
+          width: 18rem;
+          height: auto;
+          min-height: 23rem;
+        }
+      }
+
+      .resultsSkeletonContent {
+        padding: var(--spacing-m);
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        justify-content: space-between;
+        gap: var(--spacing-m);
+      }
+
+      .resultsSkeletonMeta {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-2-xs);
+      }
+
+      .resultsSkeletonTags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-2-xs);
+      }
+
+      .resultsSkeletonPill {
+        border-radius: 1rem;
+      }
+    }
+
     .loadMoreWrapper {
       display: flex;
       justify-content: center;
@@ -386,6 +449,12 @@
         font-weight: 700;
         margin: 0 0 var(--spacing-xs);
         color: var(--color-black);
+        scroll-margin-top: 6rem;
+
+        &:focus-visible {
+          outline: 3px solid var(--color-coat-of-arms, #0072c6);
+          outline-offset: 4px;
+        }
       }
 
       .emptyAdvice {

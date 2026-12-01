@@ -34,6 +34,7 @@ import ChildThemePathNotification from './ChildThemePathNotification';
 import EventSearchEmptyResults from './EventSearchEmptyResults';
 import EventSearchError from './EventSearchError';
 import EventSearchCard from './EventSearchCard';
+import EventSearchResultsSkeleton from './EventSearchResultsSkeleton';
 import styles from './childEventsSearch.module.scss';
 
 export type ChildEventsSearchProps = {
@@ -55,7 +56,6 @@ export type ChildEventsSearchViewProps = {
  */
 const useChildEventsSearchRedirect = (): {
   isLoading: boolean;
-  hasChildren: boolean;
 } => {
   const navigate = useNavigate();
   const getPathname = useGetPathname();
@@ -92,7 +92,6 @@ const useChildEventsSearchRedirect = (): {
 
   return {
     isLoading: isProfileLoading,
-    hasChildren,
   };
 };
 
@@ -109,75 +108,90 @@ const ChildEventsSearchResults: React.FC = () => {
     remainingCount,
     hasMore,
     loadMore,
+    isLoading,
     error,
     resultsAnnouncement,
     resultsHeadingRef,
   } = useEventSearchResultsUiContext();
 
-  if (error) {
+  if (!isLoading && error) {
     return <EventSearchError />;
   }
 
   return (
-    <section
-      className={styles.resultsSection}
-      aria-label={t('search.results.sectionLabel', 'Hakutulokset')}
-    >
-      <div
-        aria-live="polite"
-        aria-atomic="true"
-        className="visually-hidden"
-      >
-        {resultsAnnouncement}
-      </div>
-
-      {totalCount > 0 ? (
-        <>
-          <div className={styles.resultsHeader}>
-            <h2
-              ref={resultsHeadingRef as React.RefObject<HTMLHeadingElement>}
-              tabIndex={-1}
-              className={styles.resultsCount}
-            >
-              {t('search.results.count', { count: totalCount })}
-            </h2>
-            <p className={styles.childSubheading}>
-              {t('search.results.childHeading', {
-                name: activeChildName,
-              })}
-            </p>
-          </div>
-
-          <ChildThemePathNotification />
-
-          <div className={styles.occurrenceList}>
-            {events.map((event) => (
-              <EventSearchCard
-                key={event.id}
-                childId={activeChildId || ''}
-                event={event}
-              />
-            ))}
-          </div>
-
-          {hasMore && (
-            <div className={styles.loadMoreWrapper}>
-              <Button
-                variant="secondary"
-                theme={ButtonPresetTheme.Black}
-                onClick={loadMore}
-              >
-                {t('search.results.loadMore', {
-                  count: remainingCount,
-                })}
-              </Button>
-            </div>
-          )}
-        </>
-      ) : (
-        <EventSearchEmptyResults />
+    <>
+      {isLoading && (
+        <output className="visually-hidden">{t('common.loading')}</output>
       )}
-    </section>
+      <section
+        className={styles.resultsSection}
+        aria-label={t('search.results.sectionLabel', 'Hakutulokset')}
+        aria-busy={isLoading ? 'true' : undefined}
+      >
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          className="visually-hidden"
+        >
+          {!isLoading ? resultsAnnouncement : ''}
+        </div>
+
+        <SkeletonLoader
+          isLoading={isLoading}
+          skeleton={<EventSearchResultsSkeleton announceLoading={false} />}
+          as={null}
+        >
+        {() =>
+          totalCount > 0 ? (
+            <>
+              <div className={styles.resultsHeader}>
+                <h2
+                  ref={resultsHeadingRef as React.RefObject<HTMLHeadingElement>}
+                  tabIndex={-1}
+                  className={styles.resultsCount}
+                >
+                  {t('search.results.count', { count: totalCount })}
+                </h2>
+                <p className={styles.childSubheading}>
+                  {t('search.results.childHeading', {
+                    name: activeChildName,
+                  })}
+                </p>
+              </div>
+
+              <ChildThemePathNotification />
+
+              <div className={styles.occurrenceList}>
+                {events.map((event) => (
+                  <EventSearchCard
+                    key={event.id}
+                    childId={activeChildId || ''}
+                    event={event}
+                  />
+                ))}
+              </div>
+
+              {hasMore && (
+                <div className={styles.loadMoreWrapper}>
+                  <Button
+                    variant="secondary"
+                    theme={ButtonPresetTheme.Black}
+                    onClick={loadMore}
+                  >
+                    {t('search.results.loadMore', {
+                      count: remainingCount,
+                    })}
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : (
+            <EventSearchEmptyResults />
+          )
+        }
+      </SkeletonLoader>
+      </section>
+    </>
   );
 };
 
@@ -200,11 +214,9 @@ export const ChildEventsSearchView: React.FC<ChildEventsSearchViewProps> = ({
   const breadcrumbs = useCmsBreadcrumbs(page, {
     fallbackTitle: t('common.breadcrumbs.events'),
   });
-  const { isLoading: isRedirectLoading, hasChildren } =
-    useChildEventsSearchRedirect();
-  const { isLoading: isEventsLoading } = useEventSearchResultsUiContext();
+  const { isLoading: isRedirectLoading } = useChildEventsSearchRedirect();
 
-  if (isRedirectLoading || (hasChildren && isEventsLoading)) {
+  if (isRedirectLoading) {
     return <LoadingSpinner isLoading />;
   }
 
