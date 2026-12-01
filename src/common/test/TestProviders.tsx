@@ -120,6 +120,8 @@ function RHHCConfigProviderWithMockedApolloClient({ children }: Props) {
 
 function getRHHCConfig(apolloClient: ApolloClient<object>) {
   return {
+    // Uses rhhcDefaultConfig.components (without useRHHCConfig's A/Link overrides);
+    // tests covering app-specific link routing should wrap with useRHHCConfig().
     ...rhhcDefaultConfig,
     copy: {
       ...rhhcDefaultConfig.copy,
