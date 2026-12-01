@@ -3,11 +3,11 @@ import { useParams } from 'react-router';
 import { useQuery } from '@apollo/client';
 import * as Sentry from '@sentry/browser';
 
-import LoadingSpinner from '../../common/components/spinner/LoadingSpinner';
 import { EventQuery } from '../api/generatedTypes/graphql';
 import PageWrapper from '../app/layout/PageWrapper';
 import eventQuery from './queries/eventQuery';
 import EventDetailsPage from './eventDetails/EventDetailsPage';
+import EventDetailsSkeleton from './eventDetails/EventDetailsSkeleton';
 import RelayList from '../api/relayList';
 import type { OccurrenceNode } from './types/EventQueryTypes';
 import styles from './event.module.scss';
@@ -29,9 +29,11 @@ const Event = () => {
   const { loading, error, data } = useQuery<EventQuery>(eventQuery, {
     skip: !eventId || !childId,
     variables,
+    fetchPolicy: 'cache-and-network',
+    nextFetchPolicy: 'cache-first',
   });
 
-  if (loading) return <LoadingSpinner isLoading={true} />;
+  if (loading && !data) return <EventDetailsSkeleton />;
 
   if (error) {
     // eslint-disable-next-line no-console

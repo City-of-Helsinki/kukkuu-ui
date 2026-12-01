@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 
 import { customRender as render } from '../../../../common/test/customRender';
 import i18n from '../../../../common/translation/i18n/i18nInit';
 import EventSearchCard from '../EventSearchCard';
+import eventQuery from '../../queries/eventQuery';
 import type { AvailableEvent } from '../../types/EventsSearchTypes';
 import {
   EnrolmentDeniedReason,
@@ -320,5 +321,39 @@ describe('EventSearchCard', () => {
     const img = screen.getByRole('presentation');
     expect(img).toHaveAttribute('src', 'https://example.com/music.jpg');
     expect(img).toHaveAttribute('alt', '');
+  });
+
+  it('prefetches eventQuery on hover, focus, and touchstart of the read more link', async () => {
+    const prefetchResult = vi.fn().mockReturnValue({
+      data: {
+        event: null,
+      },
+    });
+
+    render(<EventSearchCard childId="child-1" event={baseEvent} />, [
+      {
+        request: {
+          query: eventQuery,
+          variables: { id: 'event-123', childId: 'child-1' },
+        },
+        maxUsageCount: Infinity,
+        result: prefetchResult,
+      },
+    ]);
+
+    const link = screen.getByRole('link', {
+      name: 'Lue lisää: Musiikkiseikkailu',
+    });
+
+    fireEvent.mouseEnter(link);
+
+    await waitFor(() => {
+      expect(prefetchResult).toHaveBeenCalledTimes(1);
+    });
+
+    // Subsequent focus/touchstart should hit cache-first without duplicate network calls
+    fireEvent.focus(link);
+    fireEvent.touchStart(link);
+    expect(prefetchResult).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useApolloClient } from '@apollo/client';
 import {
   ButtonPresetTheme,
   IconCalendar,
@@ -19,6 +20,7 @@ import {
   getSortedEventOccurrences,
 } from './eventSearchUtils';
 import { getEnrolmentDeniedNotice } from '../EventUtils';
+import eventQuery from '../queries/eventQuery';
 import { EventBadges } from '../components/EventBadges';
 import { useChildEnrolment } from '../hooks/useChildEnrolment';
 import { EnrolmentDeniedReason } from '../../api/generatedTypes/graphql';
@@ -41,6 +43,22 @@ export const EventSearchCard: React.FC<EventSearchCardProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const getPathname = useGetPathname();
+  const apolloClient = useApolloClient();
+
+  const handlePrefetchEvent = React.useCallback(() => {
+    if (!childId || !event.id) {
+      return;
+    }
+    void apolloClient
+      .query({
+        query: eventQuery,
+        variables: { id: event.id, childId },
+        fetchPolicy: 'cache-first',
+      })
+      .catch(() => {
+        // Ignore background prefetch errors; destination page handles real errors
+      });
+  }, [apolloClient, childId, event.id]);
 
   const sortedOccurrences = React.useMemo(
     () => getSortedEventOccurrences(event),
@@ -185,6 +203,9 @@ export const EventSearchCard: React.FC<EventSearchCardProps> = ({
             variant="primary"
             theme={ButtonPresetTheme.Black}
             fullWidth
+            onMouseEnter={handlePrefetchEvent}
+            onFocus={handlePrefetchEvent}
+            onTouchStart={handlePrefetchEvent}
             aria-label={
               event.name
                 ? t('search.card.readMoreButtonAriaLabel', {
