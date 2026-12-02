@@ -7,7 +7,10 @@ import {
   formatOccurrenceTimeRange,
   formatOccurrenceTimeRangeWithDuration,
   getDateBadgeParts,
+  getOccurrenceEndDate,
   getOccurrenceEndTime,
+  isOccurrenceEnded,
+  isOccurrenceStarted,
 } from '../occurrenceTime';
 
 describe('occurrenceTime utils', () => {
@@ -22,6 +25,95 @@ describe('occurrenceTime utils', () => {
       const endTime = getOccurrenceEndTime('2026-10-04T10:00:00Z', 90);
       expect(endTime).not.toBeNull();
       expect(endTime?.toISOString()).toBe('2026-10-04T11:30:00.000Z');
+    });
+  });
+
+  describe('getOccurrenceEndDate', () => {
+    it('returns null for invalid dates', () => {
+      expect(getOccurrenceEndDate('not-a-date', 60)).toBeNull();
+    });
+
+    it('falls back to start time when duration is missing or non-positive', () => {
+      expect(
+        getOccurrenceEndDate('2026-10-04T10:00:00Z', undefined)?.toISOString()
+      ).toBe('2026-10-04T10:00:00.000Z');
+      expect(
+        getOccurrenceEndDate('2026-10-04T10:00:00Z', null)?.toISOString()
+      ).toBe('2026-10-04T10:00:00.000Z');
+      expect(
+        getOccurrenceEndDate('2026-10-04T10:00:00Z', 0)?.toISOString()
+      ).toBe('2026-10-04T10:00:00.000Z');
+    });
+
+    it('adds duration minutes in UTC', () => {
+      expect(
+        getOccurrenceEndDate('2026-10-04T10:00:00Z', 60)?.toISOString()
+      ).toBe('2026-10-04T11:00:00.000Z');
+    });
+  });
+
+  describe('isOccurrenceEnded', () => {
+    const start = '2026-10-04T10:00:00Z';
+
+    it('returns false before start and while ongoing', () => {
+      expect(
+        isOccurrenceEnded(start, 60, new Date('2026-10-04T09:59:59Z'))
+      ).toBe(false);
+      expect(
+        isOccurrenceEnded(start, 60, new Date('2026-10-04T10:00:00Z'))
+      ).toBe(false);
+      expect(
+        isOccurrenceEnded(start, 60, new Date('2026-10-04T10:59:59Z'))
+      ).toBe(false);
+    });
+
+    it('returns true at exact end time and after', () => {
+      expect(
+        isOccurrenceEnded(start, 60, new Date('2026-10-04T11:00:00Z'))
+      ).toBe(true);
+      expect(
+        isOccurrenceEnded(start, 60, new Date('2026-10-04T11:30:00Z'))
+      ).toBe(true);
+    });
+
+    it('uses start time when duration is null or 0', () => {
+      expect(
+        isOccurrenceEnded(start, null, new Date('2026-10-04T09:59:59Z'))
+      ).toBe(false);
+      expect(
+        isOccurrenceEnded(start, null, new Date('2026-10-04T10:00:00Z'))
+      ).toBe(true);
+      expect(
+        isOccurrenceEnded(start, 0, new Date('2026-10-04T10:00:00Z'))
+      ).toBe(true);
+    });
+
+    it('returns false for invalid dates', () => {
+      expect(
+        isOccurrenceEnded('invalid', 60, new Date('2026-10-04T12:00:00Z'))
+      ).toBe(false);
+    });
+  });
+
+  describe('isOccurrenceStarted', () => {
+    const start = '2026-10-04T10:00:00Z';
+
+    it('returns false before start time and true at or after start time', () => {
+      expect(
+        isOccurrenceStarted(start, new Date('2026-10-04T09:59:59Z'))
+      ).toBe(false);
+      expect(
+        isOccurrenceStarted(start, new Date('2026-10-04T10:00:00Z'))
+      ).toBe(true);
+      expect(
+        isOccurrenceStarted(start, new Date('2026-10-04T10:30:00Z'))
+      ).toBe(true);
+    });
+
+    it('returns false for invalid dates', () => {
+      expect(
+        isOccurrenceStarted('invalid', new Date('2026-10-04T12:00:00Z'))
+      ).toBe(false);
     });
   });
 
