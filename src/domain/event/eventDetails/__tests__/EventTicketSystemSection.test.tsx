@@ -150,6 +150,55 @@ describe('EventTicketSystemSection', () => {
     ).toBeInTheDocument();
   });
 
+  it('normalizes protocol-less external ticket system URLs', () => {
+    const eventWithProtocolLessUrl = {
+      ...mockEvent,
+      ticketSystem: {
+        ...mockEvent.ticketSystem,
+        childPassword: 'EXISTING-PASS-999',
+        url: 'www.google.com',
+      },
+    };
+
+    render(
+      <EventTicketSystemSection
+        event={eventWithProtocolLessUrl}
+        childId="child-1"
+      />,
+      []
+    );
+
+    const continueLink = screen.getByRole('link', {
+      name: /Jatka ulkoiseen lipunmyyntipalveluun/i,
+    });
+    expect(continueLink).toHaveAttribute('href', 'https://www.google.com');
+  });
+
+  it('hides external ticket system link for disallowed URL schemes', () => {
+    const eventWithBadScheme = {
+      ...mockEvent,
+      ticketSystem: {
+        ...mockEvent.ticketSystem,
+        childPassword: 'EXISTING-PASS-999',
+        url: 'javascript:alert(1)',
+      },
+    };
+
+    render(
+      <EventTicketSystemSection
+        event={eventWithBadScheme}
+        childId="child-1"
+      />,
+      []
+    );
+
+    expect(
+      screen.queryByRole('link', {
+        name: /Jatka ulkoiseen lipunmyyntipalveluun/i,
+      })
+    ).not.toBeInTheDocument();
+  });
+
   it('renders alert notification when enrolmentDeniedReason is set', () => {
     const deniedEvent = {
       ...mockEvent,

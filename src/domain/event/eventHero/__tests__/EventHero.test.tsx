@@ -7,6 +7,7 @@ import { fakeProfile } from '../../../../utils/eventMockDataUtils';
 import {
   EnrolmentDeniedReason,
   EventParticipantsPerInvite,
+  TicketSystem,
 } from '../../../api/generatedTypes/graphql';
 import EventHero from '../EventHero';
 import * as ProfileContextModule from '../../../profile/hooks/useProfileContext';
@@ -307,7 +308,7 @@ describe('EventHero', () => {
     const ticketSystemEvent = {
       ...baseEvent,
       ticketSystem: {
-        type: 'TICKETMASTER' as any,
+        type: TicketSystem.Ticketmaster,
         childPassword: null,
         url: 'https://ticketmaster.fi/event/123',
       },
@@ -346,7 +347,7 @@ describe('EventHero', () => {
     const enrolledTicketSystemEvent = {
       ...baseEvent,
       ticketSystem: {
-        type: 'LIPPUPISTE' as any,
+        type: TicketSystem.Lippupiste,
         childPassword: 'SECRET-CODE-42',
         url: 'https://lippu.fi/event/123',
       },
@@ -377,6 +378,47 @@ describe('EventHero', () => {
     ).not.toBeInTheDocument();
 
     document.body.removeChild(sectionElement);
+  });
+
+  it('normalizes protocol-less external ticket system URLs in hero link', () => {
+    const enrolledEvent = {
+      ...baseEvent,
+      ticketSystem: {
+        type: TicketSystem.Lippupiste,
+        childPassword: 'SECRET-CODE-42',
+        url: 'www.google.com',
+      },
+    };
+
+    render(
+      <EventHero event={enrolledEvent} allOccurrences={[]} childId="child-1" />
+    );
+
+    const externalLink = screen.getByRole('link', {
+      name: /jatka ulkoiseen lipunmyyntipalveluun/i,
+    });
+    expect(externalLink).toHaveAttribute('href', 'https://www.google.com');
+  });
+
+  it('hides hero external link for disallowed URL schemes', () => {
+    const enrolledEvent = {
+      ...baseEvent,
+      ticketSystem: {
+        type: TicketSystem.Lippupiste,
+        childPassword: 'SECRET-CODE-42',
+        url: 'javascript:alert(1)',
+      },
+    };
+
+    render(
+      <EventHero event={enrolledEvent} allOccurrences={[]} childId="child-1" />
+    );
+
+    expect(
+      screen.queryByRole('link', {
+        name: /jatka ulkoiseen lipunmyyntipalveluun/i,
+      })
+    ).not.toBeInTheDocument();
   });
 
   it('renders "Kauden tapahtuma valittu" badge for sibling event in season group', () => {
