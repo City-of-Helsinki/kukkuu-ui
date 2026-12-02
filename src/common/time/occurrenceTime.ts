@@ -1,4 +1,6 @@
 import { addMinutes } from 'date-fns/addMinutes';
+import { isAfter } from 'date-fns/isAfter';
+import { isValid } from 'date-fns/isValid';
 
 import {
   DEFAULT_DATE_FORMAT,
@@ -15,6 +17,48 @@ export const getOccurrenceEndTime = (
     return null;
   }
   return addMinutes(newDate(time), durationMinutes);
+};
+
+/**
+ * Returns the occurrence end time as a UTC-preserving `Date` (`start + duration`),
+ * falling back to `start` when duration is absent or non-positive, or `null` for invalid dates.
+ * Unlike `getOccurrenceEndTime` (which uses `toZonedTime` for display formatting),
+ * this preserves the true UTC epoch for safe comparisons against `new Date()`.
+ */
+export const getOccurrenceEndDate = (
+  time: string | Date,
+  durationMinutes?: number | null
+): Date | null => {
+  const start = new Date(time);
+  if (!isValid(start)) {
+    return null;
+  }
+  return durationMinutes && durationMinutes > 0
+    ? addMinutes(start, durationMinutes)
+    : start;
+};
+
+/**
+ * Returns true once the occurrence's end time (`start + duration`) has been reached.
+ */
+export const isOccurrenceEnded = (
+  time: string | Date,
+  durationMinutes?: number | null,
+  now: Date | number = new Date()
+): boolean => {
+  const end = getOccurrenceEndDate(time, durationMinutes);
+  return end !== null && !isAfter(end, now);
+};
+
+/**
+ * Returns true once the occurrence's start time has been reached.
+ */
+export const isOccurrenceStarted = (
+  time: string | Date,
+  now: Date | number = new Date()
+): boolean => {
+  const start = new Date(time);
+  return isValid(start) && !isAfter(start, now);
 };
 
 export const formatOccurrenceTimeRange = (
