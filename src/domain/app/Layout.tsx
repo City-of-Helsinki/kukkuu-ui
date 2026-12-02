@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Outlet, ScrollRestoration, useParams } from 'react-router';
 
 import PageLayout from './layout/PageLayout';
-import useHashAnchorLinks from './useHashAnchorLinks';
 import AppTitleAnnouncer from './AppTitleAnnouncer';
 import AppConfig from './AppConfig';
 import CimodeIndicator from '../../common/translation/cimode/CimodeIndicator';
@@ -29,7 +28,6 @@ const Layout = () => {
     }
   }, [i18n, locale]);
 
-  useHashAnchorLinks();
   useCimodeSync();
 
   return (
