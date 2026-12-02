@@ -68,9 +68,7 @@ export const localeRedirectLoader = ({
     url.hash ||
     (isCurrentWindowPath ? globalThis.window.location.hash : '');
   const target = `/${activeLocale}${url.pathname}${url.search}${hash}`;
-  return url.pathname === '/' || isCurrentWindowPath
-    ? replace(target)
-    : redirect(target);
+  return isCurrentWindowPath ? replace(target) : redirect(target);
 };
 
 /**
