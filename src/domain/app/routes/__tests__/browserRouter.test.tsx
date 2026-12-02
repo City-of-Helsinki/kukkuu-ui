@@ -106,6 +106,83 @@ describe('browserRouter loaders', () => {
 
       expect(response).toBeNull();
     });
+
+    it('redirects root path "/" with replace and preserves window.location.hash', () => {
+      window.history.replaceState({}, '', '/#register');
+      try {
+        const response = localeRedirectLoader({
+          params: {},
+          request: new Request('https://kukkuu.fi/?child=child-1'),
+        } as unknown as LoaderFunctionArgs);
+
+        expect(response).toBeInstanceOf(Response);
+        expect((response as Response).status).toBe(302);
+        expect((response as Response).headers.get('X-Remix-Replace')).toBe(
+          'true'
+        );
+        expect((response as Response).headers.get('Location')).toBe(
+          '/fi/?child=child-1#register'
+        );
+      } finally {
+        window.history.replaceState({}, '', '/');
+      }
+    });
+
+    it('uses replace for initial unprefixed loads and redirect (PUSH) for in-app unprefixed navigations', () => {
+      window.history.replaceState({}, '', '/events#results');
+      try {
+        const initialLoadResponse = localeRedirectLoader({
+          params: { locale: 'events' },
+          request: new Request('https://kukkuu.fi/events?child=child-1'),
+        } as unknown as LoaderFunctionArgs);
+
+        expect(initialLoadResponse).toBeInstanceOf(Response);
+        expect(
+          (initialLoadResponse as Response).headers.get('X-Remix-Replace')
+        ).toBe('true');
+        expect((initialLoadResponse as Response).headers.get('Location')).toBe(
+          '/fi/events?child=child-1#results'
+        );
+
+        const inAppNavResponse = localeRedirectLoader({
+          params: { locale: 'profile' },
+          request: new Request('https://kukkuu.fi/profile/child/1'),
+        } as unknown as LoaderFunctionArgs);
+
+        expect(inAppNavResponse).toBeInstanceOf(Response);
+        expect(
+          (inAppNavResponse as Response).headers.get('X-Remix-Replace')
+        ).toBeNull();
+        expect((inAppNavResponse as Response).headers.get('Location')).toBe(
+          '/fi/profile/child/1'
+        );
+      } finally {
+        window.history.replaceState({}, '', '/');
+      }
+    });
+  });
+
+  describe('getAppRoutes', () => {
+    it('reuses localeRedirectLoader on root "/" and skips revalidation on same-locale navigations', () => {
+      const routes = getAppRoutes();
+      const rootRoute = routes.find((r) => r.path === '/');
+      const localeRoute = routes.find((r) => r.path === '/:locale/*');
+
+      expect(rootRoute?.loader).toBe(localeRedirectLoader);
+      expect(localeRoute?.loader).toBe(localeRedirectLoader);
+      expect(
+        localeRoute?.shouldRevalidate?.({
+          currentParams: { locale: 'fi' },
+          nextParams: { locale: 'fi' },
+        } as never)
+      ).toBe(false);
+      expect(
+        localeRoute?.shouldRevalidate?.({
+          currentParams: { locale: 'fi' },
+          nextParams: { locale: 'events' },
+        } as never)
+      ).toBe(true);
+    });
   });
 
   describe('cmsArticleLoader', () => {
