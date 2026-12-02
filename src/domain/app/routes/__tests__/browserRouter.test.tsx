@@ -128,6 +128,22 @@ describe('browserRouter loaders', () => {
       }
     });
 
+    it('uses redirect (PUSH) for in-app navigation to "/" from another page', () => {
+      window.history.replaceState({}, '', '/fi/events');
+      try {
+        const response = localeRedirectLoader({
+          params: {},
+          request: new Request('https://kukkuu.fi/'),
+        } as unknown as LoaderFunctionArgs);
+
+        expect(response).toBeInstanceOf(Response);
+        expect((response as Response).headers.get('X-Remix-Replace')).toBeNull();
+        expect((response as Response).headers.get('Location')).toBe('/fi/');
+      } finally {
+        window.history.replaceState({}, '', '/');
+      }
+    });
+
     it('uses replace for initial unprefixed loads and redirect (PUSH) for in-app unprefixed navigations', () => {
       window.history.replaceState({}, '', '/events#results');
       try {

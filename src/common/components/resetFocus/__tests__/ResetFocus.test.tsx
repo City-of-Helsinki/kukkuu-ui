@@ -78,4 +78,53 @@ describe('ResetFocus', () => {
     });
     expect(resetFocusElement).not.toHaveFocus();
   });
+
+  it('focuses the #hash target instead of #reset-focus on PUSH navigation with a hash', async () => {
+    const user = userEvent.setup();
+
+    const router = createMemoryRouter(
+      [
+        {
+          element: (
+            <>
+              <ResetFocus />
+              <Outlet />
+            </>
+          ),
+          children: [
+            {
+              path: '/events',
+              element: (
+                <div>
+                  <Link to="/event/1#section">Go to section</Link>
+                </div>
+              ),
+            },
+            {
+              path: '/event/1',
+              element: (
+                <div>
+                  <h1>Event details</h1>
+                  <section id="section" tabIndex={-1}>
+                    Target section
+                  </section>
+                </div>
+              ),
+            },
+          ],
+        },
+      ],
+      { initialEntries: ['/events'] }
+    );
+
+    const { getByRole, getByText } = render(<RouterProvider router={router} />);
+    const resetFocusElement = document.getElementById(RESET_FOCUS_ID);
+
+    await user.click(getByRole('link', { name: 'Go to section' }));
+
+    await waitFor(() => {
+      expect(getByText('Target section')).toHaveFocus();
+    });
+    expect(resetFocusElement).not.toHaveFocus();
+  });
 });
