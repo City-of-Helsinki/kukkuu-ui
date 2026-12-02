@@ -78,10 +78,7 @@ export const ProfileChildrenAccordionList: React.FC<
   ProfileChildrenAccordionListProps
 > = ({ childrenList, selectedChildId, hasMatchingChild }) => {
   return (
-    <ul
-      className={styles.childrenAccordionList}
-      aria-labelledby="children-section-heading"
-    >
+    <ul className={styles.childrenAccordionList}>
       {childrenList.map((child, index) => (
         <li key={child.id} className={styles.childListItem}>
           <ProfileChildAccordionItem

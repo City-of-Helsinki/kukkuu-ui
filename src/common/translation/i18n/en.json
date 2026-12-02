@@ -293,6 +293,7 @@
       },
       "searchPrompt": "Registration for season events is now open!",
       "searchButton": "Search events",
+      "searchButtonAriaLabel": "Search events: {{name}}",
       "enrolledBadge": "Enrolled",
       "cancelEnrolmentButton": "Cancel",
       "cancelEnrolmentAriaLabel": "Cancel enrollment for event {{eventName}}. Opens a dialog.",

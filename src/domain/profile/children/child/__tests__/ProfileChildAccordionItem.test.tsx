@@ -193,7 +193,8 @@ describe('ProfileChildAccordionItem', () => {
       [childByIdMock]
     );
 
-    // Accordion heading
+    // Accordion heading (child name should not be duplicated as a nested heading)
+    expect(screen.getAllByRole('heading', { name: 'Elias' })).toHaveLength(1);
     expect(
       screen.getByRole('heading', { level: 3, name: 'Elias' })
     ).toBeInTheDocument();
@@ -202,6 +203,14 @@ describe('ProfileChildAccordionItem', () => {
     await waitFor(() => {
       expect(screen.getByText('Teemapolku: Tarina')).toBeInTheDocument();
     });
+
+    // Future events heading should not create a nested region landmark
+    expect(
+      screen.getByRole('heading', { level: 4, name: 'Tulevat tapahtumat' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Tulevat tapahtumat' })
+    ).not.toBeInTheDocument();
 
     const editBtn = screen.getByRole('button', {
       name: /muokkaa tietoja: elias/i,
@@ -309,7 +318,7 @@ describe('ProfileChildAccordionItem', () => {
     });
 
     const searchLink = screen.getByRole('link', {
-      name: /etsi tapahtumia/i,
+      name: 'Etsi tapahtumia: Elias',
     });
     expect(searchLink).toHaveAttribute(
       'href',
@@ -393,7 +402,7 @@ describe('ProfileChildAccordionItem', () => {
     });
 
     const searchLink = screen.getByRole('link', {
-      name: /etsi tapahtumia/i,
+      name: 'Etsi tapahtumia: Elias',
     });
     expect(searchLink).toHaveAttribute(
       'href',
@@ -447,7 +456,9 @@ describe('ProfileChildAccordionItem', () => {
       ).toBeInTheDocument();
     });
 
-    const searchLink = screen.getByRole('link', { name: /etsi tapahtumia/i });
+    const searchLink = screen.getByRole('link', {
+      name: 'Etsi tapahtumia: Elias',
+    });
     expect(searchLink).toHaveAttribute(
       'href',
       '/events?child=child-1'
