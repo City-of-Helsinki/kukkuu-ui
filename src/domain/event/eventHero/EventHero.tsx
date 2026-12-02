@@ -17,6 +17,7 @@ import {
 import PlaceholderImage from '../../../common/components/placeholderImage/PlaceholderImage';
 import Button from '../../../common/components/button/Button';
 import AnchorButton from '../../../common/components/button/AnchorButton';
+import { normalizeExternalUrl } from '../../../common/utils/urlUtils';
 import UnenrolModal from '../modal/UnenrolModal';
 import { EventBadges, type EventBadgesThemePath } from '../components/EventBadges';
 import { useChildEnrolment } from '../hooks/useChildEnrolment';
@@ -144,6 +145,8 @@ export const EventHero: React.FC<EventHeroProps> = ({
   };
 
   const renderExternalActions = () => {
+    const ticketSystemUrl = normalizeExternalUrl(event.ticketSystem?.url);
+
     if (isEnrolled) {
       return (
         <div className={styles.enrolledActionGroup}>
@@ -154,9 +157,9 @@ export const EventHero: React.FC<EventHeroProps> = ({
           >
             {t('event.hero.viewPasswordButton')}
           </Button>
-          {event.ticketSystem?.url && (
+          {ticketSystemUrl && (
             <AnchorButton
-              href={event.ticketSystem.url}
+              href={ticketSystemUrl}
               variant="secondary"
               theme={ButtonPresetTheme.Black}
               openInNewTab
