@@ -569,6 +569,19 @@
       "cancelNotificationSubscription": "Avbeställ avisering",
       "cancelNotificationSubscriptionAriaLabel": "Avbeställ avisering, {{dateTime}}",
       "action": "Åtgärd",
+      "eventEnded": "Evenemanget har avslutats",
+      "includesPastOccurrencesSrNote": "Tabellen innehåller också förflutna evenemangstillfällen som inte längre kan bokas.",
+      "capacityNotAvailableSr": "Inte tillgänglig",
+      "rowStatusSr": {
+        "enrolledEnded": "anmäld, evenemanget har avslutats",
+        "ended": "evenemanget har avslutats",
+        "enrolled": "anmäld",
+        "enrolledOther": "anmäld till en annan tid",
+        "cannotEnrol": "kan inte anmäla sig",
+        "full": "fullbokat",
+        "canEnrol": "anmälan möjlig"
+      },
+      "alreadyEnrolledNotice": "Barnet är redan anmält till ett annat tillfälle för detta evenemang. Du kan endast delta i ett tillfälle.",
       "noOccurrences": "Inga kommande evenemangstider tillgängliga."
     },
     "venueModal": {

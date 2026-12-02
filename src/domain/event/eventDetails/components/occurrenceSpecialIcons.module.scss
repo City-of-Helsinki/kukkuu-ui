@@ -12,6 +12,10 @@
   line-height: 1;
 }
 
+.mutedIcon {
+  color: var(--color-black-60, #595959);
+}
+
 .accessibilityList {
   margin: 0;
   padding: 0 0 0 var(--spacing-m, 1rem);

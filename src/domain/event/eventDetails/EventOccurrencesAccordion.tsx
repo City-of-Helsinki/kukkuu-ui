@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { isOccurrenceEnded } from '../../../common/time/occurrenceTime';
 import { isOccurrenceFull, sortOccurrencesByTime } from '../EventUtils';
 import type {
   EventOccurrencesTableEvent,
@@ -14,6 +15,7 @@ export type EventOccurrencesAccordionProps = {
   occurrences: EventOccurrencesTableOccurrence[];
   childId: string;
   enrolledOccurrenceId?: string | null;
+  now?: Date | number;
   onEnrol: (occurrence: EventOccurrencesTableOccurrence) => void;
   onCancelEnrolment?: (occurrence: EventOccurrencesTableOccurrence) => void;
   onSubscribe: (occurrence: EventOccurrencesTableOccurrence) => void;
@@ -26,8 +28,8 @@ export type EventOccurrencesAccordionProps = {
  *
  * Implements smart default expansion:
  * 1. Expands the enrolled occurrence if the child is already enrolled in one.
- * 2. Otherwise expands the first available occurrence with remaining spots.
- * 3. Keeps all collapsed if all occurrences are full.
+ * 2. Otherwise expands the first available upcoming occurrence with remaining spots.
+ * 3. Keeps all collapsed if all occurrences are full or past.
  */
 export const EventOccurrencesAccordion: React.FC<
   EventOccurrencesAccordionProps
@@ -36,6 +38,7 @@ export const EventOccurrencesAccordion: React.FC<
   occurrences,
   childId,
   enrolledOccurrenceId,
+  now,
   onEnrol,
   onCancelEnrolment,
   onSubscribe,
@@ -57,10 +60,12 @@ export const EventOccurrencesAccordion: React.FC<
     }
 
     const firstAvailable = sortedOccurrences.find(
-      (occ) => !isOccurrenceFull(occ.remainingCapacity)
+      (occ) =>
+        !isOccurrenceEnded(occ.time, event.duration, now) &&
+        !isOccurrenceFull(occ.remainingCapacity)
     );
     return firstAvailable?.id ?? null;
-  }, [sortedOccurrences, enrolledOccurrenceId]);
+  }, [sortedOccurrences, enrolledOccurrenceId, event.duration, now]);
 
   if (sortedOccurrences.length === 0) {
     return (
@@ -79,6 +84,7 @@ export const EventOccurrencesAccordion: React.FC<
           event={event}
           childId={childId}
           enrolledOccurrenceId={enrolledOccurrenceId}
+          now={now}
           initiallyOpen={occ.id === initiallyOpenOccurrenceId}
           onEnrol={onEnrol}
           onCancelEnrolment={onCancelEnrolment}

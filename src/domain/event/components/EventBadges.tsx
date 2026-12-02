@@ -154,6 +154,7 @@ export type EventBadgesEvent = {
 export type EventBadgesProps = {
   event: EventBadgesEvent;
   occurrences?: EventBadgesOccurrence[];
+  fullCheckOccurrences?: EventBadgesOccurrence[];
   isEnrolled?: boolean;
   isEnrolledInSeasonSibling?: boolean;
   showCount?: boolean;
@@ -172,6 +173,7 @@ export type EventBadgesProps = {
 export const EventBadges: React.FC<EventBadgesProps> = ({
   event,
   occurrences = [],
+  fullCheckOccurrences,
   isEnrolled = false,
   isEnrolledInSeasonSibling = false,
   showCount = false,
@@ -185,7 +187,7 @@ export const EventBadges: React.FC<EventBadgesProps> = ({
 
   const ticketSystemLabel = getTicketSystemBadgeLabel(event.ticketSystem, t);
 
-  const isFull = isEventFull(event, occurrences);
+  const isFull = isEventFull(event, fullCheckOccurrences ?? occurrences);
 
   const themePaths = (event.themePaths ?? []).filter(
     (tp): tp is EventBadgesThemePath =>

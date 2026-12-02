@@ -14,6 +14,7 @@ import EnrolOccurrenceModal from '../modal/EnrolOccurrenceModal';
 import UnenrolModal from '../modal/UnenrolModal';
 import EventNotificationSubscriptionModal from '../EventNotificationSubscriptionModal';
 import useUnsubscribeFromFreeSpotNotificationMutation from '../useUnsubscribeFromFreeSpotNotificationMutation';
+import { isOccurrenceEnded } from '../../../common/time/occurrenceTime';
 import { useChildEnrolment } from '../hooks/useChildEnrolment';
 import { getEnrolmentDeniedNotice } from '../EventUtils';
 import { EventParticipantsPerInvite } from '../../api/generatedTypes/graphql';
@@ -66,6 +67,14 @@ export const EventOccurrencesTableSection: React.FC<
     });
   };
 
+  const hasOtherUpcomingOccurrences =
+    enrolmentInfo.isEnrolledInEvent &&
+    occurrences.some(
+      (occ) =>
+        occ.id !== enrolmentInfo.enrolledOccurrenceId &&
+        !isOccurrenceEnded(occ.time, event.duration)
+    );
+
   return (
     <section
       className={styles.occurrencesTableSection}
@@ -89,6 +98,19 @@ export const EventOccurrencesTableSection: React.FC<
                 enrolmentDeniedReason: event.enrolmentDeniedReason,
                 registrationOpensAt: event.registrationOpensAt,
               })}
+            </Notification>
+          </div>
+        )}
+
+        {hasOtherUpcomingOccurrences && (
+          <div className={styles.notificationWrapper}>
+            <Notification
+              type="info"
+              notificationAriaLabel={t(
+                'consent.texts.ui.notificationAriaLabel'
+              )}
+            >
+              {t('event.occurrencesTable.alreadyEnrolledNotice')}
             </Notification>
           </div>
         )}

@@ -52,11 +52,13 @@ const Event = () => {
 
   const event = data.event;
   const allOccurrences = OccurrenceList(data.event.allOccurrences).items;
+  const upcomingOccurrences = OccurrenceList(data.event.occurrences).items;
 
   return (
     <EventDetailsPage
       event={event}
       allOccurrences={allOccurrences}
+      upcomingOccurrences={upcomingOccurrences}
       childId={childId || ''}
     />
   );

@@ -1,8 +1,12 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import classNames from 'classnames';
 
 import { DEFAULT_TIME_FORMAT } from '../../../common/time/TimeConstants';
-import { formatOccurrenceDateLong } from '../../../common/time/occurrenceTime';
+import {
+  formatOccurrenceDateLong,
+  isOccurrenceEnded,
+} from '../../../common/time/occurrenceTime';
 import { formatTime, newDate } from '../../../common/time/utils';
 import type {
   EventOccurrencesTableEvent,
@@ -29,6 +33,7 @@ export type EventOccurrencesTableRowProps = {
   event: EventOccurrencesTableEvent;
   childId: string;
   enrolledOccurrenceId?: string | null;
+  now?: Date | number;
   columns?: EventOccurrencesTableColumn[];
   formatCapacityText: (remaining: number | null | undefined) => string;
   onEnrol: (occurrence: EventOccurrencesTableOccurrence) => void;
@@ -51,6 +56,7 @@ export const EventOccurrencesTableRow: React.FC<
   event,
   childId,
   enrolledOccurrenceId,
+  now,
   columns: columnsProp,
   formatCapacityText,
   onEnrol,
@@ -77,14 +83,16 @@ export const EventOccurrencesTableRow: React.FC<
   const timeSeparator = t('common.dateTimeSeparator');
   const formattedDateTime = `${formattedDate} ${timeSeparator} ${formattedStartTime}`;
 
+  const isPast = isOccurrenceEnded(occurrence.time, event.duration, now);
   const isEnrolledHere = enrolledOccurrenceId === occurrence.id;
   const status = getOccurrenceStatus({
     remainingCapacity: occurrence.remainingCapacity,
     isEnrolledHere,
+    isPast,
   });
 
   return (
-    <tr className={styles.bodyRow}>
+    <tr className={classNames(styles.bodyRow, { [styles.pastRow]: isPast })}>
       {columns.map((column) => (
         <EventOccurrencesTableCell
           key={column.id}
@@ -97,6 +105,8 @@ export const EventOccurrencesTableRow: React.FC<
           formattedStartTime={formattedStartTime}
           formattedDateTime={formattedDateTime}
           status={status}
+          isPast={isPast}
+          now={now}
           formatCapacityText={formatCapacityText}
           onEnrol={onEnrol}
           onCancelEnrolment={onCancelEnrolment}

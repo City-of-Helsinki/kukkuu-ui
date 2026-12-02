@@ -28,3 +28,17 @@
   font-size: var(--fontsize-body-m, 1rem);
   color: var(--color-black-90, #1a1a1a);
 }
+
+.enrolledBadgeLine {
+  display: flex;
+  align-items: center;
+  margin-top: var(--spacing-3-xs, 0.25rem);
+}
+
+.pastHeading {
+  .dateTimeLine,
+  .statusLine,
+  .spotsText {
+    color: var(--color-black-60, #595959);
+  }
+}
