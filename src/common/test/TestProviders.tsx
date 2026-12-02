@@ -27,6 +27,7 @@ import { SUPPORT_LANGUAGES } from '../translation/TranslationConstants';
 type Props = {
   children: ReactElement | ReactNode;
   mocks?: MockedResponse[];
+  withoutRouter?: boolean;
 };
 
 const defaultCmsMocks: MockedResponse[] = [
@@ -88,8 +89,13 @@ function mergeWithDefaultCmsMocks(mocks: MockedResponse[] = []): MockedResponse[
 }
 
 const TestProviders = (props: Props) => {
-  const { children, mocks } = props;
+  const { children, mocks, withoutRouter = false } = props;
   const mergedMocks = mergeWithDefaultCmsMocks(mocks);
+  const content = withoutRouter ? (
+    children
+  ) : (
+    <BrowserRouter>{children}</BrowserRouter>
+  );
   return (
     <Provider store={store}>
       <MockedProvider mocks={mergedMocks} cache={createApolloCache()}>
@@ -97,9 +103,7 @@ const TestProviders = (props: Props) => {
           <IdleTimer>
             <ProfileProvider>
               <RHHCConfigProviderWithMockedApolloClient {...props}>
-                <HelmetProvider>
-                  <BrowserRouter>{children}</BrowserRouter>
-                </HelmetProvider>
+                <HelmetProvider>{content}</HelmetProvider>
               </RHHCConfigProviderWithMockedApolloClient>
             </ProfileProvider>
           </IdleTimer>

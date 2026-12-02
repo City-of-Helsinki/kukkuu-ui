@@ -100,7 +100,10 @@ describe('ChildEventsSearch hooks', () => {
         value: 'child-2',
       });
 
-      expect(mockNavigate).toHaveBeenCalledWith({ search: '?child=child-2' });
+      expect(mockNavigate).toHaveBeenCalledWith(
+        { search: '?child=child-2' },
+        { preventScrollReset: true }
+      );
     });
 
     it('does not navigate when handleChildChange is invoked with current child', () => {
