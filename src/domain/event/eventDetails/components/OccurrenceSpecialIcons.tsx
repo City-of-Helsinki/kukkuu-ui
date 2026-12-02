@@ -12,6 +12,7 @@ export type OccurrenceSpecialIconsProps = {
   className?: string;
   iconSize?: IconSize;
   interactive?: boolean;
+  muted?: boolean;
 };
 
 /**
@@ -25,6 +26,7 @@ export const OccurrenceSpecialIcons: React.FC<OccurrenceSpecialIconsProps> = ({
   className,
   iconSize = IconSize.Small,
   interactive = true,
+  muted = false,
 }) => {
   const { t } = useTranslation();
   const hasAccessibilities = Boolean(
@@ -38,11 +40,14 @@ export const OccurrenceSpecialIcons: React.FC<OccurrenceSpecialIconsProps> = ({
   if (!interactive) {
     const accessibilityText =
       hasAccessibilities && accessibilities ? accessibilities.join(', ') : '';
+    const indicatorClassName = classNames(styles.indicatorIcon, {
+      [styles.mutedIcon]: muted,
+    });
     return (
       <span className={classNames(styles.specialIconsWrapper, className)}>
         {hasAccessibilities && (
           <>
-            <span className={styles.indicatorIcon} aria-hidden="true">
+            <span className={indicatorClassName} aria-hidden="true">
               <IconUniversalAccess size={iconSize} />
             </span>
             <span className="visually-hidden">
@@ -53,7 +58,7 @@ export const OccurrenceSpecialIcons: React.FC<OccurrenceSpecialIconsProps> = ({
         )}
         {speechless && (
           <>
-            <span className={styles.indicatorIcon} aria-hidden="true">
+            <span className={indicatorClassName} aria-hidden="true">
               <IconSpeechless size={iconSize} />
             </span>
             <span className="visually-hidden">

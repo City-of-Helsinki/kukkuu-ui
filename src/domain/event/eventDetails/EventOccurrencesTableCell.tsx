@@ -1,5 +1,7 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { isOccurrenceStarted } from '../../../common/time/occurrenceTime';
 import type {
   EventOccurrencesTableEvent,
   EventOccurrencesTableOccurrence,
@@ -26,6 +28,8 @@ export type EventOccurrencesTableCellProps = {
   formattedStartTime: string;
   formattedDateTime: string;
   status: OccurrenceStatus;
+  isPast?: boolean;
+  now?: Date | number;
   formatCapacityText: (remaining: number | null | undefined) => string;
   onEnrol: (occurrence: EventOccurrencesTableOccurrence) => void;
   onCancelEnrolment?: (occurrence: EventOccurrencesTableOccurrence) => void;
@@ -52,6 +56,8 @@ export const EventOccurrencesTableCell: React.FC<
   formattedStartTime,
   formattedDateTime,
   status,
+  isPast = false,
+  now,
   formatCapacityText,
   onEnrol,
   onCancelEnrolment,
@@ -59,6 +65,7 @@ export const EventOccurrencesTableCell: React.FC<
   onUnsubscribe,
   onVenueInfoClick,
 }) => {
+  const { t } = useTranslation();
   const { languageText, accessibilities, isSpeechless } =
     useOccurrenceFeatures(occurrence);
 
@@ -68,6 +75,7 @@ export const EventOccurrencesTableCell: React.FC<
       event={event}
       childId={childId}
       enrolledOccurrenceId={enrolledOccurrenceId}
+      now={now}
       onEnrol={onEnrol}
       onCancelEnrolment={onCancelEnrolment}
       onSubscribe={onSubscribe}
@@ -84,6 +92,35 @@ export const EventOccurrencesTableCell: React.FC<
     renderActionButton: () => actionButton,
   };
 
+  const getRowStatusSrText = (): string => {
+    const isEnrolledHere = enrolledOccurrenceId === occurrence.id;
+    const isEnrolledOther = Boolean(
+      enrolledOccurrenceId && enrolledOccurrenceId !== occurrence.id
+    );
+    const canEnrol =
+      event.enrolmentDeniedReason === null &&
+      !isOccurrenceStarted(occurrence.time, now);
+
+    if (isPast) {
+      return isEnrolledHere
+        ? t('event.occurrencesTable.rowStatusSr.enrolledEnded')
+        : t('event.occurrencesTable.rowStatusSr.ended');
+    }
+    if (isEnrolledHere) {
+      return t('event.occurrencesTable.rowStatusSr.enrolled');
+    }
+    if (isEnrolledOther) {
+      return t('event.occurrencesTable.rowStatusSr.enrolledOther');
+    }
+    if (!canEnrol) {
+      return t('event.occurrencesTable.rowStatusSr.cannotEnrol');
+    }
+    if (status === OccurrenceStatus.Full) {
+      return t('event.occurrencesTable.rowStatusSr.full');
+    }
+    return t('event.occurrencesTable.rowStatusSr.canEnrol');
+  };
+
   const renderCellContent = (): React.ReactNode => {
     if (column.renderCell) {
       return column.renderCell(occurrence, cellContext);
@@ -91,13 +128,21 @@ export const EventOccurrencesTableCell: React.FC<
 
     switch (column.id) {
       case 'dateTime':
-        return formattedDateTime;
+        return (
+          <>
+            <span aria-hidden="true">{formattedDateTime}</span>
+            <span className="visually-hidden">
+              {`${formattedDateTime}, ${getRowStatusSrText()}`}
+            </span>
+          </>
+        );
 
       case 'venueName':
         return (
           <OccurrenceVenueLink
             venue={occurrence.venue}
             onVenueInfoClick={onVenueInfoClick}
+            interactive={!isPast}
           />
         );
 
@@ -109,6 +154,8 @@ export const EventOccurrencesTableCell: React.FC<
           <OccurrenceSpecialIcons
             accessibilities={accessibilities}
             speechless={isSpeechless}
+            interactive={!isPast}
+            muted={isPast}
           />
         );
 
@@ -119,18 +166,41 @@ export const EventOccurrencesTableCell: React.FC<
         ) {
           return <OccurrenceStatusBadge status={status} />;
         }
+        if (status === OccurrenceStatus.Past) {
+          return (
+            <>
+              <span aria-hidden="true">–</span>
+              <span className="visually-hidden">
+                {t('event.occurrencesTable.capacityNotAvailableSr')}
+              </span>
+            </>
+          );
+        }
         return formatCapacityText(occurrence.remainingCapacity);
 
       case 'action':
+        if (isPast) {
+          return (
+            <span className={styles.pastActionText}>
+              {t('event.occurrencesTable.eventEnded')}
+            </span>
+          );
+        }
         return actionButton;
     }
   };
 
-  return (
-    <td className={column.cellClassName ?? styles.cell}>
-      {renderCellContent()}
-    </td>
-  );
+  const cellClassName = column.cellClassName ?? styles.cell;
+
+  if (column.id === 'dateTime') {
+    return (
+      <th scope="row" className={cellClassName}>
+        {renderCellContent()}
+      </th>
+    );
+  }
+
+  return <td className={cellClassName}>{renderCellContent()}</td>;
 };
 
 export default EventOccurrencesTableCell;

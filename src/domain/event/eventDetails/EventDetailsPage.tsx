@@ -38,6 +38,7 @@ export type EventDetailsPageProps = {
     eventGroup?: { id: string } | null;
   };
   allOccurrences?: EventDetailsPageOccurrence[];
+  upcomingOccurrences?: EventDetailsPageOccurrence[];
   childId: string;
   children?: React.ReactNode;
 };
@@ -45,9 +46,14 @@ export type EventDetailsPageProps = {
 export const EventDetailsPage: React.FC<EventDetailsPageProps> = ({
   event,
   allOccurrences = [],
+  upcomingOccurrences,
   childId,
   children,
 }) => {
+  const summaryOccurrences =
+    upcomingOccurrences && upcomingOccurrences.length > 0
+      ? upcomingOccurrences
+      : allOccurrences;
   const { t } = useTranslation();
   const getPathname = useGetPathname();
   const { data: searchPageData } = usePageQuery(AppConfig.cmsSearchContextPath);
@@ -100,11 +106,12 @@ export const EventDetailsPage: React.FC<EventDetailsPageProps> = ({
         <EventHero
           event={event}
           allOccurrences={allOccurrences}
+          upcomingOccurrences={upcomingOccurrences}
           childId={childId}
         />
         <EventContent
           event={event}
-          occurrences={allOccurrences}
+          occurrences={summaryOccurrences}
         >
           {children}
         </EventContent>
