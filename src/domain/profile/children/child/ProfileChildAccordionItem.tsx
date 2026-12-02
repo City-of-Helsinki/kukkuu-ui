@@ -46,6 +46,10 @@ import {
   UpcomingEventGroupEvent,
 } from '../../../child/types/ChildByIdQueryTypes';
 import { MyProfileChild } from '../../types/ProfileQueryTypes';
+import {
+  mergePastEventsWithEndedEnrolments,
+  partitionProfileEnrolments,
+} from '../../ProfileUtil';
 import { useProfileContext } from '../../hooks/useProfileContext';
 import InvitationLetterModal, {
   InvitationLetterEventGroup,
@@ -117,17 +121,8 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
       ?.map((edge) => edge?.node)
       ?.filter((node): node is NonNullable<typeof node> => Boolean(node)) || [];
 
-  const isEnrolmentInFuture = (
-    enrolment: typeof enrolledEvents[number]
-  ) => {
-    if (!enrolment) return false;
-    if (enrolment.__typename === 'EnrolmentNode' && enrolment.occurrence?.time) {
-      return new Date(enrolment.occurrence.time).getTime() >= currentTime;
-    }
-    return true;
-  };
-
-  const futureEnrolledEvents = enrolledEvents.filter(isEnrolmentInFuture);
+  const { futureEnrolledEvents, endedActiveEnrolments } =
+    partitionProfileEnrolments(enrolledEvents, currentTime);
 
   const getEnrolmentEvent = (
     enrolment: (typeof futureEnrolledEvents)[number]
@@ -257,10 +252,15 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
           getEarliestRegistrationOpensAt(availableStandaloneEvents),
       });
 
-  const pastEvents =
+  const apiPastEvents =
     childDetail?.pastEvents?.edges
       ?.map((edge) => edge?.node)
       ?.filter((node): node is NonNullable<typeof node> => Boolean(node)) || [];
+
+  const pastEvents = mergePastEventsWithEndedEnrolments(
+    apiPastEvents,
+    endedActiveEnrolments
+  );
 
   const getPastEventFormattedText = (
     pastEventId: string,
