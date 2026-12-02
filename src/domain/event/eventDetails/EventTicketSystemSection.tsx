@@ -7,6 +7,7 @@ import { ContentContainer } from '@city-of-helsinki/react-helsinki-headless-cms'
 import Button from '../../../common/components/button/Button';
 import AnchorButton from '../../../common/components/button/AnchorButton';
 import LoadingSpinner from '../../../common/components/spinner/LoadingSpinner';
+import { normalizeExternalUrl } from '../../../common/utils/urlUtils';
 import ExternalTicketSystemPassword from '../ExternalTicketSystemPassword';
 import { getEnrolmentDeniedNotice } from '../EventUtils';
 import {
@@ -53,7 +54,7 @@ export const EventTicketSystemSection: React.FC<
 
   const activePassword =
     assignedPassword ?? event.ticketSystem?.childPassword ?? null;
-  const ticketSystemUrl = event.ticketSystem?.url ?? null;
+  const ticketSystemUrl = normalizeExternalUrl(event.ticketSystem?.url) ?? null;
 
   const {
     data: freePasswordsData,
