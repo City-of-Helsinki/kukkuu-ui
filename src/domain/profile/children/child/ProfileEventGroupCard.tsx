@@ -25,6 +25,7 @@ import styles from './profileChildAccordionItem.module.scss';
 
 export type ProfileEventGroupCardProps = {
   childId: string;
+  childName?: string;
   eventGroup: UpcomingEventGroup;
   groupEnrolments: InternalOrTicketSystemEnrolment[];
   publishedEvents: UpcomingEventGroupEvent[];
@@ -33,6 +34,7 @@ export type ProfileEventGroupCardProps = {
 
 const ProfileEventGroupCard: React.FC<ProfileEventGroupCardProps> = ({
   childId,
+  childName,
   eventGroup,
   groupEnrolments,
   publishedEvents,
@@ -91,6 +93,11 @@ const ProfileEventGroupCard: React.FC<ProfileEventGroupCardProps> = ({
             variant="primary"
             theme={ButtonPresetTheme.Black}
             iconStart={<IconSearch aria-hidden="true" />}
+            aria-label={
+              childName
+                ? t('profile.events.searchButtonAriaLabel', { name: childName })
+                : undefined
+            }
           >
             {t('profile.events.searchButton')}
           </LinkButton>

@@ -293,6 +293,7 @@
       },
       "searchPrompt": "Ilmoittautuminen kauden tapahtumiin on alkanut!",
       "searchButton": "Etsi tapahtumia",
+      "searchButtonAriaLabel": "Etsi tapahtumia: {{name}}",
       "enrolledBadge": "Ilmoittautunut",
       "cancelEnrolmentButton": "Peruuta",
       "cancelEnrolmentAriaLabel": "Peruuta ilmoittautuminen tapahtumaan {{eventName}}. Avaa valintaikkunan.",
