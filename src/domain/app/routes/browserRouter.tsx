@@ -1,6 +1,7 @@
 import {
   createBrowserRouter,
   redirect,
+  replace,
   type LoaderFunctionArgs,
   type RouteObject,
 } from 'react-router';
@@ -14,7 +15,6 @@ import {
 import AppConfig from '../AppConfig';
 import { cmsArticleLoader, cmsPageLoader } from './cmsLoaders';
 import { getLegacyCmsPageRedirectRoutes } from './legacyCmsRedirectRoutes';
-import { NavigateToLocalePath } from './NavigateToLocalePath';
 import AppRoute from '../AppRoute';
 import Layout from '../Layout';
 import Home from '../../home/Home';
@@ -23,7 +23,6 @@ import WrongLoginMethod from '../../auth/WrongLoginMethod';
 import RegistrationForm from '../../registration/form/RegistrationForm';
 import Welcome from '../../registration/welcome/Welcome';
 import Profile from '../../profile/Profile';
-import WithLocaleRoute from './WithLocaleRoute';
 import HeadlessCmsPage from '../../headlessCms/HeadlessCmsPage';
 import ArticleArchivePage from '../../article/ArticleArchivePage';
 import ArticlePage from '../../article/ArticlePage';
@@ -63,7 +62,15 @@ export const localeRedirectLoader = ({
   const activeLocale = supportedLocales.includes(i18n.language)
     ? i18n.language
     : DEFAULT_LANGUAGE;
-  return redirect(`/${activeLocale}${url.pathname}${url.search}${url.hash}`);
+  const isCurrentWindowPath =
+    globalThis.window?.location?.pathname === url.pathname;
+  const hash =
+    url.hash ||
+    (isCurrentWindowPath ? globalThis.window.location.hash : '');
+  const target = `/${activeLocale}${url.pathname}${url.search}${hash}`;
+  return url.pathname === '/' || isCurrentWindowPath
+    ? replace(target)
+    : redirect(target);
 };
 
 /**
@@ -78,7 +85,7 @@ export const localeRedirectLoader = ({
 export const getAppRoutes = (): RouteObject[] => [
   {
     path: '/',
-    element: <NavigateToLocalePath />,
+    loader: localeRedirectLoader,
   },
   {
     path: '/callback',
@@ -93,8 +100,10 @@ export const getAppRoutes = (): RouteObject[] => [
   },
   {
     path: '/:locale/*',
-    Component: WithLocaleRoute(Layout),
+    Component: Layout,
     loader: localeRedirectLoader,
+    shouldRevalidate: ({ currentParams, nextParams }) =>
+      currentParams.locale !== nextParams.locale,
     errorElement: <ApplicationError />,
     children: [
       {
