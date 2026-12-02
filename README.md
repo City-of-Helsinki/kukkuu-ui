@@ -15,6 +15,7 @@
   - [Environments](#environments)
   - [Frameworks and Libraries](#frameworks-and-libraries)
   - [Domain Architecture](#domain-architecture)
+    - [Enrolment Lifecycle & Backend Leeway](#enrolment-lifecycle--backend-leeway)
 - [Development](#development)
   - [Requirements](#requirements)
   - [Getting started](#getting-started)
@@ -119,6 +120,10 @@ Detailed documentation for feature domains inside `src/domain/`:
 
 - **[Event Search Architecture (`src/domain/event/search/README.md`)](./src/domain/event/search/README.md):** Documents the 3-layer context/provider stack (`EventSearchProviders`), two-tier URL vs. form draft state synchronization (`useSearchDraftSync`), custom hooks, UI components, and Mermaid architecture/flow diagrams.
 - **[Authentication & LoginProvider Configurations (`src/domain/auth/README.md`)](./src/domain/auth/README.md):** Examples and guidance for local Tunnistamo and test-environment Keycloak configurations.
+
+#### Enrolment Lifecycle & Backend Leeway
+
+The Kukkuu GraphQL API's `ChildNode.activeInternalAndTicketSystemEnrolments` intentionally retains internal enrolments for a post-end-time leeway period (~1 hour after the occurrence ends) before moving them to `ChildNode.pastEvents`. To prevent ongoing enrolments from disappearing or falling into a visibility gap during that leeway window, `ProfileUtil` (`partitionProfileEnrolments` and `mergePastEventsWithEndedEnrolments`) partitions internal enrolments at `startTime + duration`: ongoing occurrences remain in the profile's **Future Events** section until their end time, and ended occurrences are immediately merged into **Past Events** (deduplicated by event ID once the API moves them).
 
 ## Development
 

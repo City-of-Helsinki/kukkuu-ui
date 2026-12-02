@@ -7,7 +7,10 @@ import { fakeThemePath } from '../../../../../utils/eventMockDataUtils';
 import ProfileChildAccordionItem from '../ProfileChildAccordionItem';
 import { childByIdQuery } from '../../../../child/queries/ChildQueries';
 import * as ProfileContextModule from '../../../hooks/useProfileContext';
-import { EnrolmentDeniedReason } from '../../../../api/generatedTypes/graphql';
+import {
+  EnrolmentDeniedReason,
+  EventParticipantsPerInvite,
+} from '../../../../api/generatedTypes/graphql';
 
 vi.mock('@apollo/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@apollo/client')>();
@@ -106,7 +109,7 @@ const mockChildByIdData = {
               duration: 60,
               image: null,
               imageAltText: null,
-              participantsPerInvite: 'FAMILY' as any,
+              participantsPerInvite: EventParticipantsPerInvite.Family,
               eventGroup: {
                 __typename: 'EventGroupNode' as const,
                 id: 'eg-1',
@@ -138,7 +141,7 @@ const mockChildByIdData = {
           duration: 60,
           image: null,
           imageAltText: null,
-          participantsPerInvite: 'FAMILY' as any,
+          participantsPerInvite: EventParticipantsPerInvite.Family,
           occurrences: {
             __typename: 'OccurrenceNodeConnection' as const,
             edges: [
@@ -421,7 +424,7 @@ describe('ProfileChildAccordionItem', () => {
                     shortDescription: 'Tanssityöpaja',
                     image: '',
                     imageAltText: null,
-                    participantsPerInvite: 'FAMILY' as any,
+                    participantsPerInvite: EventParticipantsPerInvite.Family,
                     enrolmentDeniedReason: null,
                     registrationOpensAt: null,
                   },
@@ -480,7 +483,7 @@ describe('ProfileChildAccordionItem', () => {
                     shortDescription: 'Tanssityöpaja',
                     image: '',
                     imageAltText: null,
-                    participantsPerInvite: 'FAMILY' as any,
+                    participantsPerInvite: EventParticipantsPerInvite.Family,
                     enrolmentDeniedReason:
                       EnrolmentDeniedReason.RegistrationNotOpen,
                     registrationOpensAt: '2099-06-01T07:00:00.000Z',
@@ -777,7 +780,7 @@ describe('ProfileChildAccordionItem', () => {
                         duration: 60,
                         image: null,
                         imageAltText: null,
-                        participantsPerInvite: 'FAMILY' as any,
+                        participantsPerInvite: EventParticipantsPerInvite.Family,
                         eventGroup: null,
                       },
                     },
@@ -838,6 +841,151 @@ describe('ProfileChildAccordionItem', () => {
     expect(
       screen.queryByTestId('enrolled-card-enrol-past')
     ).not.toBeInTheDocument();
+
+    // Ended active enrolment is immediately merged into Past Events (avoiding backend leeway gap)
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('button', { name: 'Menneet tapahtumat' })
+    );
+    expect(
+      screen.getByRole('link', { name: /Vanha työpaja/i })
+    ).toHaveAttribute('href', '/profile/child/child-1/event/ev-past/past');
+  });
+
+  it('keeps an ongoing occurrence visible in future events until its end time', async () => {
+    const ongoingStart = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    const ongoingEnrolmentMock = {
+      request: {
+        query: childByIdQuery,
+        variables: { id: 'child-1' },
+      },
+      result: {
+        data: {
+          child: {
+            ...mockChildByIdData,
+            activeInternalAndTicketSystemEnrolments: {
+              __typename: 'InternalOrTicketSystemEnrolmentConnection' as const,
+              edges: [
+                {
+                  __typename: 'InternalOrTicketSystemEnrolmentEdge' as const,
+                  node: {
+                    __typename: 'EnrolmentNode' as const,
+                    id: 'enrol-ongoing',
+                    referenceId: 'ref-ongoing',
+                    occurrence: {
+                      __typename: 'OccurrenceNode' as const,
+                      id: 'occ-ongoing',
+                      time: ongoingStart,
+                      venue: {
+                        __typename: 'VenueNode' as const,
+                        id: 'v-1',
+                        name: 'Annantalo',
+                        address: 'Annankatu 30',
+                      },
+                      event: {
+                        __typename: 'EventNode' as const,
+                        id: 'ev-ongoing',
+                        name: 'Käynnissä oleva työpaja',
+                        shortDescription: 'Kuvaus',
+                        duration: 60,
+                        image: null,
+                        imageAltText: null,
+                        participantsPerInvite: EventParticipantsPerInvite.Family,
+                        eventGroup: null,
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+            upcomingEventsAndEventGroups: {
+              __typename: 'EventOrEventGroupConnection' as const,
+              edges: [],
+            },
+          },
+        },
+      },
+    };
+
+    render(
+      <ProfileChildAccordionItem child={mockChild} initiallyOpen={true} />,
+      [ongoingEnrolmentMock]
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('enrolled-card-enrol-ongoing')
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('deduplicates ended active enrolment when already returned in API pastEvents', async () => {
+    const duplicatePastEnrolmentMock = {
+      request: {
+        query: childByIdQuery,
+        variables: { id: 'child-1' },
+      },
+      result: {
+        data: {
+          child: {
+            ...mockChildByIdData,
+            activeInternalAndTicketSystemEnrolments: {
+              __typename: 'InternalOrTicketSystemEnrolmentConnection' as const,
+              edges: [
+                {
+                  __typename: 'InternalOrTicketSystemEnrolmentEdge' as const,
+                  node: {
+                    __typename: 'EnrolmentNode' as const,
+                    id: 'enrol-dup-past',
+                    referenceId: 'ref-dup-past',
+                    occurrence: {
+                      __typename: 'OccurrenceNode' as const,
+                      id: 'past-occ-1',
+                      time: '2025-05-10T10:00:00.000Z',
+                      venue: {
+                        __typename: 'VenueNode' as const,
+                        id: 'v-1',
+                        name: 'Annantalo',
+                        address: 'Annankatu 30',
+                      },
+                      event: {
+                        __typename: 'EventNode' as const,
+                        id: 'past-ev-1',
+                        name: 'Menneen taidepaja',
+                        shortDescription: 'Menneen kuvaus',
+                        duration: 60,
+                        image: null,
+                        imageAltText: null,
+                        participantsPerInvite: EventParticipantsPerInvite.Family,
+                        eventGroup: null,
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+
+    render(
+      <ProfileChildAccordionItem child={mockChild} initiallyOpen={true} />,
+      [duplicatePastEnrolmentMock]
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Teemapolku: Tarina')).toBeInTheDocument();
+    });
+
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole('button', { name: 'Menneet tapahtumat' })
+    );
+
+    expect(
+      screen.getAllByRole('link', { name: /Menneen taidepaja/i })
+    ).toHaveLength(1);
   });
 
   it('opens child edit modal when edit button is clicked', async () => {
