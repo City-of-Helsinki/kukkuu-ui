@@ -94,4 +94,21 @@ describe('ProfileEventGroupCard', () => {
       expect(screen.queryByRole('heading', { level: 6 })).not.toBeInTheDocument();
     }
   );
+
+  it('includes childName in the search events link accessible name when provided', () => {
+    render(
+      <ProfileEventGroupCard
+        childId="child-1"
+        childName="Arthur"
+        eventGroup={createEventGroup('Kevään tapahtumat')}
+        groupEnrolments={[]}
+        publishedEvents={[]}
+        onReadInvitationLetter={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getByRole('link', { name: 'Etsi tapahtumia: Arthur' })
+    ).toHaveAttribute('href', '/events?child=child-1');
+  });
 });

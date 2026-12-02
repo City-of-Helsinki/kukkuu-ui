@@ -313,7 +313,7 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
               alt=""
               className={styles.avatar}
             />
-            <h4 className={styles.childName}>{childName}</h4>
+            <p className={styles.childName}>{childName}</p>
             <p className={styles.age}>
               {t('search.hero.childAge', { age: childAge })}
             </p>
@@ -332,14 +332,8 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
           {/* Right Column: Events */}
           <div className={styles.rightColumn}>
             {/* Future Events */}
-            <section
-              className={styles.futureEventsSection}
-              aria-labelledby={`future-events-heading-${child.id}`}
-            >
-              <h4
-                id={`future-events-heading-${child.id}`}
-                className={styles.sectionHeading}
-              >
+            <div className={styles.futureEventsSection}>
+              <h4 className={styles.sectionHeading}>
                 {t('profile.events.future.heading')}
               </h4>
 
@@ -359,6 +353,7 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
                 <ProfileEventGroupCard
                   key={eventGroup.id}
                   childId={child.id}
+                  childName={childName}
                   eventGroup={eventGroup}
                   groupEnrolments={getGroupEnrolments(eventGroup)}
                   publishedEvents={getPublishedGroupEvents(eventGroup)}
@@ -383,6 +378,9 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
                       variant="primary"
                       theme={ButtonPresetTheme.Black}
                       iconStart={<IconSearch aria-hidden="true" />}
+                      aria-label={t('profile.events.searchButtonAriaLabel', {
+                        name: childName,
+                      })}
                     >
                       {t('profile.events.searchButton')}
                     </LinkButton>
@@ -403,7 +401,7 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
                     </Notification>
                   </div>
                 )}
-            </section>
+            </div>
 
             {/* Past Events Accordion */}
             <Accordion
