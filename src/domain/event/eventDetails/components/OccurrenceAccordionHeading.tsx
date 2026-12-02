@@ -11,6 +11,7 @@ export type OccurrenceAccordionHeadingProps = {
   formattedDate: string;
   formattedStartTime: string;
   status: OccurrenceStatus;
+  isPast?: boolean;
   remainingCapacity?: number | null;
   accessibilities?: string[] | null;
   speechless?: boolean;
@@ -20,7 +21,9 @@ export type OccurrenceAccordionHeadingProps = {
 /**
  * 2-line header for the mobile occurrence accordion item:
  * - Line 1: Date and start time formatted string
- * - Line 2: Status badge or remaining spots text, accompanied inline by special feature icons
+ * - Line 2: Status badge or remaining spots text (or "Event ended" for past occurrences),
+ *   accompanied inline by special feature icons
+ * - Line 3 (past enrolled only): Enrolled status badge beneath the ended text
  */
 export const OccurrenceAccordionHeading: React.FC<
   OccurrenceAccordionHeadingProps
@@ -28,6 +31,7 @@ export const OccurrenceAccordionHeading: React.FC<
   formattedDate,
   formattedStartTime,
   status,
+  isPast = false,
   remainingCapacity,
   accessibilities,
   speechless = false,
@@ -37,29 +41,54 @@ export const OccurrenceAccordionHeading: React.FC<
   const timeSeparator = t('common.dateTimeSeparator');
 
   return (
-    <span className={classNames(styles.headingContainer, className)}>
+    <span
+      className={classNames(
+        styles.headingContainer,
+        { [styles.pastHeading]: isPast },
+        className
+      )}
+    >
       <span className={styles.dateTimeLine}>
         {formattedDate} • {timeSeparator} {formattedStartTime}
       </span>
 
-      <span className={styles.statusLine}>
-        {status === OccurrenceStatus.Enrolled ||
-        status === OccurrenceStatus.Full ? (
-          <OccurrenceStatusBadge status={status} />
-        ) : typeof remainingCapacity === 'number' ? (
-          <span className={styles.spotsText}>
-            {t('event.occurrencesTable.remainingSpotsLabel', {
-              count: remainingCapacity,
-            })}
+      {isPast ? (
+        <>
+          <span className={styles.statusLine}>
+            <span>{t('event.occurrencesTable.eventEnded')}</span>
+            <OccurrenceSpecialIcons
+              accessibilities={accessibilities}
+              speechless={speechless}
+              interactive={false}
+              muted
+            />
           </span>
-        ) : null}
+          {status === OccurrenceStatus.Enrolled && (
+            <span className={styles.enrolledBadgeLine}>
+              <OccurrenceStatusBadge status={OccurrenceStatus.Enrolled} />
+            </span>
+          )}
+        </>
+      ) : (
+        <span className={styles.statusLine}>
+          {status === OccurrenceStatus.Enrolled ||
+          status === OccurrenceStatus.Full ? (
+            <OccurrenceStatusBadge status={status} />
+          ) : typeof remainingCapacity === 'number' ? (
+            <span className={styles.spotsText}>
+              {t('event.occurrencesTable.remainingSpotsLabel', {
+                count: remainingCapacity,
+              })}
+            </span>
+          ) : null}
 
-        <OccurrenceSpecialIcons
-          accessibilities={accessibilities}
-          speechless={speechless}
-          interactive={false}
-        />
-      </span>
+          <OccurrenceSpecialIcons
+            accessibilities={accessibilities}
+            speechless={speechless}
+            interactive={false}
+          />
+        </span>
+      )}
     </span>
   );
 };

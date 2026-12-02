@@ -19,6 +19,7 @@
 
   .tableWrapper {
     width: 100%;
+    overflow-x: auto;
     margin-bottom: var(--spacing-l);
   }
 
@@ -48,11 +49,13 @@
       border-bottom: 1px solid var(--color-black-10, #e0e0e0);
       transition: background-color 0.15s ease-in-out;
 
-      td {
+      td,
+      th {
         padding: var(--spacing-s) var(--spacing-m);
         font-size: var(--fontsize-body-m, 1rem);
         color: var(--color-black-90, #1a1a1a);
         vertical-align: middle;
+        text-align: left;
 
         &:last-child {
           text-align: right;
@@ -62,7 +65,25 @@
       &:hover {
         background-color: var(--color-black-5, #f5f5f5);
       }
+
+      &.pastRow {
+        td,
+        th {
+          color: var(--color-black-60, #595959);
+        }
+
+        &:hover {
+          background-color: transparent;
+        }
+      }
     }
+  }
+
+  .pastActionText {
+    display: inline-block;
+    color: var(--color-black-60, #595959);
+    text-align: center;
+    white-space: normal;
   }
 
   .dateTimeCell {

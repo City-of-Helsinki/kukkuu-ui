@@ -15,6 +15,8 @@ export type OccurrenceDetailsListProps = {
   event: EventOccurrencesTableEvent;
   childId: string;
   enrolledOccurrenceId?: string | null;
+  isPast?: boolean;
+  now?: Date | number;
   formattedTimeRange: string;
   languageText: string;
   accessibilities?: string[] | null;
@@ -38,6 +40,8 @@ export const OccurrenceDetailsList: React.FC<OccurrenceDetailsListProps> = ({
   event,
   childId,
   enrolledOccurrenceId,
+  isPast = false,
+  now,
   formattedTimeRange,
   languageText,
   accessibilities,
@@ -57,7 +61,13 @@ export const OccurrenceDetailsList: React.FC<OccurrenceDetailsListProps> = ({
       : null;
 
   return (
-    <div className={classNames(styles.detailsContainer, className)}>
+    <div
+      className={classNames(
+        styles.detailsContainer,
+        { [styles.pastDetails]: isPast },
+        className
+      )}
+    >
       <dl className={styles.detailsList}>
         <dt>{t('event.occurrencesTable.timeLabel')}:</dt>
         <dd>{formattedTimeRange}</dd>
@@ -70,6 +80,7 @@ export const OccurrenceDetailsList: React.FC<OccurrenceDetailsListProps> = ({
                 venue={venue}
                 onVenueInfoClick={onVenueInfoClick}
                 showLocationTooltip={false}
+                interactive={!isPast}
               />
             </dd>
           </>
@@ -97,19 +108,22 @@ export const OccurrenceDetailsList: React.FC<OccurrenceDetailsListProps> = ({
         )}
       </dl>
 
-      <div className={styles.actionWrapper}>
-        <EventOccurrenceActionButton
-          occurrence={occurrence}
-          event={event}
-          childId={childId}
-          enrolledOccurrenceId={enrolledOccurrenceId}
-          onEnrol={onEnrol}
-          onCancelEnrolment={onCancelEnrolment}
-          onSubscribe={onSubscribe}
-          onUnsubscribe={onUnsubscribe}
-          fullWidth
-        />
-      </div>
+      {!isPast && (
+        <div className={styles.actionWrapper}>
+          <EventOccurrenceActionButton
+            occurrence={occurrence}
+            event={event}
+            childId={childId}
+            enrolledOccurrenceId={enrolledOccurrenceId}
+            now={now}
+            onEnrol={onEnrol}
+            onCancelEnrolment={onCancelEnrolment}
+            onSubscribe={onSubscribe}
+            onUnsubscribe={onUnsubscribe}
+            fullWidth
+          />
+        </div>
+      )}
     </div>
   );
 };

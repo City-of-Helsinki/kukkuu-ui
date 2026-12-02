@@ -6,7 +6,10 @@ import Button from '../../../common/components/button/Button';
 import LinkButton from '../../../common/components/button/LinkButton';
 import useGetPathname from '../../../common/route/utils/useGetPathname';
 import { DEFAULT_TIME_FORMAT } from '../../../common/time/TimeConstants';
-import { formatOccurrenceDateLong } from '../../../common/time/occurrenceTime';
+import {
+  formatOccurrenceDateLong,
+  isOccurrenceStarted,
+} from '../../../common/time/occurrenceTime';
 import { formatTime, newDate } from '../../../common/time/utils';
 import { TicketSystem } from '../../api/generatedTypes/graphql';
 import { externalTicketSystems } from '../constants/ExternalTicketSystemConstants';
@@ -260,6 +263,7 @@ export type EventOccurrenceActionButtonProps = {
   event: EventOccurrencesTableEvent;
   childId: string;
   enrolledOccurrenceId?: string | null;
+  now?: Date | number;
   onEnrol: (occurrence: EventOccurrencesTableOccurrence) => void;
   onCancelEnrolment?: (occurrence: EventOccurrencesTableOccurrence) => void;
   onShowEnrolment?: (occurrence: EventOccurrencesTableOccurrence) => void;
@@ -291,6 +295,7 @@ export const EventOccurrenceActionButton: EventOccurrenceActionButtonComponent =
   event,
   childId,
   enrolledOccurrenceId,
+  now,
   onEnrol,
   onCancelEnrolment,
   onShowEnrolment,
@@ -351,7 +356,7 @@ export const EventOccurrenceActionButton: EventOccurrenceActionButtonComponent =
     );
   }
 
-  if (!canEnroll) {
+  if (!canEnroll || isOccurrenceStarted(occurrence.time, now)) {
     return <CannotEnrolButton fullWidth={fullWidth} className={className} />;
   }
 

@@ -33,3 +33,12 @@
   margin-top: var(--spacing-s, 0.75rem);
   width: 100%;
 }
+
+.pastDetails {
+  .detailsList {
+    dt,
+    dd {
+      color: var(--color-black-60, #595959);
+    }
+  }
+}

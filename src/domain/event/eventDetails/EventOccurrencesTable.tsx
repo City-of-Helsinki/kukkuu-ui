@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQueryLessThan } from 'hds-react';
 
@@ -109,6 +109,7 @@ export const EventOccurrencesTable: EventOccurrencesTableComponent = ({
 }) => {
   const { t } = useTranslation();
   const isMobile = useMediaQueryLessThan('l');
+  const [now] = useState(() => new Date());
 
   const sortedOccurrences = React.useMemo(() => {
     return sortOccurrencesByTime(occurrences);
@@ -136,6 +137,7 @@ export const EventOccurrencesTable: EventOccurrencesTableComponent = ({
         occurrences={sortedOccurrences}
         childId={childId}
         enrolledOccurrenceId={enrolledOccurrenceId}
+        now={now}
         onEnrol={onEnrol}
         onCancelEnrolment={onCancelEnrolment}
         onSubscribe={onSubscribe}
@@ -152,6 +154,7 @@ export const EventOccurrencesTable: EventOccurrencesTableComponent = ({
       event={event}
       childId={childId}
       enrolledOccurrenceId={enrolledOccurrenceId}
+      now={now}
       formatCapacityText={formatCapacityText}
       onEnrol={onEnrol}
       onCancelEnrolment={onCancelEnrolment}

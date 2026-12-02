@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { faker } from '@faker-js/faker';
@@ -26,6 +26,15 @@ vi.mock('hds-react', async (importOriginal) => {
 });
 
 describe('EventOccurrencesTable', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-09-01T10:00:00Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   const testVenueName = faker.company.name();
   const testVenueAddress = faker.location.streetAddress();
 
@@ -91,8 +100,8 @@ describe('EventOccurrencesTable', () => {
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(screen.getAllByRole('row').length).toBeGreaterThan(1);
 
-    // Mobile accordions are NOT rendered on desktop; table wrapper exposes a scrollable region
-    expect(screen.getByRole('region')).toBeInTheDocument();
+    // Mobile accordions are NOT rendered on desktop; table wrapper does not duplicate the outer section region landmark
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Ma 14\.9\.2026 •/ })
     ).not.toBeInTheDocument();
@@ -457,8 +466,8 @@ describe('EventOccurrencesTable', () => {
     expect(screen.queryByText('Toiminto')).not.toBeInTheDocument();
 
     const rows = screen.getAllByRole('row');
-    const cells = within(rows[1]).getAllByRole('cell');
-    expect(cells).toHaveLength(2);
+    expect(within(rows[1]).getAllByRole('rowheader')).toHaveLength(1);
+    expect(within(rows[1]).getAllByRole('cell')).toHaveLength(1);
   });
 
   it('renders venue info icon conditionally and calls onVenueInfoClick when clicked', async () => {
@@ -656,5 +665,179 @@ describe('EventOccurrencesTable', () => {
       (li) => li.textContent
     );
     expect(items).toEqual(['Aistiherkkyys', 'Kuulemisen tuki']);
+  });
+
+  it('renders past occurrences as non-interactive grey rows with "Tapahtuma päättynyt" and preserves "Ilmoittautunut" badge on desktop', () => {
+    // 2026-09-14T15:30Z + 90min = 17:00Z; setting now to 2026-09-15 makes occ-1 past while occ-2 & occ-3 remain upcoming
+    vi.setSystemTime(new Date('2026-09-15T10:00:00Z'));
+    useMediaQueryLessThanMock.mockReturnValue(false);
+
+    render(
+      <EventOccurrencesTable
+        event={baseEvent}
+        occurrences={baseOccurrences}
+        childId="child-1"
+        enrolledOccurrenceId="occ-1"
+        onEnrol={vi.fn()}
+        onSubscribe={vi.fn()}
+        onUnsubscribe={vi.fn()}
+      />
+    );
+
+    const table = screen.getByRole('table');
+    expect(table).toHaveAccessibleDescription(
+      'Taulukko sisältää myös menneitä tapahtuma-aikoja, joihin ei voi enää ilmoittautua.'
+    );
+
+    const rows = screen.getAllByRole('row');
+    const pastRow = rows[1];
+
+    // Row header immediately announces date/time, enrolled status, and ended status
+    expect(
+      within(pastRow).getByRole('rowheader', {
+        name: 'Ma 14.9.2026 klo 18:30, ilmoittautunut, tapahtuma päättynyt',
+      })
+    ).toBeInTheDocument();
+
+    // Upcoming rows announce that the child is enrolled in another occurrence
+    expect(
+      within(rows[2]).getByRole('rowheader', {
+        name: 'Ti 22.9.2026 klo 18:30, ilmoittautunut toiseen aikaan',
+      })
+    ).toBeInTheDocument();
+
+    // Past enrolled row keeps the "Ilmoittautunut" badge and replaces action button with "Tapahtuma päättynyt"
+    expect(within(pastRow).getByText('Ilmoittautunut')).toBeInTheDocument();
+    expect(
+      within(pastRow).getByText('Tapahtuma päättynyt')
+    ).toBeInTheDocument();
+    // Zero interactive buttons/links in the past row so Tab skips past rows
+    expect(within(pastRow).queryAllByRole('button')).toHaveLength(0);
+    expect(within(pastRow).queryAllByRole('link')).toHaveLength(0);
+  });
+
+  it('renders "–" with screen-reader fallback in remaining spots column for non-enrolled past occurrences on desktop', () => {
+    vi.setSystemTime(new Date('2026-09-15T10:00:00Z'));
+    useMediaQueryLessThanMock.mockReturnValue(false);
+
+    render(
+      <EventOccurrencesTable
+        event={baseEvent}
+        occurrences={[baseOccurrences[0]]}
+        childId="child-1"
+        onEnrol={vi.fn()}
+        onSubscribe={vi.fn()}
+        onUnsubscribe={vi.fn()}
+      />
+    );
+
+    const pastRow = screen.getAllByRole('row')[1];
+    expect(
+      within(pastRow).getByRole('rowheader', {
+        name: 'Ma 14.9.2026 klo 18:30, tapahtuma päättynyt',
+      })
+    ).toBeInTheDocument();
+    expect(
+      within(pastRow).getByText('Tapahtuma päättynyt')
+    ).toBeInTheDocument();
+    expect(within(pastRow).queryByText('66')).not.toBeInTheDocument();
+    const capacityCell = within(pastRow).getAllByRole('cell')[3];
+    const dash = within(capacityCell).getByText('–');
+    expect(dash).toHaveAttribute('aria-hidden', 'true');
+    expect(within(capacityCell).getByText('Ei saatavilla')).toHaveClass(
+      'visually-hidden'
+    );
+    expect(within(pastRow).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('exposes rowheader status summaries for available, full, enrolled, and denied upcoming rows', () => {
+    useMediaQueryLessThanMock.mockReturnValue(false);
+
+    const { rerender } = render(
+      <EventOccurrencesTable
+        event={baseEvent}
+        occurrences={baseOccurrences}
+        childId="child-1"
+        onEnrol={vi.fn()}
+        onSubscribe={vi.fn()}
+        onUnsubscribe={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getByRole('rowheader', {
+        name: 'Ma 14.9.2026 klo 18:30, voi ilmoittautua',
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('rowheader', {
+        name: 'Ti 22.9.2026 klo 18:30, täynnä',
+      })
+    ).toBeInTheDocument();
+
+    rerender(
+      <EventOccurrencesTable
+        event={baseEvent}
+        occurrences={baseOccurrences}
+        childId="child-1"
+        enrolledOccurrenceId="occ-1"
+        onEnrol={vi.fn()}
+        onSubscribe={vi.fn()}
+        onUnsubscribe={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getByRole('rowheader', {
+        name: 'Ma 14.9.2026 klo 18:30, ilmoittautunut',
+      })
+    ).toBeInTheDocument();
+
+    rerender(
+      <EventOccurrencesTable
+        event={{
+          ...baseEvent,
+          enrolmentDeniedReason: EnrolmentDeniedReason.RegistrationNotOpen,
+        }}
+        occurrences={[baseOccurrences[0]]}
+        childId="child-1"
+        onEnrol={vi.fn()}
+        onSubscribe={vi.fn()}
+        onUnsubscribe={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getByRole('rowheader', {
+        name: 'Ma 14.9.2026 klo 18:30, ei voi ilmoittautua',
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('renders past mobile accordion with "Tapahtuma päättynyt", "Ilmoittautunut" badge, and no action button', async () => {
+    vi.setSystemTime(new Date('2026-09-15T10:00:00Z'));
+    useMediaQueryLessThanMock.mockReturnValue(true);
+
+    try {
+      render(
+        <EventOccurrencesTable
+          event={baseEvent}
+          occurrences={[baseOccurrences[0]]}
+          childId="child-1"
+          enrolledOccurrenceId="occ-1"
+          onEnrol={vi.fn()}
+          onSubscribe={vi.fn()}
+          onUnsubscribe={vi.fn()}
+        />
+      );
+
+      expect(screen.getByText('Tapahtuma päättynyt')).toBeInTheDocument();
+      expect(screen.getByText('Ilmoittautunut')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: /Ilmoittaudu|Katso tiedot/i })
+      ).not.toBeInTheDocument();
+    } finally {
+      useMediaQueryLessThanMock.mockReturnValue(false);
+    }
   });
 });

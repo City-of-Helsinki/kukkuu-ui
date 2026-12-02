@@ -16,6 +16,11 @@
   padding-right: var(--padding-horizontal);
 }
 
+.pastAccordion {
+  --header-color: var(--color-black-60, #595959);
+  --content-color: var(--color-black-60, #595959);
+}
+
 .accordionHeader {
   align-items: center;
   color: var(--header-color);
