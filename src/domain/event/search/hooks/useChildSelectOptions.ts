@@ -70,7 +70,10 @@ export function useChildSelectOptions({
       const nextParams = new URLSearchParams(searchParams);
       nextParams.set('child', val);
       nextParams.delete('page');
-      navigate({ search: `?${nextParams.toString()}` });
+      navigate(
+        { search: `?${nextParams.toString()}` },
+        { preventScrollReset: true }
+      );
     },
     [childId, navigate, onChildSelect, searchParams]
   );

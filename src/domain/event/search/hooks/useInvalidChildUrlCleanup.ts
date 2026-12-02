@@ -27,7 +27,7 @@ export const useInvalidChildUrlCleanup = (): void => {
           next.delete('childId');
           return next;
         },
-        { replace: true }
+        { replace: true, preventScrollReset: true }
       );
     }
   }, [isInvalidChildInUrl, hasChildren, setSearchParams, t]);

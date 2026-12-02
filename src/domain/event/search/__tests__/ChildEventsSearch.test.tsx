@@ -801,7 +801,7 @@ describe('ChildEventsSearch', () => {
       expect.objectContaining({
         search: expect.stringContaining('availableOnly=true'),
       }),
-      { replace: false }
+      { replace: false, preventScrollReset: true }
     );
 
     await waitFor(() => {
@@ -829,7 +829,7 @@ describe('ChildEventsSearch', () => {
       expect.objectContaining({
         search: '?child=child-1',
       }),
-      { replace: false }
+      { replace: false, preventScrollReset: true }
     );
 
     await waitFor(() => {

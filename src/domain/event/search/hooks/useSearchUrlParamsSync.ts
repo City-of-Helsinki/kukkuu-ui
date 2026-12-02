@@ -41,7 +41,7 @@ export const useSearchUrlParamsSync = (): UseSearchUrlParamsSyncResult => {
           pathname: location.pathname,
           search: nextParams.toString() ? `?${nextParams.toString()}` : '',
         },
-        { replace: false }
+        { replace: false, preventScrollReset: true }
       );
     },
     [location.pathname, navigate]
