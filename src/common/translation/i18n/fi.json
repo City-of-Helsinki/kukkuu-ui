@@ -569,6 +569,19 @@
       "cancelNotificationSubscription": "Peruuta ilmoitus",
       "cancelNotificationSubscriptionAriaLabel": "Peruuta ilmoitus, {{dateTime}}",
       "action": "Toiminto",
+      "eventEnded": "Tapahtuma päättynyt",
+      "includesPastOccurrencesSrNote": "Taulukko sisältää myös menneitä tapahtuma-aikoja, joihin ei voi enää ilmoittautua.",
+      "capacityNotAvailableSr": "Ei saatavilla",
+      "rowStatusSr": {
+        "enrolledEnded": "ilmoittautunut, tapahtuma päättynyt",
+        "ended": "tapahtuma päättynyt",
+        "enrolled": "ilmoittautunut",
+        "enrolledOther": "ilmoittautunut toiseen aikaan",
+        "cannotEnrol": "ei voi ilmoittautua",
+        "full": "täynnä",
+        "canEnrol": "voi ilmoittautua"
+      },
+      "alreadyEnrolledNotice": "Lapsi on jo ilmoittautunut toiseen tämän tapahtuman ajankohtaan. Voit osallistua vain yhteen ajankohtaan.",
       "noOccurrences": "Ei tulevia tapahtuma-aikoja saatavilla."
     },
     "venueModal": {

@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import classNames from 'classnames';
 import {
   Button as HdsButton,
   ButtonSize,
@@ -13,6 +14,7 @@ import { DEFAULT_TIME_FORMAT } from '../../../common/time/TimeConstants';
 import {
   formatOccurrenceDateLong,
   formatOccurrenceTimeRange,
+  isOccurrenceEnded,
 } from '../../../common/time/occurrenceTime';
 import { formatTime, newDate } from '../../../common/time/utils';
 import type {
@@ -30,6 +32,7 @@ export type EventOccurrenceAccordionItemProps = {
   event: EventOccurrencesTableEvent;
   childId: string;
   enrolledOccurrenceId?: string | null;
+  now?: Date | number;
   initiallyOpen?: boolean;
   onEnrol: (occurrence: EventOccurrencesTableOccurrence) => void;
   onCancelEnrolment?: (occurrence: EventOccurrencesTableOccurrence) => void;
@@ -53,6 +56,7 @@ export const EventOccurrenceAccordionItem: React.FC<
   event,
   childId,
   enrolledOccurrenceId,
+  now,
   initiallyOpen = false,
   onEnrol,
   onCancelEnrolment,
@@ -79,10 +83,12 @@ export const EventOccurrenceAccordionItem: React.FC<
   const closeLabel = t('event.occurrencesTable.close');
   const closeAriaLabel = `${closeLabel} ${formattedDate} ${timeSeparator} ${startTime}`;
 
+  const isPast = isOccurrenceEnded(occurrence.time, event.duration, now);
   const isEnrolledHere = enrolledOccurrenceId === occurrence.id;
   const status = getOccurrenceStatus({
     remainingCapacity: occurrence.remainingCapacity,
     isEnrolledHere,
+    isPast,
   });
 
   const { languageText, accessibilities, isSpeechless } =
@@ -98,7 +104,12 @@ export const EventOccurrenceAccordionItem: React.FC<
   };
 
   return (
-    <div id={accordionId} className={styles.accordion}>
+    <div
+      id={accordionId}
+      className={classNames(styles.accordion, {
+        [styles.pastAccordion]: isPast,
+      })}
+    >
       <div className={styles.accordionHeader}>
         <h3 id={headingId} className={styles.heading}>
           <button
@@ -112,6 +123,7 @@ export const EventOccurrenceAccordionItem: React.FC<
               formattedDate={formattedDate}
               formattedStartTime={startTime}
               status={status}
+              isPast={isPast}
               remainingCapacity={occurrence.remainingCapacity}
               accessibilities={accessibilities}
               speechless={isSpeechless}
@@ -142,6 +154,8 @@ export const EventOccurrenceAccordionItem: React.FC<
           event={event}
           childId={childId}
           enrolledOccurrenceId={enrolledOccurrenceId}
+          isPast={isPast}
+          now={now}
           formattedTimeRange={formattedTimeRange}
           languageText={languageText}
           accessibilities={accessibilities}

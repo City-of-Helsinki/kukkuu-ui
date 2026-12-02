@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -11,6 +11,15 @@ import type {
 } from '../EventOccurrencesTable';
 
 describe('EventOccurrenceActionButton', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-09-01T10:00:00Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   const baseEvent: EventOccurrencesTableEvent = {
     id: 'event-1',
     name: 'Konsertti',
@@ -191,6 +200,44 @@ describe('EventOccurrenceActionButton', () => {
     expect(EventOccurrenceActionButton.Enrol).toBeDefined();
     expect(EventOccurrenceActionButton.Unsubscribe).toBeDefined();
     expect(EventOccurrenceActionButton.Subscribe).toBeDefined();
+  });
+
+  it('renders disabled button for a started non-enrolled occurrence', () => {
+    render(
+      <EventOccurrenceActionButton
+        occurrence={availableOcc}
+        event={baseEvent}
+        childId="child-1"
+        now={new Date('2026-09-14T15:45:00Z')}
+        onEnrol={vi.fn()}
+        onSubscribe={vi.fn()}
+        onUnsubscribe={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Ilmoittaudu' })).toBeDisabled();
+  });
+
+  it('keeps show enrolment button enabled for an ongoing enrolled occurrence', () => {
+    render(
+      <EventOccurrenceActionButton
+        occurrence={availableOcc}
+        event={baseEvent}
+        childId="child-1"
+        enrolledOccurrenceId="occ-1"
+        now={new Date('2026-09-14T15:45:00Z')}
+        onEnrol={vi.fn()}
+        onCancelEnrolment={vi.fn()}
+        onSubscribe={vi.fn()}
+        onUnsubscribe={vi.fn()}
+      />
+    );
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Katso tiedot, Ma 14.9.2026 klo 18:30. Avaa valintaikkunan.',
+      })
+    ).toBeEnabled();
   });
 
   it('renders individual subcomponents directly', async () => {

@@ -79,7 +79,7 @@ const eventQuery = gql`
       occurrences(upcoming: true, date: $date, time: $time) {
         ...EventOccurrencesFields
       }
-      allOccurrences: occurrences(upcoming: true) {
+      allOccurrences: occurrences {
         ...EventOccurrencesFields
       }
       ticketSystem {

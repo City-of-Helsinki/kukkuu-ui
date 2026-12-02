@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { isOccurrenceEnded } from '../../../common/time/occurrenceTime';
 import type { EventOccurrencesTableColumn } from './eventOccurrencesTableColumns';
 import type {
   EventOccurrencesTableEvent,
@@ -14,6 +16,7 @@ export type EventOccurrencesDesktopTableProps = {
   event: EventOccurrencesTableEvent;
   childId: string;
   enrolledOccurrenceId?: string | null;
+  now?: Date | number;
   formatCapacityText: (remainingCapacity?: number | null) => string;
   onEnrol: (occurrence: EventOccurrencesTableOccurrence) => void;
   onCancelEnrolment?: (occurrence: EventOccurrencesTableOccurrence) => void;
@@ -35,6 +38,7 @@ export const EventOccurrencesDesktopTable: React.FC<
   event,
   childId,
   enrolledOccurrenceId,
+  now,
   formatCapacityText,
   onEnrol,
   onCancelEnrolment,
@@ -42,14 +46,24 @@ export const EventOccurrencesDesktopTable: React.FC<
   onUnsubscribe,
   onVenueInfoClick,
 }) => {
+  const { t } = useTranslation();
+  const pastNoteId = useId();
+  const hasPastOccurrences = occurrences.some((occ) =>
+    isOccurrenceEnded(occ.time, event.duration, now)
+  );
+
   return (
-    <section
-      className={styles.tableWrapper}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      aria-labelledby="occurrences-table"
-    >
-      <table className={styles.table} aria-labelledby="occurrences-table">
+    <div className={styles.tableWrapper}>
+      {hasPastOccurrences && (
+        <p id={pastNoteId} className="visually-hidden">
+          {t('event.occurrencesTable.includesPastOccurrencesSrNote')}
+        </p>
+      )}
+      <table
+        className={styles.table}
+        aria-labelledby="occurrences-table"
+        aria-describedby={hasPastOccurrences ? pastNoteId : undefined}
+      >
         <thead>
           <tr className={styles.headerRow}>
             {columns.map((column) => (
@@ -72,6 +86,7 @@ export const EventOccurrencesDesktopTable: React.FC<
               event={event}
               childId={childId}
               enrolledOccurrenceId={enrolledOccurrenceId}
+              now={now}
               formatCapacityText={formatCapacityText}
               onEnrol={onEnrol}
               onCancelEnrolment={onCancelEnrolment}
@@ -82,7 +97,7 @@ export const EventOccurrencesDesktopTable: React.FC<
           ))}
         </tbody>
       </table>
-    </section>
+    </div>
   );
 };
 

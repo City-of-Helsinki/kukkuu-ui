@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { IconLocation, IconSize } from 'hds-react';
 import classNames from 'classnames';
 
 import { OccurrenceLocationTooltip } from './OccurrenceLocationTooltip';
@@ -20,17 +21,20 @@ export type OccurrenceVenueLinkProps = {
   venue?: OccurrenceVenue | null;
   onVenueInfoClick?: (venue: OccurrenceVenue) => void;
   showLocationTooltip?: boolean;
+  interactive?: boolean;
   className?: string;
 };
 
 /**
  * Renders venue name as an interactive link opening the venue dialog,
  * accompanied by an address location tooltip pin when an address exists.
+ * When `interactive` is false (e.g. past occurrences), renders non-interactive text.
  */
 export const OccurrenceVenueLink: React.FC<OccurrenceVenueLinkProps> = ({
   venue,
   onVenueInfoClick,
   showLocationTooltip = true,
+  interactive = true,
   className,
 }) => {
   const { t } = useTranslation();
@@ -38,6 +42,17 @@ export const OccurrenceVenueLink: React.FC<OccurrenceVenueLinkProps> = ({
 
   if (!venueName) {
     return <span>–</span>;
+  }
+
+  if (!interactive) {
+    return (
+      <div className={classNames(styles.venueWrapper, className)}>
+        <span className={styles.venueText}>{venueName}</span>
+        {showLocationTooltip && venue?.address?.trim() && (
+          <IconLocation size={IconSize.Small} aria-hidden="true" />
+        )}
+      </div>
+    );
   }
 
   return (

@@ -71,12 +71,14 @@ export type EventHeroEvent = {
 export type EventHeroProps = {
   event: EventHeroEvent;
   allOccurrences?: EventHeroOccurrence[];
+  upcomingOccurrences?: EventHeroOccurrence[];
   childId: string;
 };
 
 export const EventHero: React.FC<EventHeroProps> = ({
   event,
   allOccurrences = [],
+  upcomingOccurrences,
   childId,
 }) => {
   const { t, i18n } = useTranslation();
@@ -109,21 +111,26 @@ export const EventHero: React.FC<EventHeroProps> = ({
     ? shouldAllowUnenrolment(enrolledOccurrenceTime)
     : true;
 
+  const summaryOccurrences =
+    upcomingOccurrences && upcomingOccurrences.length > 0
+      ? upcomingOccurrences
+      : allOccurrences;
+
   const formattedDateTime = formatEventSummaryDateTime({
-    allOccurrences,
+    allOccurrences: summaryOccurrences,
     duration: event.duration,
     locale: i18n.language,
     t,
   });
 
   const venueText = React.useMemo(
-    () => formatEventVenueText(allOccurrences, t),
-    [allOccurrences, t]
+    () => formatEventVenueText(summaryOccurrences, t),
+    [summaryOccurrences, t]
   );
 
   const languageText = React.useMemo(
-    () => formatEventLanguagesText(allOccurrences, t),
-    [allOccurrences, t]
+    () => formatEventLanguagesText(summaryOccurrences, t),
+    [summaryOccurrences, t]
   );
 
   const DateIcon = IconCalendar;
@@ -297,7 +304,8 @@ export const EventHero: React.FC<EventHeroProps> = ({
 
             <EventBadges
               event={event}
-              occurrences={allOccurrences}
+              occurrences={summaryOccurrences}
+              fullCheckOccurrences={upcomingOccurrences ?? allOccurrences}
               isEnrolled={isEnrolled}
               isEnrolledInSeasonSibling={isEnrolledInSeasonSibling}
               showCount

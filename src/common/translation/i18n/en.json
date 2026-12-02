@@ -571,6 +571,19 @@
       "cancelNotificationSubscription": "Cancel notification subscription",
       "cancelNotificationSubscriptionAriaLabel": "Cancel notification subscription, {{dateTime}}",
       "action": "Action",
+      "eventEnded": "Event ended",
+      "includesPastOccurrencesSrNote": "The table also includes past event occurrences, which can no longer be enrolled in.",
+      "capacityNotAvailableSr": "Not available",
+      "rowStatusSr": {
+        "enrolledEnded": "enrolled, event ended",
+        "ended": "event ended",
+        "enrolled": "enrolled",
+        "enrolledOther": "enrolled in another event time",
+        "cannotEnrol": "cannot enrol",
+        "full": "full",
+        "canEnrol": "enrolment available"
+      },
+      "alreadyEnrolledNotice": "The child is already enrolled in another occurrence of this event. You can only attend one occurrence.",
       "noOccurrences": "No upcoming event times available."
     },
     "venueModal": {
