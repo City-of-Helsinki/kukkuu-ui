@@ -293,6 +293,7 @@
       },
       "searchPrompt": "Anmälan till säsongens evenemang har börjat!",
       "searchButton": "Sök evenemang",
+      "searchButtonAriaLabel": "Sök evenemang: {{name}}",
       "enrolledBadge": "Anmäld",
       "cancelEnrolmentButton": "Avboka",
       "cancelEnrolmentAriaLabel": "Avboka anmälan till evenemanget {{eventName}}. Öppnar en dialogruta.",
