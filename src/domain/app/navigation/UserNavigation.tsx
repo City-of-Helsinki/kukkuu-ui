@@ -41,6 +41,26 @@ function UserNavigation({
   const { profile } = useProfileContext();
   const { trackEvent } = useMatomo();
 
+  const closeMenus = () => {
+    const wasDropdownOpen = closeUserDropdown();
+    if (wasDropdownOpen) {
+      // HDS ActionBarItem registers a capture-phase `document` click listener while open
+      // that calls `stopImmediatePropagation()` on clicks outside itself. If `closeMobileMenu()`
+      // clicked `#Menu` synchronously right after `closeUserDropdown()`, that listener would
+      // still be attached and swallow the `#Menu` click. Defer until after React commits the
+      // dropdown close and flushes `useEffect` cleanups (`rAF` + macrotask).
+      if (typeof globalThis.requestAnimationFrame === 'function') {
+        globalThis.requestAnimationFrame(() => {
+          setTimeout(closeMobileMenu, 0);
+        });
+      } else {
+        setTimeout(closeMobileMenu, 0);
+      }
+    } else {
+      closeMobileMenu();
+    }
+  };
+
   if (!isLoggedIn) {
     const loginLabel = t('authentication.login.shortText');
     return (
@@ -56,8 +76,7 @@ function UserNavigation({
         preventButtonResize
         className={styles.signInActionBarItem}
         onClick={() => {
-          closeUserDropdown();
-          closeMobileMenu();
+          closeMenus();
           trackEvent({ category: 'action', action: 'Log in' });
           login();
         }}
@@ -86,8 +105,9 @@ function UserNavigation({
         id="profileButton"
         label={t('navbar.profileDropdown.profile.text')}
         onClick={() => {
-          closeUserDropdown();
-          closeMobileMenu();
+          // Schedule menu closure without awaiting it so `navigate()` runs synchronously
+          // inside the user click handler.
+          closeMenus();
           const result = navigate(getPathname('/profile'));
           if (result) {
             result.catch(() => toast.error(t('navigation.error')));
@@ -102,13 +122,13 @@ function UserNavigation({
           'common.openInExternalDomainAriaLabel'
         )}. ${t('common.openInNewTabAriaLabel')}.`}
         onClick={() => {
-          closeUserDropdown();
-          closeMobileMenu();
+          // Open synchronously before async timer so mobile browsers do not block it as a popup.
           globalThis.window?.open(
             AppConfig.helsinkiProfileUrl,
             '_blank',
             'noopener,noreferrer'
           );
+          closeMenus();
         }}
       />
       <Header.ActionBarSubItem
@@ -117,8 +137,7 @@ function UserNavigation({
         iconEnd={<IconSignout />}
         bold
         onClick={() => {
-          closeUserDropdown();
-          closeMobileMenu();
+          closeMenus();
           logout();
         }}
       />
