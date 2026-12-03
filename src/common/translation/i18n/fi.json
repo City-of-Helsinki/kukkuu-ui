@@ -942,7 +942,8 @@
             }
           },
           "change": {
-            "button": "Vaihda sähköposti"
+            "button": "Vaihda sähköposti",
+            "info": "Tässä vaihdat vain sähköpostiosoitteen, johon viestit lähetetään. Kirjautumisessa käyttämäsi sähköpostiosoitteen voit vaihtaa <profileLink>Helsinki-profiilin</profileLink> sivuilla."
           },
           "errors": {
             "unsuccessful": "Sähköpostin päivittäminen epäonnistui"
