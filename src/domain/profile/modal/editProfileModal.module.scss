@@ -30,6 +30,11 @@
   }
 }
 
+.emailChangeInfo {
+  font-size: var(--fontsize-body-s);
+  margin: 0 0 var(--spacing-s);
+}
+
 .emailChangeButton {
   height: auto;
   min-height: unset !important;
