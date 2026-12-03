@@ -102,17 +102,31 @@ export const closeMobileMenu = () => {
       ? (menuElement as HTMLButtonElement)
       : menuElement?.querySelector<HTMLButtonElement>('button');
 
-  if (menuButton?.getAttribute('aria-expanded') === 'true') {
-    menuButton.click();
+  // HDS's MobileMenuDrawer closes itself on Header.Link clicks via `setMobileMenuOpen(false)`
+  // without resetting the `#Menu` ActionBarItem's local `aria-expanded` state. On the next
+  // open, `#Menu` can have `aria-expanded="false"` while `#hds-mobile-menu` is actually open.
+  // Check the drawer's `mobileMenuOpen` class as the source of truth when it is in the DOM,
+  // and fall back to `#Menu`'s `aria-expanded` otherwise (e.g. isolated unit tests).
+  const mobileMenu = document.getElementById('hds-mobile-menu');
+  const isMobileMenuOpen = mobileMenu
+    ? Array.from(mobileMenu.classList).some((className) =>
+        className.includes('mobileMenuOpen')
+      )
+    : menuButton?.getAttribute('aria-expanded') === 'true';
+
+  if (isMobileMenuOpen) {
+    menuButton?.click();
   }
 };
 
 /**
  * Closes the HDS user dropdown menu if currently open.
+ *
+ * @returns `true` if an open dropdown toggle was clicked, `false` otherwise.
  */
-export const closeUserDropdown = () => {
+export const closeUserDropdown = (): boolean => {
   if (typeof document === 'undefined') {
-    return;
+    return false;
   }
   const userDropdownElement = document.getElementById('userDropdownButton');
   const userButton =
@@ -122,7 +136,10 @@ export const closeUserDropdown = () => {
 
   if (userButton?.getAttribute('aria-expanded') === 'true') {
     userButton.click();
+    return true;
   }
+
+  return false;
 };
 
 /**
