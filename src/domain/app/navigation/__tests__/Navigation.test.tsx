@@ -462,16 +462,12 @@ describe('<UserNavigation />', () => {
     expect(loginMock).toHaveBeenCalledTimes(1);
   });
 
-  it('renders initials avatar, full name, and profile dropdown items when authenticated', async () => {
-    const user = userEvent.setup();
+  const renderAuthenticatedUserNavigation = (
+    actionBarProps?: Partial<React.ComponentProps<typeof HdsReact.Header.ActionBar>>,
+    navigationMenuChildren?: React.ReactNode
+  ) => {
     const logoutMock = vi.fn();
     const navigateMock = vi.fn().mockResolvedValue(undefined);
-    const windowOpenSpy = vi
-      .spyOn(globalThis.window, 'open')
-      .mockImplementation(() => null);
-    vi.spyOn(AppConfig, 'helsinkiProfileUrl', 'get').mockReturnValue(
-      'https://profiili.test.hel.ninja'
-    );
 
     vi.spyOn(ReactRouter, 'useNavigate').mockReturnValue(navigateMock);
     vi.spyOn(UseLogoutModule, 'default').mockReturnValue(logoutMock);
@@ -512,11 +508,31 @@ describe('<UserNavigation />', () => {
           frontPageLabel="Kulttuurin kummilapset"
           titleHref="#"
           logo={<HdsReact.Logo src="dummy" alt="Helsinki" />}
+          {...actionBarProps}
         >
           <UserNavigation fixedRightPosition />
         </HdsReact.Header.ActionBar>
+        {navigationMenuChildren && (
+          <HdsReact.Header.NavigationMenu>
+            {navigationMenuChildren}
+          </HdsReact.Header.NavigationMenu>
+        )}
       </HdsReact.Header>
     );
+
+    return { logoutMock, navigateMock };
+  };
+
+  it('renders initials avatar, full name, and profile dropdown items when authenticated', async () => {
+    const user = userEvent.setup();
+    const windowOpenSpy = vi
+      .spyOn(globalThis.window, 'open')
+      .mockImplementation(() => null);
+    vi.spyOn(AppConfig, 'helsinkiProfileUrl', 'get').mockReturnValue(
+      'https://profiili.test.hel.ninja'
+    );
+
+    const { logoutMock, navigateMock } = renderAuthenticatedUserNavigation();
 
     expect(screen.getByText('MM')).toBeInTheDocument();
 
@@ -560,9 +576,10 @@ describe('<UserNavigation />', () => {
     });
     expect(profileItem).toBeInTheDocument();
     await user.click(profileItem);
-    expect(navigateMock).toHaveBeenCalledWith('/profile');
-    // Ensure clicking profile button closes the user dropdown menu
-    expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith('/profile');
+      expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+    });
 
     // Re-open for testing logout
     await user.click(toggleButton!);
@@ -570,7 +587,131 @@ describe('<UserNavigation />', () => {
       name: 'Kirjaudu ulos',
     });
     await user.click(updatedLogoutItem);
-    expect(logoutMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(logoutMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('mobile layout menu closing (HDS capture-listener & MobileMenuDrawer aria-expanded desync)', () => {
+    const setMobileViewport = () => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        configurable: true,
+        value: 375,
+      });
+      return () => {
+        Object.defineProperty(window, 'innerWidth', {
+          writable: true,
+          configurable: true,
+          value: originalInnerWidth,
+        });
+      };
+    };
+
+    it('closes both user dropdown and mobile hamburger menu and navigates when profile button is clicked', async () => {
+      const user = userEvent.setup();
+      const restoreViewport = setMobileViewport();
+
+      try {
+        const { navigateMock } = renderAuthenticatedUserNavigation({
+          menuButtonLabel: 'Valikko',
+          menuButtonAriaLabel: 'Valikko',
+        });
+
+        const menuButton = screen.getByRole('button', { name: 'Valikko' });
+        expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(menuButton);
+        await waitFor(() => {
+          expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+        });
+
+        const toggleButton = screen.getByRole('button', {
+          name: 'Maija Meikäläinen',
+        });
+        await user.click(toggleButton);
+        expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+
+        const profileItem = screen.getByRole('button', {
+          name: 'Kulttuurilapset-profiili',
+        });
+        await user.click(profileItem);
+
+        await waitFor(() => {
+          expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+          expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+          const mobileMenu = document.getElementById('hds-mobile-menu');
+          expect(mobileMenu?.className).not.toMatch(/mobileMenuOpen/);
+          expect(navigateMock).toHaveBeenCalledWith('/profile');
+        });
+      } finally {
+        restoreViewport();
+      }
+    });
+
+    it('still closes the mobile hamburger menu after a Header.Link click desyncs #Menu aria-expanded', async () => {
+      const user = userEvent.setup();
+      const restoreViewport = setMobileViewport();
+
+      try {
+        const { navigateMock } = renderAuthenticatedUserNavigation(
+          {
+            menuButtonLabel: 'Valikko',
+            menuButtonAriaLabel: 'Valikko',
+          },
+          <HdsReact.Header.Link
+            label="Tietoa meistä"
+            href="#about"
+            onClick={(e) => e.preventDefault()}
+          />
+        );
+
+        const menuButton = screen.getByRole('button', { name: 'Valikko' });
+        const mobileMenu = document.getElementById('hds-mobile-menu');
+
+        // 1. Open mobile menu and click a basic Header.Link (simulates navigating to a CMS page).
+        // HDS closes `#hds-mobile-menu` without resetting `#Menu`'s `aria-expanded="true"`.
+        await user.click(menuButton);
+        await waitFor(() => {
+          expect(mobileMenu?.className).toMatch(/mobileMenuOpen/);
+        });
+
+        const cmsLink = screen.getByRole('link', { name: 'Tietoa meistä' });
+        await user.click(cmsLink);
+        await waitFor(() => {
+          expect(mobileMenu?.className).not.toMatch(/mobileMenuOpen/);
+        });
+        expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+        // 2. Reopen mobile menu: drawer is now open while `#Menu` has `aria-expanded="false"`.
+        await user.click(menuButton);
+        await waitFor(() => {
+          expect(mobileMenu?.className).toMatch(/mobileMenuOpen/);
+        });
+        expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+
+        // 3. Open user dropdown and click profile: both menus must close and navigate.
+        const toggleButton = screen.getByRole('button', {
+          name: 'Maija Meikäläinen',
+        });
+        await user.click(toggleButton);
+        expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+
+        const profileItem = screen.getByRole('button', {
+          name: 'Kulttuurilapset-profiili',
+        });
+        await user.click(profileItem);
+
+        await waitFor(() => {
+          expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+          expect(mobileMenu?.className).not.toMatch(/mobileMenuOpen/);
+          expect(navigateMock).toHaveBeenCalledWith('/profile');
+        });
+      } finally {
+        restoreViewport();
+      }
+    });
   });
 });
 
@@ -622,6 +763,55 @@ describe('navigation menu close helpers', () => {
 
     document.body.removeChild(container);
   });
+
+  // Regression tests for HDS MobileMenuDrawer desync:
+  // Clicking a Header.Link inside `#hds-mobile-menu` calls `setMobileMenuOpen(false)` without
+  // resetting `#Menu` button's local `aria-expanded` state. Reopening the drawer later leaves
+  // `#hds-mobile-menu` open (`mobileMenuOpen` class present) while `#Menu` has `aria-expanded="false"`.
+  // `closeMobileMenu()` must use `#hds-mobile-menu`'s `mobileMenuOpen` class as the source of truth
+  // when the drawer element exists in the DOM.
+  it.each([
+    {
+      description:
+        'clicks #Menu when #hds-mobile-menu has mobileMenuOpen class even if aria-expanded is false',
+      ariaExpanded: 'false',
+      drawerClassName: 'HeaderActionBarNavigationMenu-module_mobileMenuOpen__test',
+      expectedClicks: 1,
+    },
+    {
+      description:
+        'does not click #Menu when #hds-mobile-menu is closed even if aria-expanded is stale true',
+      ariaExpanded: 'true',
+      drawerClassName: 'HeaderActionBarNavigationMenu-module_hidden__test',
+      expectedClicks: 0,
+    },
+  ])(
+    'closeMobileMenu $description',
+    ({ ariaExpanded, drawerClassName, expectedClicks }) => {
+      const menuContainer = document.createElement('div');
+      menuContainer.id = 'Menu';
+      const button = document.createElement('button');
+      button.setAttribute('aria-expanded', ariaExpanded);
+      const clickSpy = vi.fn();
+      button.addEventListener('click', clickSpy);
+      menuContainer.appendChild(button);
+
+      const drawer = document.createElement('div');
+      drawer.id = 'hds-mobile-menu';
+      drawer.className = drawerClassName;
+
+      document.body.appendChild(menuContainer);
+      document.body.appendChild(drawer);
+
+      try {
+        closeMobileMenu();
+        expect(clickSpy).toHaveBeenCalledTimes(expectedClicks);
+      } finally {
+        document.body.removeChild(menuContainer);
+        document.body.removeChild(drawer);
+      }
+    }
+  );
 
   it('closeNavigationMenu closes both user dropdown and mobile menu', () => {
     const userContainer = document.createElement('div');
