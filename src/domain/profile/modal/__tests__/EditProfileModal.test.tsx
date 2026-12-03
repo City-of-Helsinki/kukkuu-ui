@@ -10,6 +10,15 @@ import { customRender as render } from '../../../../common/test/customRender';
 import initModal from '../../../../common/test/initModal';
 import { languagesQuery } from '../../../languages/queries/LanguageQueries';
 import { HARDCODED_CMS_LANGUAGE_QUERY_RESPONSE } from '../../../languages/constants';
+import AppConfig from '../../../app/AppConfig';
+
+const TEST_HELSINKI_PROFILE_URL = 'https://helsinki-profile.example.test/';
+
+beforeEach(() => {
+  vi.spyOn(AppConfig, 'helsinkiProfileUrl', 'get').mockReturnValue(
+    TEST_HELSINKI_PROFILE_URL
+  );
+});
 
 const initialValues: MyProfile = {
   id: 'yuiop',
@@ -151,6 +160,46 @@ it('renders email as readOnly initially and places Save before Cancel', () => {
     saveButton.compareDocumentPosition(cancelButton) &
       Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
+});
+
+it('explains that the email change only affects messaging and links to Helsinki profile', () => {
+  initModal();
+  render(<EditProfileModal {...defaultProps} />, mocks);
+
+  const profileLink = screen.getByRole('link', { name: 'Helsinki-profiilin' });
+  expect(profileLink.closest('p')).toHaveTextContent(
+    'Tässä vaihdat vain sähköpostiosoitteen, johon viestit lähetetään.'
+  );
+  expect(profileLink).toHaveAttribute('href', TEST_HELSINKI_PROFILE_URL);
+  expect(profileLink).toHaveAttribute('target', '_blank');
+  expect(profileLink).toHaveAttribute('rel', 'noopener noreferrer');
+  expect(profileLink).toHaveAccessibleDescription(
+    'Avautuu uudessa välilehdessä'
+  );
+});
+
+it('describes the email input with the info text, and with the error too when one is shown', async () => {
+  const user = userEvent.setup();
+  initModal();
+  render(<EditProfileModal {...defaultProps} />, mocks);
+
+  const emailInput = screen.getByRole('textbox', { name: 'Sähköpostiosoite' });
+  expect(emailInput).toHaveAccessibleDescription(
+    /^Tässä vaihdat vain sähköpostiosoitteen, johon viestit lähetetään\./
+  );
+  expect(emailInput).not.toHaveAccessibleDescription(/Et ole vielä muuttanut/);
+  expect(emailInput).not.toHaveAccessibleDescription(/Avautuu uudessa/);
+
+  await user.click(screen.getByRole('button', { name: 'Vaihda sähköposti' }));
+  expect(emailInput).toHaveFocus();
+  await user.click(screen.getByRole('textbox', { name: 'Etunimi *' }));
+
+  await waitFor(() => {
+    expect(emailInput).toHaveAccessibleDescription(/Et ole vielä muuttanut/);
+  });
+  expect(emailInput).toHaveAccessibleDescription(
+    /^Tässä vaihdat vain sähköpostiosoitteen/
+  );
 });
 
 it('keeps email readOnly on blur and enables editing only via change button', async () => {

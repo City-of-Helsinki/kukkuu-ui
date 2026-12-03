@@ -944,7 +944,8 @@
             }
           },
           "change": {
-            "button": "Change the email"
+            "button": "Change the email",
+            "info": "This only changes the email address that messages are sent to. You can change your sign-in email address in <profileLink>Helsinki Profile</profileLink>."
           },
           "errors": {
             "unsuccessful": "Failed to update email"
