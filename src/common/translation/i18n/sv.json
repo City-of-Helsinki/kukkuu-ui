@@ -942,7 +942,8 @@
             }
           },
           "change": {
-            "button": "Byta e-postadress"
+            "button": "Byta e-postadress",
+            "info": "Här ändrar du bara den e-postadress som meddelandena skickas till. E-postadressen som du använder för att logga in kan du ändra i <profileLink>Helsingforsprofilen</profileLink>."
           },
           "errors": {
             "unsuccessful": "Det gick inte att uppdatera e-postadress"
