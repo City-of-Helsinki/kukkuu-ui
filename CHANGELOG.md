@@ -401,6 +401,13 @@ See https://github.com/City-of-Helsinki/kukkuu-ui/milestone/6?closed=1
 - [#158](https://github.com/City-of-Helsinki/kukkuu-ui/pull/158) Add production NODE_ENV to Travis CI to equivalent with Docker infra build
 - [#151](https://github.com/City-of-Helsinki/kukkuu-ui/pull/151) Enhance authentication flow, reduce token fetched on every route changes.
 
+## [3.18.4](https://github.com/City-of-Helsinki/kukkuu-ui/compare/kukkuu-ui-v3.18.3...kukkuu-ui-v3.18.4) (2026-12-03)
+
+
+### Dependencies
+
+* Bump react-router from 8.3.0 to 8.5.1 ([d965c98](https://github.com/City-of-Helsinki/kukkuu-ui/commit/d965c9821d1ceb63278a1fc1f251614a37229500))
+
 ## [3.18.3](https://github.com/City-of-Helsinki/kukkuu-ui/compare/kukkuu-ui-v3.18.2...kukkuu-ui-v3.18.3) (2026-11-26)
 
 
