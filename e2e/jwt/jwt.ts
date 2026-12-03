@@ -1,19 +1,12 @@
-import { randomUUID } from 'crypto';
+import { randomUUID } from 'node:crypto';
 
-import * as jwt from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 
-import type { OIDCUserProfileType } from './types';
 import BrowserTestJWTConfig from './config';
+import type { OIDCUserProfileType } from './types';
 
 const jwtExpirationTimeInSeconds = 1800; // half an hour
-/**
- * WARNING: Be careful and try not to leak the JWT signing key!
- * Don't export it and never leak it to the client functions or to browser.
- * Sign the JWT in server or locally and never share it to the browser end.
- * The shared key should be 256 bits.
- */
-const _jwtSharedSecret = BrowserTestJWTConfig.jwtSigningSecret;
-const _jwtSignAlgorithm = BrowserTestJWTConfig.jwtSignAlgorithm;
+
 /**
  * Backdate `iat` by this many seconds to absorb clock skew between the
  * machine signing the test JWT and the Kukkuu API server verifying it.
@@ -21,6 +14,7 @@ const _jwtSignAlgorithm = BrowserTestJWTConfig.jwtSignAlgorithm;
  * machine's clock intermittently rejects the token as "not yet valid".
  */
 const clockSkewLeewayInSeconds = 30;
+
 /**
  * Get epoch timeframe (from-to) for JWT's timestamp fields.
  * @returns a list of 2 unix timestamps (epochs);
@@ -30,13 +24,17 @@ export function getEpochTimeframeForTestJWt(
   authTime = new Date()
 ): [number, number] {
   const issuedAt =
-    Math.round(authTime.getTime() / 1000) - clockSkewLeewayInSeconds; // Unit timestamp in seconds
+    Math.round(authTime.getTime() / 1000) - clockSkewLeewayInSeconds;
   const expiresAt = issuedAt + jwtExpirationTimeInSeconds;
   return [issuedAt, expiresAt];
 }
 
 /**
- * Generate a JWT that can be used with the browser testing.
+ * Generate a JWT that can be used with browser testing.
+ *
+ * WARNING: Be careful and try not to leak the JWT signing key!
+ * Sign the JWT in Node/Playwright test runner and never share the secret to the browser.
+ *
  * @returns JWT with current timestamps and user information
  */
 export function generateTestJwt({
@@ -46,6 +44,7 @@ export function generateTestJwt({
   audience = BrowserTestJWTConfig.oidcApiClientId,
   type = 'Bearer',
   authTime = new Date(),
+  signingSecret,
 }: {
   user: OIDCUserProfileType;
   prefix?: string;
@@ -53,11 +52,18 @@ export function generateTestJwt({
   audience?: string;
   authTime?: Date;
   type?: 'Bearer' | 'ID' | 'Refresh';
+  /**
+   * Optional override used exclusively by mocked-only tests when running locally
+   * without a backend shared secret. Live tests must omit this so the required
+   * `BROWSER_TESTS_JWT_SIGN_SECRET` environment variable is enforced.
+   */
+  signingSecret?: string;
 }) {
-  if (!_jwtSharedSecret) {
+  const secret = signingSecret ?? BrowserTestJWTConfig.jwtSigningSecret;
+  if (!secret) {
     throw new Error(
       'A shared secret to sign the test JWT is not configured. ' +
-        'Set the BROWSER_TESTS_JWT_SIGN_SECRET with 256 bits key as an environment variable. ' +
+        'Set BROWSER_TESTS_JWT_SIGN_SECRET with a 256-bit key as an environment variable. ' +
         'WARNING: Be careful and try not to leak the JWT signing key!'
     );
   }
@@ -83,8 +89,8 @@ export function generateTestJwt({
     email: user.email,
     loa: 'low',
   };
-  const token = jwt.sign(payload, _jwtSharedSecret, {
-    algorithm: _jwtSignAlgorithm,
+  const token = jwt.sign(payload, secret, {
+    algorithm: BrowserTestJWTConfig.jwtSignAlgorithm,
   });
   return { encodedToken: prefix ? `${prefix} ${token}` : token, payload };
 }

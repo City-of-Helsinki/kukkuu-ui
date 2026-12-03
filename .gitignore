@@ -35,6 +35,10 @@ xeno
 # browser test screenshots and report
 screenshots
 report
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
 sonar-report.json
 
 sonar-report.xml

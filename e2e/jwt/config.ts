@@ -45,15 +45,15 @@ class BrowserTestJWTConfig {
 
   /**
    * The base URL (authority) of the OIDC authentication service.
-   *
-   * This is the root URL where the OIDC server is hosted.
+   * Normalized with a trailing slash to match `AppConfig.oidcAuthority`.
    *
    * @example
    * // In your environment:
    * VITE_OIDC_AUTHORITY='https://tunnistus.test.hel.ninja/auth/realms/helsinki-tunnistus/'
    */
   static get oidcAuthority() {
-    return this.getEnvOrError('VITE_OIDC_AUTHORITY', 'OIDC Authority');
+    const authority = this.getEnvOrError('VITE_OIDC_AUTHORITY', 'OIDC Authority');
+    return new URL(authority).href;
   }
 
   /**
@@ -67,6 +67,26 @@ class BrowserTestJWTConfig {
    */
   static get oidcClientId() {
     return this.getEnvOrError('VITE_OIDC_CLIENT_ID', 'OIDC Client ID');
+  }
+
+  /**
+   * OIDC audiences configured for HDS LoginProvider API token storage.
+   * Reads comma-separated `VITE_OIDC_AUDIENCES` and ensures `oidcApiClientId`
+   * is always included.
+   */
+  static get oidcAudiences(): string[] {
+    const rawAudiences = process.env.VITE_OIDC_AUDIENCES;
+    const parsed = rawAudiences
+      ? rawAudiences
+          .split(',')
+          .map((audience) => audience.trim())
+          .filter(Boolean)
+      : [this.oidcApiClientId, 'profile-api-test'];
+
+    if (!parsed.includes(this.oidcApiClientId)) {
+      parsed.unshift(this.oidcApiClientId);
+    }
+    return parsed;
   }
 
   /**
@@ -94,10 +114,24 @@ class BrowserTestJWTConfig {
   }
 
   /**
+   * The GraphQL endpoint for the Headless CMS.
+   *
+   * @example
+   * // In your environment:
+   * VITE_CMS_URI='https://kukkuu.app-staging.hkih.hion.dev/graphql'
+   */
+  static get cmsGraphqlEndpoint() {
+    return (
+      process.env.VITE_CMS_URI ||
+      'https://kukkuu.app-staging.hkih.hion.dev/graphql'
+    );
+  }
+
+  /**
    * The project year that the browser tests should be targeted.
    */
   static get browserTestProjectYear(): string {
-    return process.env.BROWSER_TESTS_PROJECT_YEAR || '1234';
+    return process.env.BROWSER_TESTS_PROJECT_YEAR || '2020';
   }
 
   /**

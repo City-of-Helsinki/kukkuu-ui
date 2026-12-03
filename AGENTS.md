@@ -16,9 +16,9 @@ You are working on `kukkuu-ui`, the public-facing web application for the Kukkuu
 - **Run dev server:** `pnpm start` (runs on port 3000).
 - **Build:** `pnpm build`.
 - **Lint & Format:** `pnpm lint`, `pnpm format:code`.
-- **Typecheck:** `pnpm typecheck`.
+- **Typecheck:** `pnpm typecheck` and `pnpm typecheck:e2e`.
 - **Test (Unit/Integration):** `pnpm test` (uses Vitest, run with `TZ=Europe/Helsinki`).
-- **Test (Browser):** `pnpm test:browser` (uses TestCafe, assumes the app is running on port 3001, see README for details).
+- **Test (Browser / E2E):** `pnpm test:e2e` (uses Playwright in `e2e/`; first-time setup `pnpm test:e2e:install`; targeted runs `pnpm test:e2e:mocked`, `pnpm test:e2e:live`, `pnpm test:e2e:ui`, `pnpm test:e2e:ci`; see [docs/e2e-testing.md](./docs/e2e-testing.md) and [e2e/mocks/README.md](./e2e/mocks/README.md)).
 - **Generate GraphQL Types:** `pnpm generate:graphql`.
 
 ## Environments & Data

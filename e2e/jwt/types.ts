@@ -10,7 +10,7 @@ export type OIDCUserProfileType = {
 };
 
 /**
- * OIDC User profile and tokens information that is stored in the session storage.
+ * OIDC User profile and tokens information that is stored in sessionStorage.
  */
 export type OIDCUserDataType = {
   access_token: string;
@@ -27,20 +27,12 @@ export type OIDCUserDataType = {
  * Response from authorization service `/.well-known/openid-configuration` endpoint.
  */
 export type OIDCOpenIdConfigurationResponseType = {
-  // "issuer": "https://tunnistus.test.hel.ninja/auth/realms/helsinki-tunnistus"
   issuer: string;
-  // "authorization_endpoint":
-  //    "https://tunnistus.test.hel.ninja/auth/realms/helsinki-tunnistus/protocol/openid-connect/auth"
   authorization_endpoint: string;
-  // "token_endpoint": "https://tunnistus.test.hel.ninja/auth/realms/helsinki-tunnistus/protocol/openid-connect/token"
   token_endpoint: string;
-  // "userinfo_endpoint":
-  //    "https://tunnistus.test.hel.ninja/auth/realms/helsinki-tunnistus/protocol/openid-connect/userinfo"
   userinfo_endpoint: string;
-  // "end_session_endpoint": "
-  //    "https://tunnistus.test.hel.ninja/auth/realms/helsinki-tunnistus/protocol/openid-connect/logout"
   end_session_endpoint: string;
-  // ... NOTE: many more fields exists, but those are not needed.
+  jwks_uri?: string;
 };
 
 /**

@@ -1,4 +1,4 @@
-import { defineConfig, mergeConfig } from 'vitest/config';
+import { configDefaults, defineConfig, mergeConfig } from 'vitest/config';
 import { config } from 'dotenv';
 
 import viteConfig from './vite.config';
@@ -11,6 +11,13 @@ export default defineConfig((configEnv) =>
         globals: true,
         environment: 'jsdom',
         setupFiles: './tests/vitest-setup.ts',
+        exclude: [
+          ...configDefaults.exclude,
+          'e2e/**',
+          'report/**',
+          'playwright-report/**',
+          'test-results/**',
+        ],
         reporters: ['json', 'verbose', 'vitest-sonar-reporter'],
         outputFile: {
           json: 'sonar-report.json',
@@ -37,7 +44,8 @@ export default defineConfig((configEnv) =>
             '**/types/**',
             '**/types.ts',
             'node_modules/',
-            'browser-tests/',
+            'e2e/',
+            'playwright.config.ts',
             'build/',
             'codegen.ts',
             'src/index.tsx',

@@ -21,6 +21,9 @@ export default [
       '**/dist/**',
       '**/coverage/**',
       '**/public/**',
+      '**/report/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
       'src/domain/api/generatedTypes/**',
       'src/domain/headlessCms/graphql/**',
       '**/__generated__/**',
@@ -121,10 +124,7 @@ export default [
       '@vitest/expect-expect': [
         'error',
         {
-          assertFunctionNames: [
-            'expect',
-            't.expect', // browser tests use this form
-          ],
+          assertFunctionNames: ['expect'],
         },
       ],
       '@vitest/no-mocks-import': 0,
@@ -174,6 +174,23 @@ export default [
       'import-x/no-unresolved': 'off',
       'import-x/first': 'off',
       '@typescript-eslint/no-var-requires': 'off',
+      'max-len': 'off',
+    },
+  },
+
+  // Playwright E2E test overrides
+  {
+    files: ['e2e/**/*.{ts,js}', 'playwright.config.ts'],
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
+      '@eslint-react/rules-of-hooks': 'off',
+      'react-refresh/only-export-components': 'off',
+      '@vitest/expect-expect': 'off',
+      '@vitest/no-conditional-expect': 'off',
+      '@vitest/valid-title': 'off',
+      '@vitest/no-disabled-tests': 'off',
+      '@vitest/no-identical-title': 'off',
+      '@vitest/no-commented-out-tests': 'off',
       'max-len': 'off',
     },
   },

@@ -36,7 +36,7 @@
   - [`pnpm serve`](#pnpm-serve)
   - [`pnpm generate:graphql`](#pnpm-generategraphql)
   - [`pnpm test`](#pnpm-test)
-  - [`pnpm test:browser`](#pnpm-testbrowser)
+  - [`pnpm test:e2e`](#pnpm-teste2e)
 - [Headless CMS](#headless-cms)
   - [Headless CMS React Components -lib](#headless-cms-react-components--lib)
   - [CMS Caching & Loading Architecture](#cms-caching--loading-architecture)
@@ -120,6 +120,7 @@ Detailed documentation for feature domains inside `src/domain/`:
 
 - **[Event Search Architecture (`src/domain/event/search/README.md`)](./src/domain/event/search/README.md):** Documents the 3-layer context/provider stack (`EventSearchProviders`), two-tier URL vs. form draft state synchronization (`useSearchDraftSync`), custom hooks, UI components, and Mermaid architecture/flow diagrams.
 - **[Authentication & LoginProvider Configurations (`src/domain/auth/README.md`)](./src/domain/auth/README.md):** Examples and guidance for local Tunnistamo and test-environment Keycloak configurations.
+- **[End-to-End Browser Testing (`docs/e2e-testing.md`)](./docs/e2e-testing.md):** Comprehensive guide to Playwright testing, shared-JWT `sessionStorage` seeding, OIDC interception, the domain-organized `e2e/mocks/` layer, HDS 6 cookie consent handling, and CI integration.
 
 #### Enrolment Lifecycle & Backend Leeway
 
@@ -220,24 +221,21 @@ You can try to set up Keycloak locally too, but unfortunately there are no instr
 
 #### JWT issuance for browser tests
 
-This section describes how JSON Web Tokens (JWT) are issued for browser tests.
-
-In browser tests, we want to bypass the regular authentication flow and directly issue JWTs for testing user roles and permissions. This is achieved by mocking the authentication service and providing pre-generated JWTs with specific claims.
+In Playwright browser tests, we bypass the interactive Helsinki-Profile Keycloak login flow by signing test JWTs symmetrically (`HS256`), seeding `window.sessionStorage` before app boot, and mocking OIDC endpoints via `page.route()`.
 
 **How it works:**
 
-- **[`clientUtils`](./browser-tests/utils/jwt/clientUtils/):** Contains helper functions that run within the Testcafe browser environment. These functions utilize Testcafe's [`ClientFunction`](https://testcafe.io/documentation/402832/guides/basic-guides/client-functions) to interact with the browser and manage JWTs.
-- **[`mocks`](./browser-tests/utils/jwt/mocks/):** Provides functions to intercept network requests to the authentication service and replace them with mocked responses containing the test JWTs. This prevents actual authentication and allows us to control the user context during tests.
-- **[`config`](./browser-tests/utils/jwt/config/):** Holds configuration settings for the JWT library used in browser tests.
-- **[`jwt`](./browser-tests/utils/jwt/jwt.ts):** Contains utilities to create and sign JWTs symmetrically. The API needs to be configured with the same secret key to verify these tokens.
-- **[`oidc`](./browser-tests/utils/jwt/oidc.ts):** Adapts the generated JWTs to a format compatible with the OpenID Connect (OIDC) client used in the application.
-- **[`services`](./browser-tests/utils/jwt/services.ts):** Includes helper functions for managing test data, such as selecting an admin project for the test user. These functions make actual API calls (not mocked) to prepare the test environment.
+- **[`e2e/jwt/`](./e2e/jwt/):** Framework-agnostic shared JWT library (`config.ts`, `jwt.ts`, `oidc.ts`, `storage.ts`, `types.ts`, `users.ts`) that signs HS256 test tokens with 30-second clock-skew leeway and shapes OIDC payloads.
+- **[`e2e/auth/seedStorage.ts`](./e2e/auth/seedStorage.ts):** Uses Playwright's `page.addInitScript()` to populate `window.sessionStorage` (`oidc.user:*`, `hds_login_api_token_storage_key`, `hds_login_api_token_user_reference`) before `hds-react`'s `LoginProvider` mounts.
+- **[`e2e/auth/oidcMock.ts`](./e2e/auth/oidcMock.ts):** Uses `page.route()` to mock OIDC discovery, `/token`, `/userinfo`, `/auth`, and `/logout` endpoints and attach the signed Bearer token for live Kukkuu API calls.
+- **[`e2e/auth/setupAuth.ts`](./e2e/auth/setupAuth.ts):** Composes storage seeding and OIDC mocking (`setupAuth` for `@live` tests and `setupMockedAuth` for `@mocked` tests).
+- **[`e2e/mocks/`](./e2e/mocks/):** Domain-organized GraphQL mocks for both the Kukkuu API (`e2e/mocks/api/`) and WordPress Headless CMS (`e2e/mocks/cms/`).
 
 **Key points:**
 
-- The API and the client app (Kukkuu UI) must share the same secret key (`BROWSER_TESTS_JWT_SIGN_SECRET`) for JWT verification.
-- The `BROWSER_TESTS_JWT_AD_GROUP` environment variable defines the Active Directory group used for the test user, which should have admin privileges in the API.
-- Several environment variables are used to configure the JWT mocking and testing environment.
+- The Kukkuu API and `kukkuu-ui` Playwright runner must share the same 256-bit `BROWSER_TESTS_JWT_SIGN_SECRET` and matching `BROWSER_TESTS_JWT_ISSUER` for `@live` tests.
+- Never leak `BROWSER_TESTS_JWT_SIGN_SECRET` to browser scripts or commit `.env.test.local`.
+- See [docs/e2e-testing.md](./docs/e2e-testing.md) for the complete architecture diagram, mocking recipes, environment variable table, and troubleshooting guide.
 
 ### Husky Git Hooks
 
@@ -314,39 +312,26 @@ The configuration is written in [codegen.ts](./codegen.ts).
 Launches the test runner in the interactive watch mode.<br>
 See Vitest's [Getting started](https://vitest.dev/guide/) for more information.
 
-### `pnpm test:browser`
+### `pnpm test:e2e`
 
-Runs browser tests against your local version of the application (assumes port `3001`).
+Runs Playwright end-to-end browser tests (`e2e/tests/`) against the UI URL configured in `BROWSER_TESTS_ENV_URL` (default `http://localhost:3000`).
 
-- The `pnpm test:browser:ci` variant of this command is meant to run in the CI, and it targets the staging server. It uses headless mode and may therefore behave differently compared to the local test runner.
-- The deployment pipelines are running the browser tests as automated actions. They are run against PR and staging environments when after they have been built and deployed.
-- Video recording of failed tests requires FFmpeg, provided by the
-  `@ffmpeg-installer/ffmpeg` dev dependency. It is a test-time tool only: it is never
-  imported by the application and never reaches the production image, which contains
-  only the compiled `build` output. Its binaries are GPL-licensed (GPL-3.0 on Linux;
-  the macOS build additionally enables non-redistributable components), so they must
-  not be copied into any published artifact. Failure screenshots
-  (`--screenshots takeOnFails=true`) work without FFmpeg.
-- See also [JWT issuance for browser tests](#jwt-issuance-for-browser-tests)
+- **First-time browser setup:** `pnpm test:e2e:install` installs the Playwright browser binaries.
+- **Run all E2E tests:** `pnpm test:e2e` (runs both `@live` and `@mocked` specs).
+- **Run mocked-only tests (no live backend needed):** `pnpm test:e2e:mocked`.
+- **Run live-API integration tests:** `pnpm test:e2e:live`.
+- **Interactive UI / Debug mode:** `pnpm test:e2e:ui` and `pnpm test:e2e:debug`.
+- **Typecheck E2E code:** `pnpm typecheck:e2e`.
+- **CI entrypoint:** `pnpm test:e2e:ci` (with `pnpm test:browser`, `pnpm test:browser:ci`, and `pnpm test:browser:ci:chromium` preserved as aliases for pipeline compatibility). Reports are written to `report/e2e-junit-results.xml` and `report/html/`.
 
-To run browser tests locally, you need to configure the browser testing environment:
+To run the full browser test suite locally:
 
-1. Run a local Kukkuu API instance with the browser testing JWT features set on. This allows the UI client to issue new JWTs for authorization by itself.
-2. Run a local Kukkuu UI.
-3. Carefully double-check that the UI instance is configured to use the local API. The browser test JWT token configurations also need to match in order to successfully verify the newly issued tokens. You can navigate through the UI manually to see that everything is working as expected.
-4. Run the browser test with `pnpm test:browser` or `pnpm test:browser:ci`.
+1. Copy [`.env.test.local.example`](./.env.test.local.example) to `.env.test.local` and align its `VITE_OIDC_*`, `VITE_API_URI`, `BROWSER_TESTS_JWT_SIGN_SECRET`, and `BROWSER_TESTS_JWT_ISSUER` values with your local UI and Kukkuu API.
+2. Start the local Kukkuu UI (`pnpm start`) and, for `@live` tests, a local Kukkuu API instance with browser test JWT verification enabled.
+3. Run `pnpm test:e2e:install` once to download Playwright browsers.
+4. Run `pnpm test:e2e` (or `pnpm test:e2e:mocked` if running without a backend).
 
-For configuration, check the following environment variables:
-
-1. `BROWSER_TESTS_JWT_SIGN_SECRET` needs to be a valid 256 bits token and it needs to be configured the same in both, the API and in the Kukkuu UI in order to verify the self issued JWT for browser testing.
-2. `BROWSER_TESTS_PROJECT_YEAR` defines the (year) project that is used for new child. This matters muc, because the year should linked to the browser test user group in the API.
-3. `BROWSER_TESTS_ENV_URL` tells for Testcafe where the testable UI is
-4. `VITE_API_URI` defines the Kukkuu API GraphQL endpoint. It's important in browser testing configuration for JWT mocking reasons.
-5. `VITE_OIDC_KUKKUU_API_CLIENT_ID` OIDC config that is needed in JWT mocking.
-6. `VITE_OIDC_CLIENT_ID` OIDC config that is needed in JWT mocking.
-7. `VITE_OIDC_AUTHORITY` OIDC config that is needed in JWT mocking.
-
-There is an [.env.test.local.example](.env.test.local.example) that can be copied to a file named `.env.test.local`. If the `.env.test.local` is present, it will be used during the local Testcafe runs.
+For the full setup guide, architecture diagrams, shared-JWT details, and GraphQL/CMS mocking recipes, see [docs/e2e-testing.md](./docs/e2e-testing.md) and [e2e/mocks/README.md](./e2e/mocks/README.md).
 
 ## Headless CMS
 

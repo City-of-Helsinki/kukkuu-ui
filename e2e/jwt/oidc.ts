@@ -2,21 +2,23 @@ import { generateTestJwt, getEpochTimeframeForTestJWt } from './jwt';
 import type {
   OIDCTokenEndpointAccessResponseType,
   OIDCTokenEndpointRefreshResponseType,
-  OIDCUserInfoResponseType,
   OIDCUserDataType,
+  OIDCUserInfoResponseType,
   OIDCUserProfileType,
 } from './types';
 
 /**
  * Generate the OIDC User data
- * that is stored in the session storage in key
+ * that is stored in sessionStorage under key
  * `oidc.user:${oidcAuthority}:${oidcClientId}`
- * (use `getUserStoreKey()` to retrieve the storage key).
+ * (use `HdsLoginProviderStorage.getUserStoreKey()` to retrieve the storage key).
  * @param user user information
- * @returns session storage value for OIDC user manager
+ * @param signingSecret optional secret override (mocked-only tests)
+ * @returns sessionStorage value for OIDC user manager
  */
 export function generateOIDCUserData(
-  user: OIDCUserProfileType
+  user: OIDCUserProfileType,
+  signingSecret?: string
 ): OIDCUserDataType {
   const authTime = new Date();
   const [, expires_at] = getEpochTimeframeForTestJWt(authTime);
@@ -24,41 +26,40 @@ export function generateOIDCUserData(
     user,
     type: 'Bearer',
     authTime,
+    signingSecret,
   });
   const { encodedToken: id_token, payload: profile } = generateTestJwt({
     user,
     type: 'ID',
     authTime,
+    signingSecret,
   });
-
-  // NOTE: The refresh token might not be needed.
-  // const { encodedToken: refresh_token } = generateTestJwt({
-  //   user,
-  //   type: 'Refresh',
-  //   authTime,
-  // });
 
   return {
     access_token,
     expires_at,
     id_token,
     profile,
-    // refresh_token,
     scope: 'openid profile email',
-    session_state: 'session_state should be mocked out', // example: 'f348b261-e00e-4e8f-b0ec-e84eb0541bec'
+    session_state: 'session_state should be mocked out',
     token_type: 'Bearer',
   };
 }
 
 /**
- * Generate API tokens that are stored in the session storage for OIDC login provider.
- * @param user user information
- * @returns tokens that can be used to populate session storage api token fields
+ * Generate API tokens that are stored in sessionStorage for HDS LoginProvider.
+ * @param userManager generated OIDC user data
+ * @param signingSecret optional secret override (mocked-only tests)
+ * @returns tokens that can be used to populate sessionStorage API token fields
  */
-export function generateApiTokens(userManager: OIDCUserDataType) {
+export function generateApiTokens(
+  userManager: OIDCUserDataType,
+  signingSecret?: string
+) {
   const { encodedToken: apiToken } = generateTestJwt({
     user: userManager.profile,
     type: 'Bearer',
+    signingSecret,
   });
   const apiTokenUserReferenceToken = userManager.access_token;
   return { apiToken, apiTokenUserReferenceToken };
@@ -67,21 +68,25 @@ export function generateApiTokens(userManager: OIDCUserDataType) {
 /**
  * Generate a response for authorization service's token endpoint.
  * @param user user information
+ * @param signingSecret optional secret override (mocked-only tests)
  * @returns json object of access and refresh tokens with their expiration info
  */
 export function generateTokenEndpointResponse(
-  user: OIDCUserProfileType
+  user: OIDCUserProfileType,
+  signingSecret?: string
 ): OIDCTokenEndpointAccessResponseType | OIDCTokenEndpointRefreshResponseType {
   const { encodedToken: access_token, payload: accessTokenPayload } =
     generateTestJwt({
       user,
       type: 'Bearer',
+      signingSecret,
     });
 
   const { encodedToken: refresh_token, payload: refreshTokenPayload } =
     generateTestJwt({
       user,
       type: 'Refresh',
+      signingSecret,
     });
 
   return {
