@@ -3,6 +3,10 @@
 
 # Public UI for the Culture Kids (Kulttuurin kummilapset)
 
+> **Architecture & agent context:** system overview in
+> [ARCHITECTURE.md](https://github.com/City-of-Helsinki/kukkuu/blob/HEAD/ARCHITECTURE.md);
+> working instructions for developers and AI agents in [AGENTS.md](./AGENTS.md).
+
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
@@ -10,6 +14,8 @@
 - [Service architecture](#service-architecture)
   - [Environments](#environments)
   - [Frameworks and Libraries](#frameworks-and-libraries)
+  - [Domain Architecture](#domain-architecture)
+    - [Enrolment Lifecycle & Backend Leeway](#enrolment-lifecycle--backend-leeway)
 - [Development](#development)
   - [Requirements](#requirements)
   - [Getting started](#getting-started)
@@ -33,6 +39,7 @@
   - [`pnpm test:browser`](#pnpm-testbrowser)
 - [Headless CMS](#headless-cms)
   - [Headless CMS React Components -lib](#headless-cms-react-components--lib)
+  - [CMS Caching & Loading Architecture](#cms-caching--loading-architecture)
 - [Releases, changelogs and deployments](#releases-changelogs-and-deployments)
   - [Conventional Commits](#conventional-commits)
   - [Releasable units](#releasable-units)
@@ -107,6 +114,17 @@ This project is built using the following key frameworks and libraries:
 - **[Apollo](https://www.apollographql.com/docs/react):** Apollo Client is a comprehensive state management library for JavaScript. It enables you to manage both local and remote data with GraphQL.
 - **[React Helsinki Headless CMS -library](https://github.com/City-of-Helsinki/react-helsinki-headless-cms/):** React Helsinki Headless CMS - is a highly customized component library based on HDS. It is designed for Helsinki City Web applications which are using preconfigured Wordpress Headless CMS environments (compatible with the library). This library is a set of unified visual components.
 
+### Domain Architecture
+
+Detailed documentation for feature domains inside `src/domain/`:
+
+- **[Event Search Architecture (`src/domain/event/search/README.md`)](./src/domain/event/search/README.md):** Documents the 3-layer context/provider stack (`EventSearchProviders`), two-tier URL vs. form draft state synchronization (`useSearchDraftSync`), custom hooks, UI components, and Mermaid architecture/flow diagrams.
+- **[Authentication & LoginProvider Configurations (`src/domain/auth/README.md`)](./src/domain/auth/README.md):** Examples and guidance for local Tunnistamo and test-environment Keycloak configurations.
+
+#### Enrolment Lifecycle & Backend Leeway
+
+The Kukkuu GraphQL API's `ChildNode.activeInternalAndTicketSystemEnrolments` intentionally retains internal enrolments for a post-end-time leeway period (~1 hour after the occurrence ends) before moving them to `ChildNode.pastEvents`. To prevent ongoing enrolments from disappearing or falling into a visibility gap during that leeway window, `ProfileUtil` (`partitionProfileEnrolments` and `mergePastEventsWithEndedEnrolments`) partitions internal enrolments at `startTime + duration`: ongoing occurrences remain in the profile's **Future Events** section until their end time, and ended occurrences are immediately merged into **Past Events** (deduplicated by event ID once the API moves them).
+
 ## Development
 
 ### Requirements
@@ -137,7 +155,7 @@ Using the following instructions you should be able to:
 2. If you want to use the [public test environment's backend](https://kukkuu.api.test.hel.ninja/graphql):
    - Delete `.env.development.local` file, if you have it left over, so `.env.development` is used
 3. If you want to run the Kukkuu backend locally:
-   - Copy `.env.development.local.example` to `.env.development.local` (used as env_file for environment variables)
+   - Copy `.env.development` to `.env.development.local` and set `VITE_API_URI=http://localhost:8081/graphql`
    - Set up the backend by following the steps in [Running the Kukkuu backend locally](#running-the-kukkuu-backend-locally)
 4. Run `pnpm` to install dependencies
 5. Run `pnpm start` to run the app
@@ -154,7 +172,7 @@ Using the following instructions you should be able to:
 
 1. If you want to run the Kukkuu backend locally:
    - Copy `compose.override.yaml.example` to `compose.override.yaml` (used for build args and setting the env_file)
-   - Copy `.env.development.local.example` to `.env.development.local` (used as env_file for environment variables)
+   - Copy `.env.development` to `.env.development.local` and set `VITE_API_URI=http://localhost:8081/graphql`
    - Set up the backend by following the steps in [Running the Kukkuu backend locally](#running-the-kukkuu-backend-locally)
 2. If you want to use the [public test environment's backend](https://kukkuu.api.test.hel.ninja/graphql):
    - Delete `compose.override.yaml`, if you have it left over, so `compose.yaml` is used
@@ -230,11 +248,11 @@ This project uses [Husky](https://typicode.github.io/husky/#/) to manage Git hoo
 The pre-commit hook is configured to run the following commands:
 
 ```sh
-pnpm doctoc .
+pnpm doctoc --update-only .
 pnpm lint-staged --relative
 ```
 
-- `pnpm doctoc .`: This command updates the table of contents in your markdown files.
+- `pnpm doctoc --update-only .`: This command updates the table of contents in your markdown files (only for files with an existing TOC).
 - `pnpm lint-staged --relative`: This command runs linting on staged files to ensure they meet the project's coding standards. The lint-staged configuration can be found from [lint-staged.config.js](./lint-staged.config.js).
   - Using `--relative` flag to reduce command line length,
     as the combined length of all the absolute paths for a large commit can get quite long
@@ -358,6 +376,10 @@ The architecture of the React Helsinki Headless CMS is modular and designed for 
 - Component-Based Structure: The library is organized into reusable React components, each responsible for a specific piece of functionality or UI element. This modularity allows developers to compose applications efficiently by assembling these components as needed.
 - Integration with Headless CMS: The library is tailored to work seamlessly with headless WordPress CMS environments. It relies on GraphQL schemas to fetch and present content, making it heavily dependent on the structure and features of the connected WordPress instance.
 - Apollo Client Integration: For data management, the library utilizes Apollo Client to handle GraphQL queries and mutations. Developers are expected to provide an Apollo client linked to a GraphQL endpoint with a supported schema (headless CMS) in the apolloClient field of the configuration object.
+
+### CMS Caching & Loading Architecture
+
+For in-depth details on Apollo Client persisted caching, Stale-While-Revalidate (SWR) background updates, 0ms startup restoration, accessible skeleton loaders, and GDPR/Cookie Consent configuration, see [docs/cms-caching.md](./docs/cms-caching.md).
 
 ## Releases, changelogs and deployments
 

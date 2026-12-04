@@ -1,5 +1,6 @@
 import React from 'react';
-import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MockedResponse } from '@apollo/client/testing';
 
 import EditProfileModal from '../EditProfileModal';
@@ -9,6 +10,15 @@ import { customRender as render } from '../../../../common/test/customRender';
 import initModal from '../../../../common/test/initModal';
 import { languagesQuery } from '../../../languages/queries/LanguageQueries';
 import { HARDCODED_CMS_LANGUAGE_QUERY_RESPONSE } from '../../../languages/constants';
+import AppConfig from '../../../app/AppConfig';
+
+const TEST_HELSINKI_PROFILE_URL = 'https://helsinki-profile.example.test/';
+
+beforeEach(() => {
+  vi.spyOn(AppConfig, 'helsinkiProfileUrl', 'get').mockReturnValue(
+    TEST_HELSINKI_PROFILE_URL
+  );
+});
 
 const initialValues: MyProfile = {
   id: 'yuiop',
@@ -53,6 +63,7 @@ const getHdsSelect = (elements: HTMLElement[]) => {
 };
 
 const selectOption = async (
+  user: ReturnType<typeof userEvent.setup>,
   selectWrapper: HTMLElement | null,
   optionLabel: string
 ) => {
@@ -64,7 +75,7 @@ const selectOption = async (
     throw Error('Could not find controlling element');
   }
 
-  fireEvent.click(controller);
+  await user.click(controller);
 
   // Wait for options to appear in document.body (HDS 4.x renders in portal)
   await waitFor(() => {
@@ -81,7 +92,7 @@ const selectOption = async (
     throw Error(`Option with label "${optionLabel}" could not be found`);
   }
 
-  fireEvent.click(optionToBeSelected);
+  await user.click(optionToBeSelected);
 };
 
 it('renders snapshot correctly', () => {
@@ -98,21 +109,24 @@ it('renders snapshot correctly', () => {
 });
 
 it('should allow all fields to be filled', async () => {
+  const user = userEvent.setup();
   initModal();
   render(<EditProfileModal {...defaultProps} />, mocks);
 
-  fireEvent.change(screen.getByRole('textbox', { name: 'Puhelinnumero *' }), {
-    target: { value: formData.phoneNumber },
-  });
-  fireEvent.change(screen.getByRole('textbox', { name: 'Etunimi *' }), {
-    target: { value: formData.firstName },
-  });
-  fireEvent.change(screen.getByRole('textbox', { name: 'Sukunimi *' }), {
-    target: {
-      value: formData.lastName,
-    },
-  });
+  const phoneInput = screen.getByRole('textbox', { name: 'Puhelinnumero *' });
+  await user.clear(phoneInput);
+  await user.type(phoneInput, formData.phoneNumber);
+
+  const firstNameInput = screen.getByRole('textbox', { name: 'Etunimi *' });
+  await user.clear(firstNameInput);
+  await user.type(firstNameInput, formData.firstName);
+
+  const lastNameInput = screen.getByRole('textbox', { name: 'Sukunimi *' });
+  await user.clear(lastNameInput);
+  await user.type(lastNameInput, formData.lastName);
+
   await selectOption(
+    user,
     getHdsSelect(screen.getAllByRole('combobox', { name: /asiointikieli/i })),
     'Suomi'
   );
@@ -132,3 +146,142 @@ it('should allow all fields to be filled', async () => {
     ).toContain('Suomi');
   });
 }, 10_000);
+
+it('renders email as readOnly initially and places Save before Cancel', () => {
+  initModal();
+  render(<EditProfileModal {...defaultProps} />, mocks);
+
+  const emailInput = screen.getByLabelText(/sähköpostiosoite/i);
+  expect(emailInput).toHaveAttribute('readonly');
+
+  const saveButton = screen.getByRole('button', { name: 'Tallenna' });
+  const cancelButton = screen.getByRole('button', { name: 'Peruuta' });
+  expect(
+    saveButton.compareDocumentPosition(cancelButton) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy();
+});
+
+it('explains that the email change only affects messaging and links to Helsinki profile', () => {
+  initModal();
+  render(<EditProfileModal {...defaultProps} />, mocks);
+
+  const profileLink = screen.getByRole('link', { name: 'Helsinki-profiilin' });
+  expect(profileLink.closest('p')).toHaveTextContent(
+    'Tässä vaihdat vain sähköpostiosoitteen, johon viestit lähetetään.'
+  );
+  expect(profileLink).toHaveAttribute('href', TEST_HELSINKI_PROFILE_URL);
+  expect(profileLink).toHaveAttribute('target', '_blank');
+  expect(profileLink).toHaveAttribute('rel', 'noopener noreferrer');
+  expect(profileLink).toHaveAccessibleDescription(
+    'Avautuu uudessa välilehdessä'
+  );
+});
+
+it('describes the email input with the info text, and with the error too when one is shown', async () => {
+  const user = userEvent.setup();
+  initModal();
+  render(<EditProfileModal {...defaultProps} />, mocks);
+
+  const emailInput = screen.getByRole('textbox', { name: 'Sähköpostiosoite' });
+  expect(emailInput).toHaveAccessibleDescription(
+    /^Tässä vaihdat vain sähköpostiosoitteen, johon viestit lähetetään\./
+  );
+  expect(emailInput).not.toHaveAccessibleDescription(/Et ole vielä muuttanut/);
+  expect(emailInput).not.toHaveAccessibleDescription(/Avautuu uudessa/);
+
+  await user.click(screen.getByRole('button', { name: 'Vaihda sähköposti' }));
+  expect(emailInput).toHaveFocus();
+  await user.click(screen.getByRole('textbox', { name: 'Etunimi *' }));
+
+  await waitFor(() => {
+    expect(emailInput).toHaveAccessibleDescription(/Et ole vielä muuttanut/);
+  });
+  expect(emailInput).toHaveAccessibleDescription(
+    /^Tässä vaihdat vain sähköpostiosoitteen/
+  );
+});
+
+it('keeps email readOnly on blur and enables editing only via change button', async () => {
+  const user = userEvent.setup();
+  initModal();
+  render(<EditProfileModal {...defaultProps} />, mocks);
+
+  const emailInput = screen.getByLabelText(/sähköpostiosoite/i);
+  const firstNameInput = screen.getByRole('textbox', { name: 'Etunimi *' });
+  const changeEmailButton = screen.getByRole('button', {
+    name: 'Vaihda sähköposti',
+  });
+
+  await user.click(emailInput);
+  await user.click(firstNameInput);
+
+  expect(emailInput).toHaveAttribute('readonly');
+  expect(firstNameInput).toHaveFocus();
+  expect(changeEmailButton).toBeInTheDocument();
+
+  await user.click(changeEmailButton);
+
+  expect(emailInput).not.toHaveAttribute('readonly');
+  expect(emailInput).toHaveFocus();
+
+  // Clicking Cancel inside EditMyEmailForm restores focus to the change button
+  const emailCancelButton = screen.getAllByRole('button', {
+    name: 'Peruuta',
+  })[0];
+  await user.click(emailCancelButton);
+
+  const restoredChangeButton = screen.getByRole('button', {
+    name: 'Vaihda sähköposti',
+  });
+  expect(emailInput).toHaveAttribute('readonly');
+  expect(restoredChangeButton).toHaveFocus();
+});
+
+it('rejects phone numbers shorter than 5 characters via Formik validation', async () => {
+  const user = userEvent.setup();
+  const setIsOpen = vi.fn();
+  initModal();
+  render(<EditProfileModal {...defaultProps} setIsOpen={setIsOpen} />, mocks);
+
+  const phoneInput = screen.getByRole('textbox', { name: 'Puhelinnumero *' });
+  await user.clear(phoneInput);
+  await user.type(phoneInput, '1234');
+  await user.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+  await waitFor(() => {
+    expect(phoneInput).toHaveAttribute('aria-invalid', 'true');
+  });
+  expect(
+    screen.getByText('Puhelinnumerossa on oltava vähintään 5 merkkiä')
+  ).toBeInTheDocument();
+  expect(setIsOpen).not.toHaveBeenCalled();
+});
+
+it('rejects phone numbers longer than 20 characters via Formik validation', async () => {
+  const user = userEvent.setup();
+  const setIsOpen = vi.fn();
+  initModal();
+  render(
+    <EditProfileModal
+      {...defaultProps}
+      initialValues={{
+        ...initialValues,
+        phoneNumber: '012345678901234567890',
+      }}
+      setIsOpen={setIsOpen}
+    />,
+    mocks
+  );
+
+  const phoneInput = screen.getByRole('textbox', { name: 'Puhelinnumero *' });
+  await user.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+  await waitFor(() => {
+    expect(phoneInput).toHaveAttribute('aria-invalid', 'true');
+  });
+  expect(
+    screen.getByText('Puhelinnumerossa voi olla enintään 20 merkkiä')
+  ).toBeInTheDocument();
+  expect(setIsOpen).not.toHaveBeenCalled();
+});

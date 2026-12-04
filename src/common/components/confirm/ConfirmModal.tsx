@@ -1,4 +1,5 @@
-import { FunctionComponent } from 'react';
+import { FunctionComponent, useId } from 'react';
+import { ButtonPresetTheme } from 'hds-react';
 
 import Modal from '../modal/Modal';
 import styles from './confirmModal.module.scss';
@@ -23,6 +24,8 @@ const ConfirmModal: FunctionComponent<ConfirmModalProps> = ({
   ok,
   children,
 }) => {
+  const descriptionId = useId();
+
   const onOk = () => {
     setIsOpen(false);
     answer(true);
@@ -37,23 +40,32 @@ const ConfirmModal: FunctionComponent<ConfirmModalProps> = ({
     <Modal
       isOpen={isOpen}
       label={heading}
+      ariaDescribedBy={children ? descriptionId : undefined}
       showLabelIcon={false}
       showMandatoryFieldLegend={false}
       toggleModal={(value: boolean) => {
         setIsOpen(value);
+        if (!value) {
+          answer(false);
+        }
       }}
       className={styles.modal}
     >
-      {children}
+      {children && <div id={descriptionId}>{children}</div>}
       <div className={styles.buttonGroup}>
         <Button
           className={styles.cancelButton}
           variant="secondary"
+          theme={ButtonPresetTheme.Black}
           onClick={onCancel}
         >
           {cancel}
         </Button>
-        <Button className={styles.okButton} onClick={onOk}>
+        <Button
+          theme={ButtonPresetTheme.Black}
+          className={styles.okButton}
+          onClick={onOk}
+        >
           {ok}
         </Button>
       </div>

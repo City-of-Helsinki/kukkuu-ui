@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ArrayHelpers, FormikState, FormikHelpers } from 'formik';
 import { useTranslation } from 'react-i18next';
-import { IconCrossCircle } from 'hds-react';
+import { ButtonPresetTheme, IconCrossCircle } from 'hds-react';
 
 import styles from './childFormFields.module.scss';
 import { Child } from '../../../child/types/ChildInputTypes';
@@ -13,6 +13,7 @@ import Button from '../../../../common/components/button/Button';
 import FormikTextInput from '../../../../common/components/formikWrappers/FormikTextInput';
 import MandatoryFieldLegend from '../../../../common/components/mandatoryFieldLegend/MandatoryFieldLegend';
 import { publicSvgIconPaths } from '../../../../public_files';
+import { useThemePathOptions } from '../../../event/search/hooks/useThemePathOptions';
 
 type ChildFormFieldProps = {
   child: Child;
@@ -30,6 +31,7 @@ const ChildFormFields: React.FunctionComponent<ChildFormFieldProps> = ({
   arrayHelpers,
 }) => {
   const { t } = useTranslation();
+  const { options: themePathOptions } = useThemePathOptions('id');
 
   return (
     <div className={styles.childFields} key={childIndex}>
@@ -48,6 +50,7 @@ const ChildFormFields: React.FunctionComponent<ChildFormFieldProps> = ({
           {childIndex !== 0 && (
             <Button
               variant="supplementary"
+              theme={ButtonPresetTheme.Black}
               iconEnd={<IconCrossCircle />}
               aria-label={t('child.form.modal.delete.label')}
               onClick={() => arrayHelpers.remove(childIndex)}
@@ -58,12 +61,16 @@ const ChildFormFields: React.FunctionComponent<ChildFormFieldProps> = ({
         </div>
         <div className={styles.childFixedInfo}>
           <div className={styles.childBirthyear}>
-            <label>{t('registration.form.child.birthyear.input.label')}</label>
+            <span className={styles.fieldLabel}>
+              {t('registration.form.child.birthyear.input.label')}
+            </span>
             <p>{child.birthyear}</p>
           </div>
 
           <div className={styles.childHomeCity}>
-            <label>{t('registration.form.child.homeCity.input.label')}</label>
+            <span className={styles.fieldLabel}>
+              {t('registration.form.child.homeCity.input.label')}
+            </span>
             <p>{child.homeCity}</p>
           </div>
         </div>
@@ -72,8 +79,9 @@ const ChildFormFields: React.FunctionComponent<ChildFormFieldProps> = ({
           <FormikTextInput
             id={`children[${childIndex}].name`}
             name={`children[${childIndex}].name`}
+            required={true}
             label={t('registration.form.child.name.input.label')}
-            autoComplete="new-password"
+            autoComplete="off"
             placeholder={t('registration.form.child.name.input.placeholder')}
           />
         </div>
@@ -83,9 +91,21 @@ const ChildFormFields: React.FunctionComponent<ChildFormFieldProps> = ({
           name={`children[${childIndex}].postalCode`}
           label={t('registration.form.child.postalCode.input.label')}
           required={true}
+          autoComplete="postal-code"
           placeholder={t(
             'registration.form.child.postalCode.input.placeholder'
           )}
+        />
+
+        <FormikDropdown
+          id={`children[${childIndex}].themePathId`}
+          name={`children[${childIndex}].themePathId`}
+          value={child.themePathId || ''}
+          label={t('search.filter.themePathLabel')}
+          required={false}
+          clearable={true}
+          options={themePathOptions}
+          placeholder={t('search.filter.themePathPlaceholder')}
         />
 
         <FormikDropdown

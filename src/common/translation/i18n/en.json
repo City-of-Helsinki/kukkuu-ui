@@ -7,6 +7,14 @@
     "errorMessage": "An error occured. Please try again later"
   },
   "appName": "Culture Kids",
+  "article": {
+    "archive": {
+      "title": "Articles"
+    },
+    "error": {
+      "failedToLoad": "Failed to load article"
+    }
+  },
   "auth": {
     "wrongLoginMethod": {
       "description": "It seems like you have registered to the service using another login method. Please log out of the service and try a different login method.",
@@ -63,6 +71,7 @@
     "form": {
       "modal": {
         "add": {
+          "ariaLabel": "Add child. Opens a dialog.",
           "label": "Add child",
           "text": "Add child"
         },
@@ -98,7 +107,14 @@
       "label": "Back"
     },
     "breadcrumbListLabel": "Breadcrumbs",
+    "breadcrumbLoadingLabel": "Loading breadcrumbs",
     "breadcrumbNavigationLabel": "Breadcrumb navigation",
+    "breadcrumbs": {
+      "home": "Home",
+      "articles": "Articles",
+      "events": "Events",
+      "profile": "Culture Kids"
+    },
     "closeButton": {
       "altText": "Close"
     },
@@ -111,7 +127,9 @@
     "form": {
       "leave": {
         "warning": {
-          "text": "Are you sure you want to leave the site? You will lose all unsaved data."
+          "title": "Leave this page?",
+          "text": "Are you sure you want to leave the site? You will lose all unsaved data.",
+          "confirm": "Leave page"
         }
       }
     },
@@ -120,8 +138,13 @@
     },
     "language": {
       "en": "English",
+      "eng": "English",
       "fi": "Suomi",
-      "sv": "Svenska"
+      "fin": "Suomi",
+      "sanaton": "Speechless",
+      "sv": "Svenska",
+      "swe": "Svenska",
+      "zxx": "Speechless"
     },
     "loading": "Loading",
     "menu": {
@@ -162,12 +185,29 @@
     "button": {
       "next": "Next",
       "previous": "Previous"
-    }
+    },
+    "dateTimeSeparator": "at",
+    "dateTimeSeparatorCapitalized": "At"
   },
   "navigation": {
     "error": "Failed to change page. Please try again later"
   },
   "profile": {
+    "breadcrumbs": {
+      "account": "Account"
+    },
+    "hero": {
+      "title": "Account",
+      "titleWithGreeting": "Account – Hi {{firstName}}!",
+      "description": "Here you can see your children's upcoming events and invitation letters by season. You can cancel registrations, edit children's and guardian's details, or register a new child."
+    },
+    "guardian": {
+      "heading": "Guardian",
+      "edit": {
+        "buttonText": "Edit details",
+        "ariaLabel": "Edit details: guardian. Opens a dialog."
+      }
+    },
     "common": {
       "message": {
         "serviceDescription": "We are delighted that you are involved in Culture Kids! Here you can view event invitations and register for events. All Culture Kids are welcome to attend two events per year, one event in the spring and one in the autumn. Sometimes there may be more events available, in which case we will announce it separately. We are looking forward to seeing you!"
@@ -182,6 +222,7 @@
           "text": "Culture Kid"
         }
       },
+      "browseEventsButton": "Browse events",
       "detail": {
         "availableEvent": {
           "readMoreAndEnrolButton": "Read more and register for event",
@@ -190,12 +231,14 @@
         "availableEventGroup": {
           "readMoreButton": "Browse events"
         },
+        "browseEventsButton": "Browse events",
         "birthyear": "Child's year of birth",
         "delete": {
           "prompt": {
             "heading": "Are you sure you want to delete the child's information?",
             "text": "By removing the child's information you will stop receiving invites to events."
           },
+          "ariaLabel": "Remove child profile. Opens a dialog.",
           "text": "Remove child profile"
         },
         "edit": {
@@ -212,9 +255,23 @@
       },
       "navigateToDetail": {
         "buttonLabel": "Navigate to child detail"
-      }
+      },
+      "edit": {
+        "buttonText": "Edit details",
+        "ariaLabel": "Edit details for child {{name}}. Opens a dialog."
+      },
+      "themePath": "Theme path: {{themePath}}"
     },
     "children": {
+      "heading": "Culture Kids and events",
+      "addChild": {
+        "buttonText": "Register a new child",
+        "buttonAriaLabel": "Register a new child. Opens a dialog."
+      },
+      "emptyState": {
+        "title": "No children added",
+        "text": "You have not registered any Culture Kids yet. You can register a child to get started with cultural experiences!"
+      },
       "noChild": {
         "text": "No children have been added"
       },
@@ -230,14 +287,39 @@
       }
     },
     "events": {
+      "future": {
+        "heading": "Upcoming events",
+        "enrolmentNotStarted": "Registration for events starts later."
+      },
+      "searchPrompt": "Registration for season events is now open!",
+      "searchButton": "Search events",
+      "searchButtonAriaLabel": "Search events: {{name}}",
+      "enrolledBadge": "Enrolled",
+      "cancelEnrolmentButton": "Cancel",
+      "cancelEnrolmentAriaLabel": "Cancel enrollment for event {{eventName}}. Opens a dialog.",
+      "cancelDisabledTooltip": "Enrollment can no longer be cancelled online as the event start time is too close.",
+      "readMoreButton": "Read more",
+      "readMoreButtonAriaLabel": "Read more: {{eventName}}",
       "enrolled": {
         "heading": "Your upcoming events"
       },
       "invitations": {
         "heading": "Event invitations"
       },
+      "invitationLetter": {
+        "readButton": "Read invitation letter",
+        "readButtonAriaLabel": "Read invitation letter for season {{eventGroupName}}. Opens a dialog.",
+        "readButtonDefaultAriaLabel": "Read invitation letter. Opens a dialog.",
+        "missingTooltip": "The invitation letter is not available yet.",
+        "modal": {
+          "title": "Invitation letter: {{eventGroupName}}",
+          "titleDefault": "Invitation letter",
+          "closeButton": "Close"
+        }
+      },
       "past": {
-        "heading": "Past events"
+        "heading": "Past events",
+        "empty": "No past events"
       }
     },
     "childNotes": {
@@ -334,12 +416,28 @@
     "enrol": "Register for event",
     "enrolShort": "Register",
     "message": {
-      "cantEnrollNotice": "Please note, that you cannot register for this event."
+      "cantEnrollNotice": "Please note, that you cannot register for this event.",
+      "registrationNotOpen": "Registration has not opened yet",
+      "registrationOpens": "Registration opens {{date}} at {{time}}"
     }
   },
   "event": {
     "cancellation": {
       "buttonText": "Cancel registration",
+      "modal": {
+        "title": "Cancel enrolment",
+        "prompt": "Are you sure you want to cancel your enrolment to the event?",
+        "keepButton": "Keep enrolment",
+        "confirmButton": "Cancel enrolment",
+        "viewDetailsLink": "View event time details",
+        "enrolledBadge": "Enrolled: {{name}}",
+        "childWithCount": "{{name}} + {{count}} extra children",
+        "childWithCount_one": "{{name}} + {{count}} extra child",
+        "childWithCount_other": "{{name}} + {{count}} extra children",
+        "guardianWithCount": "{{name}} + {{count}} extra adult",
+        "guardianWithCount_one": "{{name}} + {{count}} extra adult",
+        "guardianWithCount_other": "{{name}} + {{count}} extra adults"
+      },
       "confirmationModal": {
         "cancel": {
           "buttonText": "Return to the event page"
@@ -353,14 +451,12 @@
       "paragraph": "Please remember to cancel your participation in case you are not able to attend the event so that another child is able to take your place. Thank you!"
     },
     "participantsPerInviteEnum": {
-      "CHILD_AND_1_OR_2_GUARDIANS": "1 child + 1–2 adults",
       "CHILD_AND_GUARDIAN": "1 child + 1 adult",
       "FAMILY": "Family"
     },
     "participantsPerInviteEnumLong": {
-      "CHILD_AND_1_OR_2_GUARDIANS": "One or two adults can accompany a child in this registration",
       "CHILD_AND_GUARDIAN": "One adult can accompany a child in this registration",
-      "FAMILY": "The whole faily is welcome to this event with this registration"
+      "FAMILY": "The whole family is welcome to this event with this registration"
     },
     "register": {
       "form": {
@@ -382,6 +478,165 @@
     "externalTicketSystemButtons": {
       "back": "Back",
       "continue": "Continue to register"
+    },
+    "ticketSystem": {
+      "ticketmaster": "Ticketmaster",
+      "lippupiste": "Lippupiste",
+      "tixly": "Tixly"
+    },
+    "description": {
+      "title": "Description"
+    },
+    "venueInfo": {
+      "title": "Venue information"
+    },
+    "hero": {
+      "backButtonAriaLabel": "Go back",
+      "enrolButton": "Enrol",
+      "viewOccurrencesButton": "View event times and enrol",
+      "claimPasswordButton": "Claim password",
+      "viewPasswordButton": "View password",
+      "enrolledBadge": "Enrolled",
+      "cancelEnrolmentButton": "Cancel enrolment",
+      "cancelEnrolmentAriaLabel": "Cancel enrolment for event {{eventName}}. Opens a dialog.",
+      "viewAllOccurrencesLink": "View all event times",
+      "dateRangeWithCount": "{{dateRange}} ({{count}} occurrences)",
+      "dateRangeWithCount_one": "{{dateRange}} ({{count}} occurrence)",
+      "dateRangeWithCount_other": "{{dateRange}} ({{count}} occurrences)",
+      "multipleVenues": "Multiple event venues",
+      "languageSingle": "Language: {{languages}}",
+      "languagesMultiple": "Languages: {{languages}}"
+    },
+    "sidebar": {
+      "ariaLabel": "Event summary",
+      "dateTitle": "Date and time",
+      "durationTitle": "Duration",
+      "occurrencesCount": "{{count}} event times",
+      "occurrencesCount_one": "{{count}} event time",
+      "occurrencesCount_other": "{{count}} event times",
+      "viewOccurrencesAndEnrol": "View times and enrol",
+      "ticketSystemTitle": "Ticket service",
+      "claimPassword": "Claim password",
+      "viewPassword": "View password",
+      "locationTitle": "Location",
+      "multipleVenues": "Multiple event venues",
+      "openMap": "Open map",
+      "participantsTitle": "Participants",
+      "languagesTitle": "Languages",
+      "languageTitle": "Language"
+    },
+    "occurrencesTable": {
+      "title": "Event times and enrolment",
+      "date": "Date",
+      "dateTime": "Date and time",
+      "time": "Time",
+      "venueName": "Venue",
+      "address": "Address",
+      "languages": "Languages",
+      "specialFeatures": "Special features",
+      "remainingCapacity": "Remaining spots",
+      "remainingSpotsLabel": "Spots remaining: {{count}}",
+      "remainingCount": "{{count}} spots",
+      "remainingCount_one": "{{count}} spot",
+      "remainingCount_other": "{{count}} spots",
+      "remainingSpotsCount": "({{count}} spots left)",
+      "remainingSpotsCount_one": "({{count}} spot left)",
+      "remainingSpotsCount_other": "({{count}} spots left)",
+      "unlimited": "Unlimited",
+      "full": "Event full",
+      "fullBadge": "Full",
+      "enrolledBadge": "Enrolled",
+      "timeLabel": "Time",
+      "languageLabel": "Language",
+      "languagesLabel": "Languages",
+      "venueLabel": "Place",
+      "addressLabel": "Address",
+      "accessibilityLabel": "Accessibility",
+      "accessibilityAriaLabel": "Show accessibility information",
+      "speechlessLabel": "Speechless performance",
+      "speechlessAriaLabel": "Speechless performance",
+      "close": "Close",
+      "venueAddressAriaLabel": "Show address: {{address}}",
+      "venueInfoAriaLabel": "{{venue}}, show venue details. Opens a dialog.",
+      "enrolButton": "Enrol",
+      "enrolButtonAriaLabel": "Enrol, {{dateTime}}. Opens a dialog.",
+      "enrolExternalButtonAriaLabel": "Enrol, {{dateTime}}",
+      "showEnrolmentButton": "View details",
+      "showEnrolmentButtonAriaLabel": "View details, {{dateTime}}. Opens a dialog.",
+      "cancelButton": "Cancel",
+      "alreadyEnrolledOther": "Enrolled in another event time",
+      "alreadyEnrolledOtherAriaLabel": "Enrol, {{dateTime}} – enrolled in another event time",
+      "alreadyEnrolledOtherAriaLabelNoDate": "Enrol – enrolled in another event time",
+      "subscribeNotificationButton": "Subscribe to notifications",
+      "subscribeNotificationButtonAriaLabel": "Subscribe to notifications, {{dateTime}}. Opens a dialog.",
+      "cancelNotificationSubscription": "Cancel notification subscription",
+      "cancelNotificationSubscriptionAriaLabel": "Cancel notification subscription, {{dateTime}}",
+      "action": "Action",
+      "eventEnded": "Event ended",
+      "includesPastOccurrencesSrNote": "The table also includes past event occurrences, which can no longer be enrolled in.",
+      "capacityNotAvailableSr": "Not available",
+      "rowStatusSr": {
+        "enrolledEnded": "enrolled, event ended",
+        "ended": "event ended",
+        "enrolled": "enrolled",
+        "enrolledOther": "enrolled in another event time",
+        "cannotEnrol": "cannot enrol",
+        "full": "full",
+        "canEnrol": "enrolment available"
+      },
+      "alreadyEnrolledNotice": "The child is already enrolled in another occurrence of this event. You can only attend one occurrence.",
+      "noOccurrences": "No upcoming event times available."
+    },
+    "venueModal": {
+      "title": "Venue information",
+      "accessibility": "Accessibility information",
+      "arrivalInstructions": "Arrival instructions",
+      "wcAndFacilities": "Toilets and facilities",
+      "openMap": "Open map",
+      "close": "Close"
+    },
+    "enrolModal": {
+      "title": "Confirm enrolment",
+      "forWhom": "For whom",
+      "freeSpots": "Available spots: {{count}}",
+      "freeSpots_one": "Available spots: 1",
+      "freeSpots_other": "Available spots: {{count}}",
+      "freeSpots_zero": "No available spots",
+      "participantsTitle": "Participants",
+      "cultureKidLabel": "Culture kid",
+      "cultureKidsLabel": "Culture kid",
+      "guardianLabel": "Accompanying adult",
+      "guardianYou": "{{name}} (you)",
+      "defaultGuardian": "Accompanying adult",
+      "bindingNotice": "Enrolment is binding. If you cannot attend, please cancel your spot at least 24 hours before the event so it can be offered to another family.",
+      "noticePreRegisteredOnly": "Please note that due to limited space and participant numbers, only pre-registered participants may attend the event.",
+      "confirmButton": "Confirm enrolment",
+      "cancelButton": "Cancel",
+      "extraChildren": {
+        "label": "Number of additional children",
+        "helperText": "You can enrol up to three additional children.",
+        "helperText_one": "You can enrol one additional child.",
+        "helperText_two": "You can enrol up to two additional children.",
+        "helperText_none": "No extra spots available.",
+        "minusAria": "Decrease other children",
+        "plusAria": "Increase other children"
+      },
+      "extraAdults": {
+        "label": "Number of additional adults",
+        "helperText": "You can enrol one additional adult.",
+        "helperText_none": "No extra spots available.",
+        "minusAria": "Decrease other adults",
+        "plusAria": "Increase other adults"
+      },
+      "success": {
+        "title": "Registration successful",
+        "enrolledBadge": "Enrolled: {{name}}",
+        "extraChildrenSummary_one": "{{name}} + {{count}} extra child",
+        "extraChildrenSummary_other": "{{name}} + {{count}} extra children",
+        "extraAdultsSummary": "{{name}} + {{count}} extra adult",
+        "readyButton": "Done",
+        "unenrolButton": "Cancel enrolment"
+      }
     }
   },
   "eventRedirectPage": {
@@ -408,33 +663,55 @@
     }
   },
   "footer": {
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "cimode": "Translation tool",
+    "cimodeAriaClose": "Hide translation tool from the bottom right corner of the screen",
+    "cimodeAriaOpen": "Translation tool, opens the tool in the bottom right corner of the screen",
+    "cimodeHide": "Hide translation tool",
+    "cimodeTooltip": "Opens a tool to inspect user interface translation keys (CIMODE).",
+    "cimodeTooltipButtonLabel": "More information about translation tool",
+    "cimodeTooltipLabel": "More information about translation tool"
   },
   "home": {
-    "contact": {
-      "heading": {
-        "text": "Contact us"
-      },
-      "service": {
-        "name": "The Culture Kids service",
-        "text": "Contact us to find out more about the service."
-      }
-    },
     "coronaNotice": "All events have been cancelled for the time being, due to the coronavirus. But please don’t let that stop you from joining Culture Kids! We will share more information with everyone who has registered when events can once again be held safely.",
     "instructions": {
-      "heading": {
-        "text": "How can I take part in the activities?"
-      },
-      "icon": {
-        "kid": {
-          "text": "If the child lives in Helsinki and was born in or after 2020, you may sign them up to become a Culture Kid and register with the service."
-        },
-        "theater": {
-          "text": "You can have fun experiencing culture with your child. The events are designed to support your child’s development and well-being."
-        },
-        "ticket": {
-          "text": "You will receive an invitation via e-mail two times a year, and you can use the service to sign up for your preferred events."
+      "section1": {
+        "heading": "What does the activity offer?",
+        "cards": {
+          "age": {
+            "title": "For 0–6-year-olds",
+            "text": "If the child lives in Helsinki and is 0–6 years old, you can sign them up as a Culture Kid and register for the activities."
+          },
+          "ticket": {
+            "title": "Twice a year",
+            "text": "You will receive an invitation to your email twice a year. Through the online service, you can sign up for an event that suits you."
+          },
+          "growth": {
+            "title": "Support for growth",
+            "text": "You can share fun, shared cultural moments with your child. The events are designed to support the child’s development and well-being."
+          }
         }
+      },
+      "section2": {
+        "heading": "What are the events like?",
+        "cards": {
+          "themes": {
+            "title": "Three theme paths",
+            "text": "You can choose events from three theme paths: Rhythm offers music and dance, Story offers theatre and circus, and Trace offers visual arts, literary art, and cultural heritage."
+          },
+          "families": {
+            "title": "For diverse families",
+            "text": "Most events are intended for a child and one adult. For some events, you can also sign up siblings or other close ones."
+          },
+          "intro": {
+            "title": "Introductory events",
+            "text": "You can also get to know the activities at an introductory event, which you can attend once before registering."
+          }
+        }
+      },
+      "moreLanguagesButton": {
+        "text": "Information in different languages",
+        "url": "/en/pages/information-in-different-languages"
       }
     },
     "moreInfo": {
@@ -498,7 +775,9 @@
       }
     },
     "registration": {
-      "text": "Start by entering the hometown and year of birth of the child you want to register. After this you will be able to log in to the service and complete your child’s Culture Kid profile. This should only take a few minutes."
+      "title": "Register child",
+      "text": "Start by entering the hometown and year of birth of the participating child. After this, you will be able to log in to the service and provide other necessary information. This should only take a few minutes.",
+      "submitButton": "Register child"
     },
     "video": {
       "youtubeId": "EyNWdfA4zbM"
@@ -540,6 +819,7 @@
     }
   },
   "navbar": {
+    "primaryNavigationLabel": "Primary navigation",
     "menuButton": {
       "label": "Menu"
     },
@@ -604,8 +884,8 @@
         },
         "name": {
           "input": {
-            "label": "Child’s name",
-            "placeholder": "Enter child's name"
+            "label": "Child’s first name",
+            "placeholder": "Enter child's first name"
           }
         },
         "homeCity": {
@@ -664,7 +944,8 @@
             }
           },
           "change": {
-            "button": "Change the email"
+            "button": "Change the email",
+            "info": "This only changes the email address that messages are sent to. You can change your sign-in email address in <profileLink>Helsinki Profile</profileLink>."
           },
           "errors": {
             "unsuccessful": "Failed to update email"
@@ -755,6 +1036,10 @@
     "general": {
       "required": "Mandatory field"
     },
+    "phoneNumber": {
+      "maxLength": "Telephone number can be at most 20 characters",
+      "minLength": "Telephone number must be at least 5 characters"
+    },
     "postalCode": {
       "invalidFormat": "Invalid format"
     }
@@ -777,6 +1062,9 @@
   },
   "": "Continue",
   "cms": {
+    "error": {
+      "failedToLoadContent": "Failed to load content."
+    },
     "archiveSearch": {
       "title": "News",
       "searchTextPlaceholder": "Search text",
@@ -814,7 +1102,9 @@
         "tableHeadingsType": "Type",
         "storageType1": "Cookie",
         "storageType2": "Local storage",
-        "storageType3": "Session storage"
+        "storageType3": "Session storage",
+        "settingsSaved": "Settings saved",
+        "notificationAriaLabel": "Notification"
       }
     },
     "required": {
@@ -837,6 +1127,8 @@
       }
     },
     "cookies": {
+      "apolloCache": "Site navigation and content data are stored in browser memory (local storage) to speed up page loading and prevent visual flicker.",
+      "cimode": "Translation tool (CIMODE) state and widget visibility are stored in browser session storage.",
       "matomo": "A cookie of the Matomo statistics system",
       "linkedevents": "A cookie to authorise the retrieval of events",
       "i18next": "A cookie to remember the website language selection",
@@ -882,6 +1174,92 @@
           "authenticatedErrorMessage": "There was a problem loading your data. Please try logging into the service again."
         }
       }
+    }
+  },
+  "search": {
+    "title": "Search events",
+    "formHeading": "Find experiences for the Culture Kid",
+    "childNotFoundNotification": "The requested child was not found in your profile. Displaying events for the first child.",
+    "hero": {
+      "title": "Search events",
+      "greeting": "Hello {{name}}!",
+      "description": "We are delighted that you are involved in Culture Kids! Here you can view event invitations and register for events. All Culture Kids are welcome to attend two events per year, one event in the spring and one in the autumn. Sometimes there may be more events available, in which case we will announce it separately. We are looking forward to seeing you!",
+      "selectChild": "Child",
+      "selectChildRequired": "Child",
+      "selectChildPlaceholder": "Select child",
+      "childAge": "{{age}} years"
+    },
+    "childSelector": {
+      "description": "Select child and click Search events to update search results."
+    },
+    "stickyHeader": {
+      "resultsForChild": "Search results for the Culture Kid",
+      "editSearch": "Edit search"
+    },
+    "filter": {
+      "title": "Filter search results",
+      "close": "Close",
+      "themePathLabel": "Theme path",
+      "themePathPlaceholder": "Select theme path",
+      "themePathTooltip": "A theme path groups events according to a theme tailored to the child's age group.",
+      "themePathTooltipButtonLabel": "More information about theme paths",
+      "themePathTooltipLabel": "Theme path",
+      "dateLabel": "Events starting from",
+      "datePlaceholder": "Select date",
+      "dateFilterBadge": "From {{date}}",
+      "accessibilityLabel": "Accessibility",
+      "accessibilityPlaceholder": "Select",
+      "accessibilityTooltipButtonLabel": "Show more information about accessibility",
+      "accessibilityTooltipLabel": "More information about accessibility",
+      "languageLabel": "Language",
+      "languagePlaceholder": "Select language",
+      "availableOnlyLabel": "Show only events with available spots",
+      "familyOnlyLabel": "Show only family events",
+      "submitButton": "Search events",
+      "clearButton": "Clear selections",
+      "activeFilters": "Selected filters",
+      "removeFilter": "Remove selection: {{filter}}"
+    },
+    "notification": {
+      "childThemePath": "Theme path {{themePath}} has been chosen for {{name}}. You can filter results to events on this theme path.",
+      "applyThemePath": "Show only {{themePath}} events",
+      "dismissNotice": "Close notification"
+    },
+    "results": {
+      "sectionLabel": "Search results",
+      "count": "{{count}} search result",
+      "count_one": "{{count}} search result",
+      "count_other": "{{count}} search results",
+      "count_zero": "0 search results",
+      "childHeading": "Culture Kid {{name}}",
+      "noResultsForChild": "No search results found for the Culture Kid {{name}}.",
+      "noResultsAdvice": "Try changing the search criteria.",
+      "noResults": "No available events.",
+      "loadMore": "Show more search results ({{count}})",
+      "announcement": "Search results updated. Found {{count}} results for the Culture Kid {{name}}."
+    },
+    "card": {
+      "enrolButton": "Enrol",
+      "readMoreButton": "Read more",
+      "readMoreButtonAriaLabel": "Read more: {{eventName}}",
+      "readMoreAndEnrolButton": "Read more and enrol",
+      "languages": "Languages: {{languages}}",
+      "dateRangeWithCount": "{{dateRange}} ({{count}} occurrences)",
+      "badgeExample1": "Example badge 1",
+      "badgeExample2": "Example badge 2",
+      "enrolledBadge": "Enrolled",
+      "alreadyEnrolledSeasonBadge": "Season event selected",
+      "familyEventBadge": "Family event",
+      "badgeWithCount": "{{label}} ({{count}})",
+      "alreadyEnrolledNotice": "You are already enrolled in this event.",
+      "alreadyEnrolledSeasonNotice": "You are already enrolled in another event for this season.",
+      "yearlyLimitReachedNotice": "Yearly enrolment limit reached."
+    },
+    "error": {
+      "title": "Failed to load events",
+      "failedToLoadEvents": "The event search could not be completed due to a technical error. Please try again in a moment.",
+      "retryButton": "Try again",
+      "returnToProfile": "Return to profile"
     }
   }
 }

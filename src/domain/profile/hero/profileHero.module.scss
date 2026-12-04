@@ -1,0 +1,60 @@
+@use '~styles/variables';
+@use '~styles/layout';
+
+.heroSection {
+  background-color: var(--color-summer, #ffc61e);
+  color: var(--color-black, #000);
+  position: relative;
+  box-sizing: border-box;
+  min-height: 20rem;
+  padding-top: var(--spacing-2-xl) !important;
+  padding-bottom: var(--spacing-layout-xl) !important;
+
+  @include layout.respond-above(m) {
+    min-height: 24rem;
+    padding-top: var(--spacing-3-xl) !important;
+    padding-bottom: var(--spacing-layout-2-xl) !important;
+  }
+}
+
+.heroKoros {
+  fill: var(--color-white, #fff);
+}
+
+.contentContainer {
+  width: 100%;
+  max-width: var(--container-width-xl, 1200px);
+  margin: 0 auto;
+  box-sizing: border-box;
+
+  .title {
+    font-size: var(--fontsize-heading-xl, 2.5rem);
+    font-weight: 400;
+    margin: 0 0 var(--spacing-m);
+    line-height: 1.2;
+    color: var(--color-black);
+    white-space: pre-line;
+  }
+
+  .description {
+    font-size: var(--fontsize-body-l, 1.125rem);
+    line-height: 1.5;
+    margin: 0 0 var(--spacing-m);
+    max-width: 48rem;
+    color: var(--color-black-90);
+    white-space: pre-line;
+
+    p {
+      margin: 0 0 var(--spacing-s);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .buttonWrapper {
+    margin-top: var(--spacing-l);
+    margin-bottom: var(--spacing-m);
+  }
+}

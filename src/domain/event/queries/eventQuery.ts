@@ -5,6 +5,16 @@ const eventQueryFragments = gql`
     id
     time
     remainingCapacity
+    languages {
+      alpha3Code
+      name
+    }
+    accessibilities {
+      id
+      slug
+      name
+      sortOrder
+    }
     event {
       id
       name
@@ -14,6 +24,11 @@ const eventQueryFragments = gql`
       id
       name
       address
+      description
+      accessibilityInfo
+      arrivalInstructions
+      wcAndFacilities
+      wwwUrl
     }
     childHasFreeSpotNotificationSubscription(childId: $childId)
     ticketSystem {
@@ -51,28 +66,37 @@ const eventQuery = gql`
       participantsPerInvite
       duration
       capacityPerOccurrence
-      canChildEnroll(childId: $childId)
+      enrolmentDeniedReason(childId: $childId)
+      registrationOpensAt
+      themePaths {
+        id
+        slug
+        name
+      }
       eventGroup {
         id
       }
       occurrences(upcoming: true, date: $date, time: $time) {
         ...EventOccurrencesFields
       }
-      allOccurrences: occurrences(upcoming: true) {
+      allOccurrences: occurrences {
         ...EventOccurrencesFields
       }
       ticketSystem {
         type
         ... on TicketmasterEventTicketSystem {
           childPassword(childId: $childId)
+          hasAnyFreePasswords
           url
         }
         ... on LippupisteEventTicketSystem {
           childPassword(childId: $childId)
+          hasAnyFreePasswords
           url
         }
         ... on TixlyEventTicketSystem {
           childPassword(childId: $childId)
+          hasAnyFreePasswords
           url
         }
       }
@@ -82,16 +106,11 @@ const eventQuery = gql`
   ${eventQueryFragments}
 `;
 
-export const eventOccurrenceQuery = gql`
-  query eventOccurrenceQuery($id: ID!, $childId: ID!) {
-    occurrence(id: $id) {
-      ...EventOccurrenceFields
-    }
-  }
-
-  ${eventQueryFragments}
-`;
-
+/**
+ * @deprecated Legacy password query for `EventRedirect`.
+ * Superseded by `EventTicketSystemSection` using `eventExternalTicketSystemHasAnyFreePasswordsQuery`
+ * and `eventQuery`.
+ */
 export const eventExternalTicketSystemPasswordQuery = gql`
   query eventExternalTicketSystemPasswordQuery($id: ID!, $childId: ID!) {
     event(id: $id) {

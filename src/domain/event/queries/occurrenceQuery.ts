@@ -10,6 +10,7 @@ const occurrenceQuery = gql`
     name
     duration
     participantsPerInvite
+    registrationOpensAt
     eventGroup {
       id
     }
@@ -30,6 +31,16 @@ const occurrenceQuery = gql`
     id
     time
     remainingCapacity
+    languages {
+      alpha3Code
+      name
+    }
+    accessibilities {
+      id
+      slug
+      name
+      sortOrder
+    }
     event {
       ...OccurrenceEventFields
     }

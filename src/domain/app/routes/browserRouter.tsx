@@ -1,6 +1,20 @@
-import { createBrowserRouter } from 'react-router';
+import {
+  createBrowserRouter,
+  redirect,
+  replace,
+  type LoaderFunctionArgs,
+  type RouteObject,
+} from 'react-router';
+import trim from 'lodash/trim';
 
-import { NavigateToLocalePath } from './NavigateToLocalePath';
+import i18n from '../../../common/translation/i18n/i18nInit';
+import {
+  DEFAULT_LANGUAGE,
+  SUPPORT_LANGUAGES,
+} from '../../../common/translation/TranslationConstants';
+import AppConfig from '../AppConfig';
+import { cmsArticleLoader, cmsPageLoader } from './cmsLoaders';
+import { getLegacyCmsPageRedirectRoutes } from './legacyCmsRedirectRoutes';
 import AppRoute from '../AppRoute';
 import Layout from '../Layout';
 import Home from '../../home/Home';
@@ -9,16 +23,16 @@ import WrongLoginMethod from '../../auth/WrongLoginMethod';
 import RegistrationForm from '../../registration/form/RegistrationForm';
 import Welcome from '../../registration/welcome/Welcome';
 import Profile from '../../profile/Profile';
-import WithLocaleRoute from './WithLocaleRoute';
 import HeadlessCmsPage from '../../headlessCms/HeadlessCmsPage';
-import WithProfileChildRouteAuthorization from './WithProfileChildRouteAuthorization';
-import ProfileChildDetail from '../../profile/children/child/ProfileChildDetail';
+import ArticleArchivePage from '../../article/ArticleArchivePage';
+import ArticlePage from '../../article/ArticlePage';
+import ProfileChildRedirect from './ProfileChildRedirect';
+import ProfileChildEventsRedirect from './ProfileChildEventsRedirect';
+import SearchRedirect from './SearchRedirect';
+import ChildEventsSearch from '../../event/search/ChildEventsSearch';
 import EventGroupPage from '../../eventGroup/EventGroupPage';
 import Event from '../../event/Event';
-import ExternalTicketSystemEventIsEnrolled from '../../event/ExternalTicketSystemEventIsEnrolled';
-import EventRedirect from '../../event/EventRedirect';
-import EventIsEnrolled from '../../event/EventIsEnrolled';
-import EnrolPage from '../../event/enrol/EnrolPage';
+import LegacyEventRedirect from './LegacyEventRedirect';
 import CookieConsentPage from '../../cookieConsent/CookieConsentPage';
 import Unauthorized from '../../auth/Unauthorized';
 import ManageCommunicationSubscriptions from '../../profile/subscriptions/ManageSubscriptions';
@@ -27,10 +41,49 @@ import KukkuuHDSLoginCallbackHandler from '../../auth/KukkuuHDSLoginCallbackHand
 import SilentRenewRedirect from './SilentRenewRedirect';
 import ApplicationError from '../errorElement/ApplicationError';
 
-const browserRouter = createBrowserRouter([
+export { cmsArticleLoader, cmsPageLoader };
+
+const supportedLocales = Object.values(SUPPORT_LANGUAGES) as string[];
+
+/**
+ * Redirects unprefixed routes (e.g. `/events`, `/profile/child/...`) to the active
+ * locale prefix before React Router renders any child route, preventing a flash of
+ * the front page (`Home`) or `NotFound` during client-side navigation.
+ */
+export const localeRedirectLoader = ({
+  params,
+  request,
+}: LoaderFunctionArgs) => {
+  const locale = params.locale;
+  if (locale && supportedLocales.includes(locale)) {
+    return null;
+  }
+  const url = new URL(request.url);
+  const activeLocale = supportedLocales.includes(i18n.language)
+    ? i18n.language
+    : DEFAULT_LANGUAGE;
+  const isCurrentWindowPath =
+    globalThis.window?.location?.pathname === url.pathname;
+  const hash =
+    url.hash ||
+    (isCurrentWindowPath ? globalThis.window.location.hash : '');
+  const target = `/${activeLocale}${url.pathname}${url.search}${hash}`;
+  return isCurrentWindowPath ? replace(target) : redirect(target);
+};
+
+/**
+ * Generates the application route hierarchy.
+ *
+ * Configures top-level auth and callback routes, locale routing wrapper,
+ * registration and profile views, event search and occurrences, article archives,
+ * and dynamic CMS page fallbacks.
+ *
+ * @returns Array of RouteObject configurations for React Router.
+ */
+export const getAppRoutes = (): RouteObject[] => [
   {
     path: '/',
-    element: <NavigateToLocalePath />,
+    loader: localeRedirectLoader,
   },
   {
     path: '/callback',
@@ -45,7 +98,10 @@ const browserRouter = createBrowserRouter([
   },
   {
     path: '/:locale/*',
-    Component: WithProfileChildRouteAuthorization(WithLocaleRoute(Layout)),
+    Component: Layout,
+    loader: localeRedirectLoader,
+    shouldRevalidate: ({ currentParams, nextParams }) =>
+      currentParams.locale !== nextParams.locale,
     errorElement: <ApplicationError />,
     children: [
       {
@@ -113,6 +169,26 @@ const browserRouter = createBrowserRouter([
         ),
       },
       {
+        path: 'events',
+        element: (
+          <AppRoute
+            isPrivate
+            titleKey="search.title"
+            element={<ChildEventsSearch />}
+          />
+        ),
+      },
+      {
+        path: 'search',
+        element: (
+          <AppRoute
+            isPrivate
+            titleKey="search.title"
+            element={<SearchRedirect />}
+          />
+        ),
+      },
+      {
         path: 'profile/*',
         children: [
           {
@@ -137,8 +213,17 @@ const browserRouter = createBrowserRouter([
                 index: true,
                 element: (
                   <AppRoute
-                    titleKey="profile.child.detail.page.title"
-                    element={<ProfileChildDetail />}
+                    titleKey="profile.heading"
+                    element={<ProfileChildRedirect />}
+                  />
+                ),
+              },
+              {
+                path: 'events',
+                element: (
+                  <AppRoute
+                    titleKey="search.title"
+                    element={<ProfileChildEventsRedirect />}
                   />
                 ),
               },
@@ -154,34 +239,39 @@ const browserRouter = createBrowserRouter([
                 path: 'event/:eventId/past',
                 element: <AppRoute noTitle element={<Event />} />,
               },
+              /** @deprecated Legacy route for external ticket system enrolled view. Redirects to unified event page. */
               {
                 path: 'event/:eventId/external-enrolment',
                 element: (
                   <AppRoute
                     noTitle
-                    element={<ExternalTicketSystemEventIsEnrolled />}
+                    element={<LegacyEventRedirect />}
                   />
                 ),
               },
+              /**
+               * @deprecated Legacy route for external ticket system redirect/claim view.
+               * Redirects to unified event page.
+               */
               {
                 path: 'event/:eventId/redirect',
                 element: (
                   <AppRoute
-                    titleKey="eventRedirectPage.metaTitle"
-                    element={<EventRedirect />}
+                    noTitle
+                    element={<LegacyEventRedirect />}
                   />
                 ),
               },
-              {
-                path: 'occurrence/:occurrenceId',
-                element: <AppRoute noTitle element={<EventIsEnrolled />} />,
-              },
+              /**
+               * @deprecated Legacy route still linked from backend e-mails (`occurrence_enrol_url`).
+               * Redirects to the unified event details page.
+               */
               {
                 path: 'event/:eventId/occurrence/:occurrenceId/enrol',
                 element: (
                   <AppRoute
-                    titleKey="enrolPage.enrol"
-                    element={<EnrolPage />}
+                    noTitle
+                    element={<LegacyEventRedirect hash="" />}
                   />
                 ),
               },
@@ -193,13 +283,38 @@ const browserRouter = createBrowserRouter([
           },
         ],
       },
-      // All the rest of the localised routes should be handled as CMS pages
+      {
+        // Configured via AppConfig.cmsPagesContextPath (originally set to '/pages')
+        path: (() => {
+          const prefix = trim(AppConfig.cmsPagesContextPath, '/');
+          return prefix ? `${prefix}/*` : '*';
+        })(),
+        Component: HeadlessCmsPage,
+        loader: cmsPageLoader,
+      },
+      ...getLegacyCmsPageRedirectRoutes(),
+      {
+        path: trim(AppConfig.cmsArticlesContextPath, '/'),
+        children: [
+          {
+            index: true,
+            Component: ArticleArchivePage,
+          },
+          {
+            path: '*',
+            Component: ArticlePage,
+            loader: cmsArticleLoader,
+          },
+        ],
+      },
       {
         path: '*',
-        Component: HeadlessCmsPage,
+        Component: NotFound,
       },
     ],
   },
-]);
+];
+
+const browserRouter = createBrowserRouter(getAppRoutes());
 
 export default browserRouter;

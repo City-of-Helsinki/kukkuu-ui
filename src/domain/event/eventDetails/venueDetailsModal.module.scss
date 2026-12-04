@@ -1,0 +1,39 @@
+.modal {
+  max-width: 600px;
+
+  .venueName {
+    font-size: var(--fontsize-heading-m, 1.5rem);
+    font-weight: 700;
+    margin: 0 0 var(--spacing-2-xs) 0;
+    color: var(--color-black, #000);
+  }
+
+  .venueAddress {
+    font-size: var(--fontsize-body-m, 1rem);
+    font-weight: 400;
+    margin: 0 0 var(--spacing-m) 0;
+    color: var(--color-black-90, #1a1a1a);
+  }
+
+  .section {
+    margin-bottom: var(--spacing-m);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .sectionTitle {
+      font-size: var(--fontsize-heading-xs, 1.125rem);
+      font-weight: 700;
+      margin: 0 0 var(--spacing-2-xs) 0;
+      color: var(--color-black, #000);
+    }
+
+    p {
+      margin: 0 0 var(--spacing-s) 0;
+      font-size: var(--fontsize-body-m, 1rem);
+      line-height: 1.6;
+      color: var(--color-black-90, #1a1a1a);
+    }
+  }
+}

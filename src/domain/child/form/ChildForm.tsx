@@ -2,6 +2,7 @@ import { FunctionComponent } from 'react';
 import { Formik, FormikProps, Form } from 'formik';
 import { useTranslation } from 'react-i18next';
 import classnames from 'classnames';
+import { ButtonPresetTheme } from 'hds-react';
 import * as yup from 'yup';
 
 import styles from './childForm.module.scss';
@@ -13,6 +14,7 @@ import FormikTextInput from '../../../common/components/formikWrappers/FormikTex
 import { SUPPORTED_START_BIRTH_YEAR } from '../../../common/time/TimeConstants';
 import { CHILD_FORM_TEST_ID } from './constants';
 import { ChildFormType } from '../enums';
+import { useThemePathOptions } from '../../event/search/hooks/useThemePathOptions';
 
 const schema = yup.object().shape({
   homeCity: yup.string().required('validation.general.required'),
@@ -66,6 +68,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
   };
 
   const relationshipOptions = getTranslatedRelationshipOptions(t);
+  const { options: themePathOptions } = useThemePathOptions('id');
   const isImmutable = isFieldImmutable('birthyear');
 
   return (
@@ -76,61 +79,64 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
     >
       {({ isSubmitting, values }: FormikProps<Child>) => (
         <Form id="childForm" data-testid={CHILD_FORM_TEST_ID} noValidate>
-          {isImmutable ? (
-            <div className={styles.birthyearField}>
-              <label>{`${t(
-                'homePage.preliminaryForm.childBirthyear.input.label'
-              )}*`}</label>
-              <p className={styles.immutableField}>{values.birthyear}</p>
-            </div>
-          ) : (
+          <FormikTextInput
+            className={styles.formField}
+            type="number"
+            name="birthyear"
+            id="birthyear"
+            readOnly={isImmutable}
+            label={t('homePage.preliminaryForm.childBirthyear.input.label')}
+            required={true}
+            placeholder={
+              isImmutable
+                ? undefined
+                : t(
+                    'homePage.preliminaryForm.childBirthyear.input.year.placeholder'
+                  )
+            }
+          />
+          <FormikTextInput
+            className={styles.formField}
+            id="name"
+            name="name"
+            required={true}
+            label={t('registration.form.child.name.input.label')}
+            autoComplete="off"
+            placeholder={t('registration.form.child.name.input.placeholder')}
+          />
+          {!isEditForm && (
             <FormikTextInput
-              type="number"
-              name="birthyear"
-              id="birthyear"
-              label={t(
-                'homePage.preliminaryForm.childBirthyear.input.year.placeholder'
-              )}
+              id="homeCity"
+              name="homeCity"
+              label={t('homePage.preliminaryForm.childHomeCity.input.label')}
               required={true}
               placeholder={t(
-                'homePage.preliminaryForm.childBirthyear.input.year.placeholder'
+                'homePage.preliminaryForm.childHomeCity.input.placeholder'
               )}
             />
           )}
-
-          <div className={styles.childInfo}>
-            {!isEditForm && (
-              <FormikTextInput
-                id="homeCity"
-                name="homeCity"
-                label={t('homePage.preliminaryForm.childHomeCity.input.label')}
-                required={true}
-                placeholder={t(
-                  'homePage.preliminaryForm.childHomeCity.input.placeholder'
-                )}
-              />
+          <FormikTextInput
+            className={styles.formField}
+            id="postalCode"
+            name="postalCode"
+            required={true}
+            autoComplete="postal-code"
+            label={t('registration.form.child.postalCode.input.label')}
+            placeholder={t(
+              'registration.form.child.postalCode.input.placeholder'
             )}
-            <FormikTextInput
-              className={styles.formField}
-              id="postalCode"
-              name="postalCode"
-              required={true}
-              label={t('registration.form.child.postalCode.input.label')}
-              placeholder={t(
-                'registration.form.child.postalCode.input.placeholder'
-              )}
-            />
-          </div>
-          <div className={styles.childName}>
-            <FormikTextInput
-              className={styles.formField}
-              id="name"
-              name="name"
-              label={t('registration.form.child.name.input.label')}
-              autoComplete="new-password"
-              placeholder={t('registration.form.child.name.input.placeholder')}
-            />
-          </div>
+          />
+          <FormikDropdown
+            className={styles.formField}
+            id="themePathId"
+            name="themePathId"
+            value={values.themePathId || ''}
+            label={t('search.filter.themePathLabel')}
+            required={false}
+            clearable={true}
+            options={themePathOptions}
+            placeholder={t('search.filter.themePathPlaceholder')}
+          />
           <FormikDropdown
             className={styles.formField}
             id="relationship.type"
@@ -142,22 +148,11 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
             placeholder={t('common.select.default.text')}
           />
           <div
-            className={classnames(
-              styles.buttonGroup,
-              isEditForm ? styles.editChildButtons : styles.addChildButtons
-            )}
+            className={classnames(styles.buttonGroup, styles.editChildButtons)}
           >
-            {isEditForm && (
-              <Button
-                variant="secondary"
-                className={styles.cancelButton}
-                onClick={onCancel}
-              >
-                {t('common.modal.cancel.text')}
-              </Button>
-            )}
             <Button
               type="submit"
+              theme={ButtonPresetTheme.Black}
               className={styles.submitButton}
               disabled={isSubmitting}
             >
@@ -167,12 +162,23 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
                   : 'child.form.modal.add.label'
               )}
             </Button>
+            <Button
+              variant="secondary"
+              theme={ButtonPresetTheme.Black}
+              className={styles.cancelButton}
+              onClick={onCancel}
+            >
+              {t('common.modal.cancel.text')}
+            </Button>
           </div>
           {isEditForm && (
             <Button
               variant="supplementary"
+              theme={ButtonPresetTheme.Black}
               className={styles.deleteChildButton}
               onClick={onDelete}
+              aria-haspopup="dialog"
+              aria-label={t('profile.child.detail.delete.ariaLabel')}
             >
               <span className={styles.deleteChildButtonText}>
                 {t('profile.child.detail.delete.text')}

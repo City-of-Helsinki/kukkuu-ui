@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import * as Sentry from '@sentry/browser';
 import { useMatomo } from '@jonkoops/matomo-tracker-react';
 import * as yup from 'yup';
+import { ButtonPresetTheme } from 'hds-react';
 
 import styles from './editProfileModal.module.scss';
 import { SUPPORT_LANGUAGES } from '../../../common/translation/TranslationConstants';
@@ -41,7 +42,8 @@ const schema = yup.object().shape({
   phoneNumber: yup
     .string()
     .required('validation.general.required')
-    .max(255, 'validation.maxLength'),
+    .min(5, 'validation.phoneNumber.minLength')
+    .max(20, 'validation.phoneNumber.maxLength'),
   language: yup
     .string()
     .required('validation.general.required')
@@ -134,44 +136,45 @@ export default function EditMyProfileForm({
       validationSchema={schema}
     >
       {({ isSubmitting }: FormikProps<UpdateMyProfileMutationInput>) => (
-        <Form id="editProfileForm">
+        <Form id="editProfileForm" noValidate>
           <FormikTextInput
             className={styles.formField}
             id="phoneNumber"
             name="phoneNumber"
             type="tel"
+            autoComplete="tel"
             minLength={5}
-            maxLength={255}
+            maxLength={20}
             required={true}
             label={t('registration.form.guardian.phoneNumber.input.label')}
             placeholder={t(
               'registration.form.guardian.phoneNumber.input.placeholder'
             )}
           />
-          <div className={styles.profileName}>
-            <FormikTextInput
-              className={styles.formField}
-              type="text"
-              required={true}
-              id="firstName"
-              name="firstName"
-              label={t('registration.form.guardian.firstName.input.label')}
-              placeholder={t(
-                'registration.form.guardian.firstName.input.placeholder'
-              )}
-            />
-            <FormikTextInput
-              className={styles.formField}
-              type="text"
-              required={true}
-              id="lastName"
-              name="lastName"
-              label={t('registration.form.guardian.lastName.input.label')}
-              placeholder={t(
-                'registration.form.guardian.lastName.input.placeholder'
-              )}
-            />
-          </div>
+          <FormikTextInput
+            className={styles.formField}
+            type="text"
+            autoComplete="given-name"
+            required={true}
+            id="firstName"
+            name="firstName"
+            label={t('registration.form.guardian.firstName.input.label')}
+            placeholder={t(
+              'registration.form.guardian.firstName.input.placeholder'
+            )}
+          />
+          <FormikTextInput
+            className={styles.formField}
+            type="text"
+            autoComplete="family-name"
+            required={true}
+            id="lastName"
+            name="lastName"
+            label={t('registration.form.guardian.lastName.input.label')}
+            placeholder={t(
+              'registration.form.guardian.lastName.input.placeholder'
+            )}
+          />
           <FormikDropdown
             className={styles.formField}
             id="language"
@@ -197,6 +200,7 @@ export default function EditMyProfileForm({
             )}
           />
           <LanguagesCombobox
+            className={styles.formField}
             helperText={t(
               'registration.form.child.languagesSpokenAtHome.input.helper'
             )}
@@ -209,6 +213,7 @@ export default function EditMyProfileForm({
             catchEscapeKey
           />
           <CheckboxField
+            className={styles.checkboxField}
             id={'hasAcceptedCommunication'}
             name={'hasAcceptedCommunication'}
             label={t(
@@ -217,22 +222,24 @@ export default function EditMyProfileForm({
           />
           <div className={styles.buttonsWrapper}>
             <Button
-              onClick={() => {
-                setIsOpen(false);
-              }}
-              variant="secondary"
-              type="button"
-              className={styles.cancelButton}
-            >
-              {t('common.modal.cancel.text')}
-            </Button>
-
-            <Button
               type="submit"
+              theme={ButtonPresetTheme.Black}
               className={styles.submitButton}
               disabled={isSubmitting}
             >
               {t('common.modal.save.text')}
+            </Button>
+
+            <Button
+              onClick={() => {
+                setIsOpen(false);
+              }}
+              variant="secondary"
+              theme={ButtonPresetTheme.Black}
+              type="button"
+              className={styles.cancelButton}
+            >
+              {t('common.modal.cancel.text')}
             </Button>
           </div>
         </Form>

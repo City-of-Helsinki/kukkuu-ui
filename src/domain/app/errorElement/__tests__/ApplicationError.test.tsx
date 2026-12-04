@@ -8,8 +8,9 @@ describe('ApplicationError', () => {
   it('renders translated content', () => {
     render(<ApplicationError />);
 
+    expect(screen.getByRole('main')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Virhe tapahtui' })
+      screen.getByRole('heading', { level: 1, name: 'Virhe tapahtui' })
     ).toBeInTheDocument();
     expect(screen.getByText(/Jokin meni pieleen\./)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Etusivulle' })).toBeInTheDocument();
@@ -21,7 +22,8 @@ describe('ApplicationError', () => {
     const returnLink = screen.getByRole('link', { name: 'Etusivulle' });
     expect(returnLink).toHaveAttribute('href', '/');
 
-    // Decorative image (alt="") has the presentation role
+    // The icon is decorative (alt=""), so it is presentational rather than an
+    // image in the accessibility tree.
     const icon = screen.getByRole('presentation');
     expect(icon).toHaveAttribute('src', publicSvgIconPaths.adultFace);
   });

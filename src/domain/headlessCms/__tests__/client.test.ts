@@ -1,15 +1,28 @@
 import { graphql, HttpResponse } from 'msw';
+import { SynchronousCachePersistor } from 'apollo3-cache-persist';
 import { PageDocument } from '@city-of-helsinki/react-helsinki-headless-cms/apollo';
 import {
   ApolloClient,
   InMemoryCache,
   NormalizedCacheObject,
 } from '@apollo/client';
+import { toast } from 'react-toastify';
 
+import i18n from '../../../common/translation/i18n/i18nInit';
 import { server } from '../../../test/msw/server';
 import { fakePage } from '../../../utils/cmsMockDataUtils';
-import { createCmsApolloClient } from '../client';
-import { LogLevel, TimedApolloCachePersistor } from '../persistor';
+import AppConfig from '../../app/AppConfig';
+import {
+  clearCmsClientCache,
+  createCmsApolloClient,
+  revalidateStaleCmsCache,
+  setupCmsLanguageChangeListener,
+} from '../client';
+import {
+  LogLevel,
+  PersistedCacheState,
+  TimedApolloCachePersistor,
+} from '../persistor';
 
 let client: ApolloClient<NormalizedCacheObject>;
 const page = fakePage();
@@ -70,10 +83,10 @@ describe('Headless CMS Client', () => {
       client.cache.reset(); // Reset the cache after each test.
     });
 
-    it('clears the local storage on initialization when the persisted cache has expired', async () => {
-      const hasPersistedCacheExpiredSpy = vi
-        .spyOn(TimedApolloCachePersistor.prototype, 'hasPersistedCacheExpired')
-        .mockImplementation(() => true);
+    it('clears the local storage on initialization when the persisted cache is missing', async () => {
+      const getPersistedCacheStateSpy = vi
+        .spyOn(TimedApolloCachePersistor.prototype, 'getPersistedCacheState')
+        .mockReturnValue(PersistedCacheState.Missing);
       const clearLocalStorageSpy = vi.spyOn(
         TimedApolloCachePersistor.prototype,
         'clearLocalStorage'
@@ -82,18 +95,20 @@ describe('Headless CMS Client', () => {
         client.cache as InMemoryCache,
         {
           logLevel: LogLevel.WARN,
-          persistedCacheTimeToLiveMs: 0, // Set TTL to 0 to simulate expiration
+          persistedCacheTimeToLiveMs: 0,
         }
       );
-      expect(cachePersistor.hasPersistedCacheExpired()).toBe(true);
-      expect(hasPersistedCacheExpiredSpy).toHaveBeenCalledTimes(2);
+      expect(cachePersistor.getPersistedCacheState()).toBe(
+        PersistedCacheState.Missing
+      );
+      expect(getPersistedCacheStateSpy).toHaveBeenCalled();
       expect(clearLocalStorageSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('does not clear the local storage when the persisted cache has not expired', async () => {
-      const hasPersistedCacheExpiredSpy = vi
-        .spyOn(TimedApolloCachePersistor.prototype, 'hasPersistedCacheExpired')
-        .mockReturnValue(false);
+    it('does not clear the local storage when the persisted cache is fresh', async () => {
+      const getPersistedCacheStateSpy = vi
+        .spyOn(TimedApolloCachePersistor.prototype, 'getPersistedCacheState')
+        .mockReturnValue(PersistedCacheState.Fresh);
       const clearLocalStorageSpy = vi.spyOn(
         TimedApolloCachePersistor.prototype,
         'clearLocalStorage'
@@ -105,8 +120,32 @@ describe('Headless CMS Client', () => {
           persistedCacheTimeToLiveMs: 10000,
         }
       );
-      expect(cachePersistor.hasPersistedCacheExpired()).toBe(false);
-      expect(hasPersistedCacheExpiredSpy).toHaveBeenCalledTimes(2);
+      expect(cachePersistor.getPersistedCacheState()).toBe(
+        PersistedCacheState.Fresh
+      );
+      expect(getPersistedCacheStateSpy).toHaveBeenCalled();
+      expect(clearLocalStorageSpy).not.toHaveBeenCalled();
+    });
+
+    it('does not clear the local storage when the persisted cache is stale (SWR preservation)', async () => {
+      const getPersistedCacheStateSpy = vi
+        .spyOn(TimedApolloCachePersistor.prototype, 'getPersistedCacheState')
+        .mockReturnValue(PersistedCacheState.Stale);
+      const clearLocalStorageSpy = vi.spyOn(
+        TimedApolloCachePersistor.prototype,
+        'clearLocalStorage'
+      );
+      const cachePersistor = new TimedApolloCachePersistor(
+        client.cache as InMemoryCache,
+        {
+          logLevel: LogLevel.WARN,
+          persistedCacheTimeToLiveMs: 10000,
+        }
+      );
+      expect(cachePersistor.getPersistedCacheState()).toBe(
+        PersistedCacheState.Stale
+      );
+      expect(getPersistedCacheStateSpy).toHaveBeenCalled();
       expect(clearLocalStorageSpy).not.toHaveBeenCalled();
     });
 
@@ -130,8 +169,7 @@ describe('Headless CMS Client', () => {
       expect(persistedTimestamp).not.toBeNull();
     });
 
-    it('restores the cache from localStorage', async () => {
-      // Make a query to write cache
+    it('synchronously restores non-expired cache from localStorage via restoreSync', async () => {
       await client.query({
         query: PageDocument,
         variables: {
@@ -141,7 +179,6 @@ describe('Headless CMS Client', () => {
         fetchPolicy: 'network-only',
       });
 
-      // Create a persistor
       const cachePersistor = new TimedApolloCachePersistor(
         client.cache as InMemoryCache,
         {
@@ -150,14 +187,12 @@ describe('Headless CMS Client', () => {
         }
       );
 
-      // Persist to localStorage
-      cachePersistor.persist();
-
-      // reset the client cache
+      await cachePersistor.persist();
       client.cache.reset();
 
-      // Test that the cache is empty
-      const { data: dataBeforeRestore } = await client.query({
+      cachePersistor.restoreSync();
+
+      const { data: dataAfterSyncRestore } = await client.query({
         query: PageDocument,
         variables: {
           id: page!.id,
@@ -165,43 +200,56 @@ describe('Headless CMS Client', () => {
         },
         fetchPolicy: 'cache-only',
       });
-      expect(dataBeforeRestore).toEqual({});
-
-      // Restore the cache from locaStorage
-      await cachePersistor.restore();
-
-      // Test that the cache is restored
-      const { data: dataAfterRestore } = await client.query({
-        query: PageDocument,
-        variables: {
-          id: page!.id,
-          language: 'EN',
-        },
-        fetchPolicy: 'cache-only',
-      });
-      expect(dataAfterRestore.page.id).toEqual(page!.id);
+      expect(dataAfterSyncRestore.page.id).toEqual(page!.id);
     });
 
-    it('logs a warning when restoring the persisted cache fails', async () => {
+    it('logs an error and continues when synchronously restoring the persisted cache fails', () => {
       vi.spyOn(
         TimedApolloCachePersistor.prototype,
-        'hasPersistedCacheExpired'
-      ).mockReturnValue(false);
+        'getPersistedCacheState'
+      ).mockReturnValue(PersistedCacheState.Fresh);
       const restoreError = new Error('restore failed');
       vi.spyOn(
-        TimedApolloCachePersistor.prototype,
-        'restore'
-      ).mockRejectedValue(restoreError);
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      createCmsApolloClient();
-
-      await vi.waitFor(() => {
-        expect(warnSpy).toHaveBeenCalledWith(
-          'Apollo cache persistor failed:',
-          restoreError
-        );
+        SynchronousCachePersistor.prototype,
+        'restoreSync'
+      ).mockImplementation(() => {
+        throw restoreError;
       });
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      expect(() => createCmsApolloClient()).not.toThrow();
+
+      expect(errorSpy).toHaveBeenCalledWith(
+        'Failed to synchronously restore persisted cache:',
+        restoreError
+      );
+    });
+
+    it('purges the persisted cache from Apollo cache and localStorage', async () => {
+      const cachePersistor = new TimedApolloCachePersistor(
+        client.cache as InMemoryCache,
+        {
+          logLevel: LogLevel.WARN,
+          persistedCacheTimeToLiveMs: 10000,
+        }
+      );
+
+      await cachePersistor.persist();
+      expect(
+        localStorage.getItem(cachePersistor.persistorLocalStorageKey)
+      ).not.toBeNull();
+      expect(
+        localStorage.getItem(cachePersistor.timePersistedLocalStorageKey)
+      ).not.toBeNull();
+
+      await cachePersistor.purge();
+
+      expect(
+        localStorage.getItem(cachePersistor.persistorLocalStorageKey)
+      ).toBeNull();
+      expect(
+        localStorage.getItem(cachePersistor.timePersistedLocalStorageKey)
+      ).toBeNull();
     });
 
     it.each([600000, 10000])(
@@ -227,5 +275,111 @@ describe('Headless CMS Client', () => {
         expect(cachePersistor.hasPersistedCacheExpired()).toBe(true);
       }
     );
+
+    it('revalidates stale CMS cache in background exactly once', async () => {
+      // Simulate stale cache by setting timestamp older than TTL
+      localStorage.setItem(
+        AppConfig.cmsApolloCachePersistedAtLocalStorageKey,
+        (Date.now() - 1000 * 60 * 20).toString()
+      );
+      const staleClient = createCmsApolloClient();
+      const refetchSpy = vi
+        .spyOn(staleClient, 'refetchQueries')
+        .mockResolvedValue([]);
+
+      revalidateStaleCmsCache(staleClient);
+      expect(refetchSpy).toHaveBeenCalledWith({ include: 'active' });
+
+      // Second call should be a no-op
+      refetchSpy.mockClear();
+      revalidateStaleCmsCache(staleClient);
+      expect(refetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('triggers a deduplicated toast error when CMS query fails', async () => {
+      const toastErrorSpy = vi.spyOn(toast, 'error');
+      const link =
+        process.env.VITE_CMS_URI ||
+        'https://kukkuu.app-staging.hkih.hion.dev/graphql';
+      const headlessCms = graphql.link(link);
+      server.use(
+        headlessCms.query('page', () => {
+          return HttpResponse.json(
+            { errors: [{ message: 'Internal server error' }] },
+            { status: 500 }
+          );
+        })
+      );
+
+      await expect(
+        client.query({
+          query: PageDocument,
+          variables: { id: 'error-page', language: 'FI' },
+          fetchPolicy: 'network-only',
+        })
+      ).rejects.toThrow();
+
+      expect(toastErrorSpy).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ toastId: 'cms-error' })
+      );
+    });
+
+    it('clears CMS in-memory cache and localStorage persistence when clearCmsClientCache is called', async () => {
+      const customClient = createCmsApolloClient();
+      const clearStoreSpy = vi
+        .spyOn(customClient, 'clearStore')
+        .mockResolvedValue(undefined as any);
+
+      localStorage.setItem(
+        AppConfig.cmsApolloCacheLocalStorageKey,
+        JSON.stringify({ some: 'cache' })
+      );
+      localStorage.setItem(
+        AppConfig.cmsApolloCachePersistedAtLocalStorageKey,
+        Date.now().toString()
+      );
+
+      await clearCmsClientCache(customClient);
+
+      expect(clearStoreSpy).toHaveBeenCalledTimes(1);
+      expect(
+        localStorage.getItem(AppConfig.cmsApolloCacheLocalStorageKey)
+      ).toBeNull();
+      expect(
+        localStorage.getItem(AppConfig.cmsApolloCachePersistedAtLocalStorageKey)
+      ).toBeNull();
+    });
+
+    it('triggers cache purge automatically on i18n languageChanged event only when switching supported languages', async () => {
+      const customClient = createCmsApolloClient();
+      const resetStoreSpy = vi
+        .spyOn(customClient, 'resetStore')
+        .mockResolvedValue(undefined as any);
+      const cleanup = setupCmsLanguageChangeListener(customClient);
+
+      localStorage.setItem(
+        AppConfig.cmsApolloCacheLocalStorageKey,
+        JSON.stringify({ some: 'cache' })
+      );
+
+      // Emitting undefined, empty string, or unsupported language does NOT reset store
+      i18n.emit('languageChanged', undefined as any);
+      i18n.emit('languageChanged', '');
+      i18n.emit('languageChanged', 'fr');
+      expect(resetStoreSpy).not.toHaveBeenCalled();
+
+      // Trigger supported language change to 'sv'
+      await i18n.changeLanguage('sv');
+
+      expect(resetStoreSpy).toHaveBeenCalledTimes(1);
+      expect(
+        localStorage.getItem(AppConfig.cmsApolloCacheLocalStorageKey)
+      ).toBeNull();
+
+      cleanup();
+      // Restore default language
+      await i18n.changeLanguage('fi');
+    });
   });
 });

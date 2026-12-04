@@ -3,6 +3,9 @@ import { gql } from '@apollo/client';
 const profileQuery = gql`
   fragment MyProfileEnrolmentFields on EnrolmentNode {
     id
+    extraChildrenCount
+    extraGuardiansCount
+    totalSeats
     occurrence {
       id
       time
@@ -37,6 +40,11 @@ const profileQuery = gql`
     name
     birthyear
     postalCode
+    themePath {
+      id
+      slug
+      name
+    }
     project {
       ...MyProfileChildProjectFields
     }

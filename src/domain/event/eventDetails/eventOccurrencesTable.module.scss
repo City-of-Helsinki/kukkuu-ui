@@ -1,0 +1,160 @@
+@use '~styles/variables';
+@use '~styles/layout';
+
+.occurrencesTableSection {
+  background-color: var(--color-white, #fff);
+  padding: 0 0 var(--spacing-4-xl) 0;
+
+  .heading {
+    font-size: var(--fontsize-heading-l, 2rem);
+    font-weight: 500;
+    line-height: 1.2;
+    margin: 0 0 var(--spacing-l) 0;
+    color: var(--color-black, #000);
+  }
+
+  .notificationWrapper {
+    margin-bottom: var(--spacing-l);
+  }
+
+  .tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: var(--spacing-l);
+  }
+
+  .table {
+    --header-background-color: var(--color-summer, #ffc61e);
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+
+    .headerRow {
+      background-color: var(--header-background-color);
+
+      th {
+        padding: var(--spacing-s) var(--spacing-m);
+        font-size: var(--fontsize-body-m, 1rem);
+        font-weight: 700;
+        color: var(--color-black, #000);
+        white-space: nowrap;
+
+        &:last-child {
+          text-align: right;
+        }
+      }
+    }
+
+    .bodyRow {
+      border-bottom: 1px solid var(--color-black-10, #e0e0e0);
+      transition: background-color 0.15s ease-in-out;
+
+      td,
+      th {
+        padding: var(--spacing-s) var(--spacing-m);
+        font-size: var(--fontsize-body-m, 1rem);
+        color: var(--color-black-90, #1a1a1a);
+        vertical-align: middle;
+        text-align: left;
+
+        &:last-child {
+          text-align: right;
+        }
+      }
+
+      &:hover {
+        background-color: var(--color-black-5, #f5f5f5);
+      }
+
+      &.pastRow {
+        td,
+        th {
+          color: var(--color-black-60, #595959);
+        }
+
+        &:hover {
+          background-color: transparent;
+        }
+      }
+    }
+  }
+
+  .pastActionText {
+    display: inline-block;
+    color: var(--color-black-60, #595959);
+    text-align: center;
+    white-space: normal;
+  }
+
+  .dateTimeCell {
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .venueCell {
+    white-space: normal;
+  }
+
+  .languageCell {
+    white-space: nowrap;
+  }
+
+  .specialFeaturesCell {
+    white-space: nowrap;
+  }
+
+  .capacityColumnCell {
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .actionCell {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .noOccurrences {
+    font-size: var(--fontsize-body-l, 1.125rem);
+    color: var(--color-black-60, #666);
+    margin: var(--spacing-m) 0;
+  }
+
+  /* Mobile Accordion Styles */
+  .accordionList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    margin-bottom: var(--spacing-l);
+  }
+
+  .accordionBodyContent {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    width: 100%;
+    padding-top: var(--spacing-xs);
+
+    .detailItem {
+      font-size: var(--fontsize-body-m, 1rem);
+      color: var(--color-black-90, #1a1a1a);
+      line-height: 1.5;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-2-xs);
+      flex-wrap: wrap;
+
+      .detailLabel {
+        font-weight: 700;
+      }
+
+      .detailValue {
+        font-weight: 400;
+      }
+    }
+
+    .accordionActionWrapper {
+      margin-top: var(--spacing-m);
+      width: 100%;
+    }
+  }
+}

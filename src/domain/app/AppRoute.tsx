@@ -1,8 +1,10 @@
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
-import { RouteProps, useNavigate } from 'react-router';
+import { RouteProps, useLocation, useNavigate } from 'react-router';
 import { useOidcClient } from 'hds-react';
 import React from 'react';
+
+import useGetPathname from '../../common/route/utils/useGetPathname';
 
 export type AppRouteProps = Omit<RouteProps, 'lazy' | 'index' | 'children'> & {
   isPrivate?: boolean;
@@ -25,8 +27,9 @@ function AppRoute({
   //
   // For instance, the useAuthenticated hook replaces the current path,
   // in which case the original navigation target would be lost.
-  const { isAuthenticated } = useOidcClient();
+  const { isAuthenticated, isRenewing } = useOidcClient();
 
+  const isAuthRenewing = Boolean(isRenewing?.());
   const canRenderComponent = !isPrivate || isAuthenticated();
 
   if (!titleKey && !noTitle) {
@@ -39,12 +42,25 @@ function AppRoute({
   }
 
   const title = titleKey ? `${t(titleKey)} - ${t('appName')}` : t('appName');
+  const location = useLocation();
+  const getPathname = useGetPathname();
 
   React.useEffect(() => {
-    if (!canRenderComponent) {
-      navigate('/unauthorized', { replace: true });
+    if (!canRenderComponent && !isAuthRenewing) {
+      const nextDestination = `${location.pathname}${location.search}`;
+      navigate(
+        `${getPathname('/unauthorized')}?next=${encodeURIComponent(nextDestination)}`,
+        { replace: true }
+      );
     }
-  }, [canRenderComponent, navigate]);
+  }, [
+    canRenderComponent,
+    getPathname,
+    isAuthRenewing,
+    location.pathname,
+    location.search,
+    navigate,
+  ]);
 
   return (
     <>
@@ -53,7 +69,7 @@ function AppRoute({
       <Helmet>
         <title>{title}</title>
       </Helmet>
-      {element}
+      {canRenderComponent ? element : null}
     </>
   );
 }

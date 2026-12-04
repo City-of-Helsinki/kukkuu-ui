@@ -4,7 +4,7 @@ import { connect } from 'react-redux';
 import { useTranslation, Trans } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import * as yup from 'yup';
-import { CheckboxProps, useOidcClient } from 'hds-react';
+import { ButtonPresetTheme, CheckboxProps, useOidcClient } from 'hds-react';
 
 import styles from './homePreliminaryForm.module.scss';
 import { isChildEligible } from '../../registration/notEligible/NotEligibleUtils';
@@ -81,10 +81,15 @@ const HomePreliminaryForm: FunctionComponent<Props> = ({
   };
 
   return (
-    <section id="register" className={styles.wrapper} ref={forwardRef}>
+    <section
+      id="register"
+      tabIndex={-1}
+      className={styles.wrapper}
+      ref={forwardRef}
+    >
       <div className={styles.homeForm}>
         <div className={styles.heading}>
-          <h2>{t('registration.heading')}</h2>
+          <h2>{t('home.registration.title')}</h2>
           <p>
             <Trans i18nKey="multiline">{t('home.registration.text')}</Trans>
           </p>
@@ -99,6 +104,7 @@ const HomePreliminaryForm: FunctionComponent<Props> = ({
               <Form noValidate id="homePageForm">
                 <div className={styles.inputWrapper}>
                   <FormikTextInput
+                    className={styles.inputField}
                     type="number"
                     name="child.birthyear"
                     id="child.birthyear"
@@ -111,6 +117,7 @@ const HomePreliminaryForm: FunctionComponent<Props> = ({
                     )}
                   />
                   <FormikTextInput
+                    className={styles.inputField}
                     name="child.homeCity"
                     id="child.homeCity"
                     label={t(
@@ -123,6 +130,7 @@ const HomePreliminaryForm: FunctionComponent<Props> = ({
                   />
                 </div>
                 <CheckboxField
+                  className={styles.checkboxField}
                   name="verifyInformation"
                   id="verifyInformation"
                   label={t(
@@ -133,10 +141,11 @@ const HomePreliminaryForm: FunctionComponent<Props> = ({
                 />
                 <Button
                   type="submit"
+                  theme={ButtonPresetTheme.Black}
                   className={styles.submitButton}
                   disabled={isSubmitting || !isRegistrationInformationVerified}
                 >
-                  {t('homePage.hero.buttonText')}
+                  {t('home.registration.submitButton')}
                 </Button>
               </Form>
             );

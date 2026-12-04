@@ -8,6 +8,10 @@ type Config = {
   eventGroupId?: string;
 };
 
+/**
+ * Builds the list of GraphQL refetch queries required after enrolling or unenrolling a child
+ * in an event or event group occurrence.
+ */
 export default function getEventOrEventGroupOccurrenceRefetchQueries({
   childId,
   eventGroupId,
@@ -21,6 +25,7 @@ export default function getEventOrEventGroupOccurrenceRefetchQueries({
       },
     },
     { query: ChildEnrolmentCountDocument, variables: { childId } },
+    'eventsSearchQuery',
   ];
 
   if (!eventGroupId) {

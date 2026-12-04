@@ -1,0 +1,103 @@
+.accordion {
+  --background-color: var(--color-white);
+  --border-color: var(--color-black-60);
+  --header-color: var(--color-black-90);
+  --header-outline-color-focus: var(--color-coat-of-arms);
+  --content-color: var(--color-black-90);
+  --padding-horizontal: var(--spacing-m);
+  --padding-vertical: var(--spacing-m);
+
+  align-items: flex-start;
+  background-color: var(--background-color);
+  border: 2px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--padding-horizontal);
+  padding-right: var(--padding-horizontal);
+}
+
+.pastAccordion {
+  --header-color: var(--color-black-60, #595959);
+  --content-color: var(--color-black-60, #595959);
+}
+
+.accordionHeader {
+  align-items: center;
+  color: var(--header-color);
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--padding-vertical);
+  padding-top: var(--padding-vertical);
+  width: 100%;
+}
+
+.heading {
+  flex: 1 1 auto;
+  font-size: var(--fontsize-heading-m);
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  line-height: var(--lineheight-m);
+  margin: 0;
+}
+
+.headerButton {
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: var(--spacing-xs);
+  justify-content: space-between;
+  line-height: var(--lineheight-m);
+  outline-offset: 0;
+  padding: 0;
+  text-align: start;
+  width: 100%;
+
+  &:focus-visible {
+    outline: 2px solid var(--header-outline-color-focus);
+  }
+}
+
+.toggleIcon {
+  flex-shrink: 0;
+}
+
+.accordionContent {
+  align-items: flex-start;
+  color: var(--content-color);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fontsize-body-m);
+  line-height: var(--lineheight-l);
+  padding-bottom: 0;
+  width: 100%;
+}
+
+.closeButton {
+  --background-color-active: var(--color-black-5);
+  --background-color-focus: transparent;
+  --background-color-hover: var(--color-black-5);
+  --background-color: inherit;
+  --border-color-active: var(--header-outline-color-focus);
+  --border-color-focus: var(--header-outline-color-focus);
+  --border-color-hover: transparent;
+  --border-color: inherit;
+  --color: var(--color-black-90);
+  --color-hover: var(--color-black-90);
+  --color-focus: var(--color-black-90);
+  --color-active: var(--color-black-90);
+  --icon-reposition: unset;
+  --icon-size: 24px;
+  --outline-color-focus: var(--header-outline-color-focus);
+  --padding-horizontal: 8px;
+  align-self: flex-end;
+  border: none;
+  outline-offset: 0;
+
+  &:focus-visible {
+    outline: 2px solid var(--header-outline-color-focus);
+  }
+}

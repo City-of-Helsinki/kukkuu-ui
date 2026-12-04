@@ -1,5 +1,6 @@
 @use '~styles/variables';
 @use '~styles/layout';
+@use '~styles/fonts';
 
 .homeForm {
   padding: 2 * variables.$largeMargin 0;
@@ -12,14 +13,24 @@
   .inputWrapper {
     display: grid;
     align-items: baseline;
+    gap: variables.$baseMargin;
     @include layout.respond-above(l) {
       grid-template-columns: 1fr 1fr;
       gap: 0 variables.$baseMargin;
     }
   }
+
+  .inputField {
+    padding-bottom: 0;
+  }
+
+  .checkboxField {
+    margin: 0;
+  }
 }
 
 .wrapper {
+  background-color: var(--color-summer-light) !important;
   @include layout.formContainer();
 
   @include layout.respond-below(l) {
@@ -29,17 +40,22 @@
 
 .submitButton {
   justify-self: center;
-  width: 80%;
+  margin-top: variables.$baseMargin;
+  width: 100%;
   @include layout.respond-above(m) {
-    width: 60%;
+    width: auto;
   }
 }
 
 .heading {
   text-align: center;
+
   h2 {
     margin-top: 0;
+    font-size: fonts.$h2-font-size;
+    font-weight: 400;
   }
+
   p {
     margin-bottom: variables.$largeMargin;
   }

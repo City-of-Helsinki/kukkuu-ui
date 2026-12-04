@@ -4,6 +4,7 @@ import { Form, Formik } from 'formik';
 import { useMutation } from '@apollo/client';
 import { toast } from 'react-toastify';
 import * as Sentry from '@sentry/browser';
+import { ButtonPresetTheme } from 'hds-react';
 
 import {
   UpdateMyCommunicationSubscriptionsDocument,
@@ -59,18 +60,24 @@ const ManageSubscriptionsForm = ({
       onSubmit={onSubmit}
       validationSchema={schema}
     >
-      <Form aria-label={t('subscriptions.manage.title')}>
-        <CheckboxField
-          id={'hasAcceptedCommunication'}
-          name={'hasAcceptedCommunication'}
-          label={t(
-            'subscriptions.manage.form.fields.hasAcceptedCommunication.label'
-          )}
-        />
-        <Button type="submit">
-          {t('subscriptions.manage.form.submit.button.label')}
-        </Button>
-      </Form>
+      {({ isSubmitting }) => (
+        <Form noValidate aria-label={t('subscriptions.manage.title')}>
+          <CheckboxField
+            id={'hasAcceptedCommunication'}
+            name={'hasAcceptedCommunication'}
+            label={t(
+              'subscriptions.manage.form.fields.hasAcceptedCommunication.label'
+            )}
+          />
+          <Button
+            type="submit"
+            theme={ButtonPresetTheme.Black}
+            disabled={isSubmitting}
+          >
+            {t('subscriptions.manage.form.submit.button.label')}
+          </Button>
+        </Form>
+      )}
     </Formik>
   );
 };

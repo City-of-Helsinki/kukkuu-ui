@@ -1,7 +1,8 @@
 .checkboxField {
   margin: var(--spacing-xs);
-}
-
-.errorText {
-  color: var(--color-error);
+  --background-selected: var(--color-black);
+  --background-hover: var(--color-black);
+  --border-color-selected: var(--color-black);
+  --border-color-selected-hover: var(--color-black);
+  --border-color-selected-focus: var(--color-black);
 }

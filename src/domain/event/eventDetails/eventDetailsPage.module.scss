@@ -1,0 +1,105 @@
+@use '~styles/variables';
+@use '~styles/layout';
+
+.eventDetailsPage {
+  background-color: var(--color-white);
+  min-height: 80vh;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+
+  .breadcrumbsWrapper {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background-color: var(--color-white, #fff);
+
+    .breadcrumbs {
+      max-width: var(--breakpoint-xl, 1248px);
+      margin: 0 auto !important;
+      padding: var(--spacing-xs) var(--spacing-m);
+      box-sizing: border-box;
+    }
+  }
+
+  .skeletonHero {
+    background-color: var(--color-summer, #ffc61e);
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--spacing-l) 0 var(--spacing-3-xl);
+
+    @include layout.respond-above(m) {
+      padding: var(--spacing-2-xl) 0 var(--spacing-4-xl);
+    }
+  }
+
+  .skeletonHeroContainer {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .skeletonHeroGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-l);
+    min-width: 0;
+
+    @include layout.respond-above(m) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-height: 30.6875rem;
+      align-items: center;
+      gap: var(--spacing-xl);
+    }
+  }
+
+  .skeletonHeroImageWrapper {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .skeletonHeroImage {
+    width: 100%;
+    min-height: 14rem;
+
+    @include layout.respond-above(m) {
+      min-height: 24rem;
+    }
+  }
+
+  .skeletonHeroContent {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-l);
+    min-width: 0;
+  }
+
+  .skeletonBodyContainer {
+    padding-top: var(--spacing-2-xl) !important;
+    padding-bottom: var(--spacing-3-xl) !important;
+    box-sizing: border-box;
+  }
+
+  .skeletonBodyGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-xl);
+    min-width: 0;
+
+    @include layout.respond-above(m) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--spacing-2-xl);
+    }
+  }
+
+  .skeletonMainContent {
+    min-width: 0;
+  }
+
+  .skeletonSidebar {
+    background-color: var(--color-black-5, #f2f2f2);
+    padding: var(--spacing-l);
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}

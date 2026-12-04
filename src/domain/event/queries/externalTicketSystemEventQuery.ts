@@ -1,5 +1,9 @@
 import { gql } from '@apollo/client';
 
+/**
+ * @deprecated Legacy query for `ExternalTicketSystemEventIsEnrolled`.
+ * Superseded by the unified `eventQuery`.
+ */
 export const externalTicketSystemEventQuery = gql`
   fragment TicketmasterEventFields on TicketmasterEventTicketSystem {
     childPassword(childId: $childId)
@@ -23,6 +27,7 @@ export const externalTicketSystemEventQuery = gql`
     image
     imageAltText
     participantsPerInvite
+    registrationOpensAt
     occurrences: occurrences(upcoming: true, first: 1) {
       edges {
         node {

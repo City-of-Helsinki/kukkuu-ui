@@ -1,10 +1,15 @@
-import { CookieConsentContextProvider, CookieBanner } from 'hds-react';
+import {
+  CookieConsentContextProvider,
+  CookieBanner,
+  CookieSettingsPage,
+} from 'hds-react';
 import React, { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMatomo } from '@jonkoops/matomo-tracker-react';
 
 import { getCurrentLanguage } from '../../common/translation/TranslationUtils';
 import { MAIN_CONTENT_ID } from '../constants';
+import AppConfig from '../app/AppConfig';
 
 const COOKIE_CONSENT_STORAGE_TYPE = {
   cookie: 1,
@@ -17,9 +22,14 @@ const COOKIE_CONSENT_STORAGE_TYPE = {
 type Props = {
   appName: string;
   allowLanguageSwitch?: boolean;
+  isPage?: boolean;
 };
 
-const CookieConsent: React.FC<Props> = ({ appName, allowLanguageSwitch }) => {
+const CookieConsent: React.FC<Props> = ({
+  appName,
+  allowLanguageSwitch,
+  isPage = false,
+}) => {
   const { i18n } = useTranslation();
   const locale = getCurrentLanguage(i18n);
   const { pushInstruction } = useMatomo();
@@ -114,6 +124,10 @@ const CookieConsent: React.FC<Props> = ({ appName, allowLanguageSwitch }) => {
           storageType1: localized('consent.texts.ui.storageType1'),
           storageType2: localized('consent.texts.ui.storageType2'),
           storageType3: localized('consent.texts.ui.storageType3'),
+          settingsSaved: localized('consent.texts.ui.settingsSaved'),
+          notificationAriaLabel: localized(
+            'consent.texts.ui.notificationAriaLabel'
+          ),
         },
         requiredGroups: [
           {
@@ -121,6 +135,13 @@ const CookieConsent: React.FC<Props> = ({ appName, allowLanguageSwitch }) => {
             title: localized('consent.groups.essential.title'),
             description: localized('consent.groups.essential.text'),
             cookies: [
+              {
+                name: `${AppConfig.cmsApolloCacheLocalStorageKey}*`,
+                host: globalThis.location.hostname,
+                storageType: COOKIE_CONSENT_STORAGE_TYPE.localStorage,
+                description: localized('consent.cookies.apolloCache'),
+                expiration: localized('consent.expiration.year'),
+              },
               {
                 name: 'city-of-helsinki-cookie-consents',
                 host: globalThis.location.hostname,
@@ -185,6 +206,13 @@ const CookieConsent: React.FC<Props> = ({ appName, allowLanguageSwitch }) => {
                 description: localized('consent.cookies.hdsUserReference'),
                 expiration: localized('consent.expiration.session'),
               },
+              {
+                name: 'kukkuu_cimode*',
+                host: globalThis.location.hostname,
+                storageType: COOKIE_CONSENT_STORAGE_TYPE.sessionStorage,
+                description: localized('consent.cookies.cimode'),
+                expiration: localized('consent.expiration.session'),
+              },
             ],
           },
         ],
@@ -232,11 +260,11 @@ const CookieConsent: React.FC<Props> = ({ appName, allowLanguageSwitch }) => {
     <CookieConsentContextProvider
       siteSettings={siteSettings}
       options={{
-        language
+        language,
       }}
       onChange={handleMatomoUpdate}
     >
-      <CookieBanner />
+      {isPage ? <CookieSettingsPage /> : <CookieBanner />}
     </CookieConsentContextProvider>
   );
 };

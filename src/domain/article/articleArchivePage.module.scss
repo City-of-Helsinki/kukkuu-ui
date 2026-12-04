@@ -1,0 +1,22 @@
+@use '~styles/layout';
+@use '~styles/variables';
+
+.articleArchiveContainer {
+  --hcrc-color-hero-bg: var(--color-summer);
+  padding-bottom: var(--spacing-layout-l);
+
+  @include layout.respond-above(m) {
+    padding-bottom: var(--spacing-layout-xl);
+  }
+
+  h1 {
+    overflow-wrap: break-word;
+    -ms-word-break: break-all;
+    word-break: break-word;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+    font-size: variables.$fontsize-heading-xl !important;
+    font-weight: 400 !important;
+    line-height: 1.2;
+  }
+}

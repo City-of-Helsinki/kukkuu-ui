@@ -107,4 +107,21 @@ describe('ManageSubscriptionsForm', () => {
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
     expect(toast.success).not.toHaveBeenCalled();
   });
+
+  it('disables the submit button while mutation is in flight', async () => {
+    const user = userEvent.setup();
+    const delayedMock: MockedResponse = {
+      ...successMock,
+      delay: 100,
+    };
+    renderForm([delayedMock]);
+
+    const submitButton = getSubmitButton();
+    expect(submitButton).toBeEnabled();
+
+    await user.click(submitButton);
+    expect(submitButton).toBeDisabled();
+
+    await waitFor(() => expect(submitButton).toBeEnabled());
+  });
 });

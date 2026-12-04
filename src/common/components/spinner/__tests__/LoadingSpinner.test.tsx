@@ -10,6 +10,7 @@ it('renders snapshot correctly', () => {
 it('render spinner if isLoading is true', () => {
   const { container } = render(<LoadingSpinner isLoading={true} />);
   expect(container.innerHTML).toContain('spinner');
+  expect(screen.getByRole('status')).toBeInTheDocument();
 });
 
 it('render child component if isLoading is false', async () => {

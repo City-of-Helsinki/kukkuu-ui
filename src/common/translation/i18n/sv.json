@@ -7,6 +7,14 @@
     "errorMessage": "Ett fel uppstod. Försök igen senare"
   },
   "appName": "Kulturens fadderbarn",
+  "article": {
+    "archive": {
+      "title": "Artiklar"
+    },
+    "error": {
+      "failedToLoad": "Det gick inte att ladda artikeln"
+    }
+  },
   "auth": {
     "wrongLoginMethod": {
       "description": "Det verkar som om du har använt en annan autentiseringsmetod när du registrerar dig för tjänsten. Logga ut från tjänsten och försök sedan logga in igen med en annan autentiseringsmetod.",
@@ -63,6 +71,7 @@
     "form": {
       "modal": {
         "add": {
+          "ariaLabel": "Lägg till barn. Öppnar en dialogruta.",
           "label": "Lägg till barn",
           "text": "Lägg till fadderbarn"
         },
@@ -98,7 +107,14 @@
       "label": "Tillbaka"
     },
     "breadcrumbListLabel": "Brödsmulor",
+    "breadcrumbLoadingLabel": "Laddar brödsmulnavigering",
     "breadcrumbNavigationLabel": "Brödsmulnavigering",
+    "breadcrumbs": {
+      "home": "Framsida",
+      "articles": "Artiklar",
+      "events": "Evenemang",
+      "profile": "Fadderbarn"
+    },
     "closeButton": {
       "altText": "Stäng"
     },
@@ -111,7 +127,9 @@
     "form": {
       "leave": {
         "warning": {
-          "text": "Är du säker på att du vill lämna sidan? All osparad information kommer att förloras."
+          "title": "Lämna sidan?",
+          "text": "Är du säker på att du vill lämna sidan? All osparad information kommer att förloras.",
+          "confirm": "Lämna sidan"
         }
       }
     },
@@ -120,8 +138,13 @@
     },
     "language": {
       "en": "English",
+      "eng": "English",
       "fi": "Suomi",
-      "sv": "Svenska"
+      "fin": "Suomi",
+      "sanaton": "Utan tal",
+      "sv": "Svenska",
+      "swe": "Svenska",
+      "zxx": "Utan tal"
     },
     "loading": "Läser in",
     "menu": {
@@ -162,12 +185,29 @@
     "button": {
       "next": "Nästa",
       "previous": "Föregående"
-    }
+    },
+    "dateTimeSeparator": "kl.",
+    "dateTimeSeparatorCapitalized": "Kl."
   },
   "navigation": {
     "error": "Det gick inte att byta sida. Försök igen senare"
   },
   "profile": {
+    "breadcrumbs": {
+      "account": "Konto"
+    },
+    "hero": {
+      "title": "Konto",
+      "titleWithGreeting": "Konto – Hej {{firstName}}!",
+      "description": "Här ser du dina barns kommande evenemang och inbjudningsbrev säsongsvis. Du kan avboka anmälningar, redigera barnens och den närstående vuxnas uppgifter eller registrera ett nytt barn."
+    },
+    "guardian": {
+      "heading": "Närstående vuxen",
+      "edit": {
+        "buttonText": "Redigera uppgifter",
+        "ariaLabel": "Redigera uppgifter: närstående vuxen. Öppnar en dialogruta."
+      }
+    },
     "common": {
       "message": {
         "serviceDescription": "Det är fint att ha dig med i Kulturens fadderbarn! Här kan du se evenemangsinbjudningar och anmäla dig till evenemang. Varje fadderbarn kan delta i två evenemang per år, ett evenemang på våren och ett evenemang på hösten. Ibland kan det finnas fler evenemang tillgängliga, om dem informerar vi separat. Vi ses i kulturens tecken!"
@@ -182,6 +222,7 @@
           "text": "Fadderbarn"
         }
       },
+      "browseEventsButton": "Bläddra bland evenemang",
       "detail": {
         "availableEvent": {
           "readMoreAndEnrolButton": "Läs mer och anmäl dig till evenemang",
@@ -190,12 +231,14 @@
         "availableEventGroup": {
           "readMoreButton": "Bläddra i händelser"
         },
+        "browseEventsButton": "Bläddra bland evenemang",
         "birthyear": "Barnets födelseår",
         "delete": {
           "prompt": {
             "heading": "Är du säker på att du vill radera barnets uppgifter?",
             "text": "Om du raderar barnets uppgifter får barnet inte längre inbjudan till evenemang."
           },
+          "ariaLabel": "Radera barnets uppgifter. Öppnar en dialogruta.",
           "text": "Radera barnets uppgifter"
         },
         "edit": {
@@ -212,9 +255,23 @@
       },
       "navigateToDetail": {
         "buttonLabel": "Visa Fadderbarnets uppgifter"
-      }
+      },
+      "edit": {
+        "buttonText": "Redigera uppgifter",
+        "ariaLabel": "Redigera uppgifter: {{name}}. Öppnar en dialogruta."
+      },
+      "themePath": "Temastig: {{themePath}}"
     },
     "children": {
+      "heading": "Kulturbarn och evenemang",
+      "addChild": {
+        "buttonText": "Registrera ett nytt barn",
+        "buttonAriaLabel": "Registrera ett nytt barn. Öppnar en dialogruta."
+      },
+      "emptyState": {
+        "title": "Inga fadderbarn",
+        "text": "Du har ännu inte registrerat några kulturbarn i tjänsten. Du kan registrera ett nytt barn för att börja med kulturupplevelserna!"
+      },
       "noChild": {
         "text": "Inga fadderbarn"
       },
@@ -230,14 +287,39 @@
       }
     },
     "events": {
+      "future": {
+        "heading": "Kommande evenemang",
+        "enrolmentNotStarted": "Anmälan till evenemang börjar senare."
+      },
+      "searchPrompt": "Anmälan till säsongens evenemang har börjat!",
+      "searchButton": "Sök evenemang",
+      "searchButtonAriaLabel": "Sök evenemang: {{name}}",
+      "enrolledBadge": "Anmäld",
+      "cancelEnrolmentButton": "Avboka",
+      "cancelEnrolmentAriaLabel": "Avboka anmälan till evenemanget {{eventName}}. Öppnar en dialogruta.",
+      "cancelDisabledTooltip": "Anmälan kan inte längre avbokas på nätet eftersom det är för kort tid kvar till evenemangets start.",
+      "readMoreButton": "Läs mer",
+      "readMoreButtonAriaLabel": "Läs mer: {{eventName}}",
       "enrolled": {
         "heading": "Dina kommande evenemang"
       },
       "invitations": {
         "heading": "Evenemangsinbjudningar"
       },
+      "invitationLetter": {
+        "readButton": "Läs inbjudningsbrevet",
+        "readButtonAriaLabel": "Läs inbjudningsbrevet för säsongen {{eventGroupName}}. Öppnar en dialogruta.",
+        "readButtonDefaultAriaLabel": "Läs inbjudningsbrevet. Öppnar en dialogruta.",
+        "missingTooltip": "Inbjudningsbrevet är inte tillgängligt ännu.",
+        "modal": {
+          "title": "Inbjudningsbrev: {{eventGroupName}}",
+          "titleDefault": "Inbjudningsbrev",
+          "closeButton": "Stäng"
+        }
+      },
       "past": {
-        "heading": "Gångna evenemang"
+        "heading": "Gångna evenemang",
+        "empty": "Inga tidigare evenemang"
       }
     },
     "childNotes": {
@@ -334,12 +416,28 @@
     "enrol": "Anmäl dig till evenemanget",
     "enrolShort": "Anmäl",
     "message": {
-      "cantEnrollNotice": "Vänligen observera att du inte kan anmäla dig till detta evenemang."
+      "cantEnrollNotice": "Vänligen observera att du inte kan anmäla dig till detta evenemang.",
+      "registrationNotOpen": "Anmälan har inte öppnats ännu",
+      "registrationOpens": "Anmälan öppnas {{date}} kl. {{time}}"
     }
   },
   "event": {
     "cancellation": {
       "buttonText": "Avboka din anmälan",
+      "modal": {
+        "title": "Avboka anmälan",
+        "prompt": "Är du säker på att du vill avboka din anmälan till evenemanget?",
+        "keepButton": "Behåll anmälan",
+        "confirmButton": "Avboka anmälan",
+        "viewDetailsLink": "Visa information om evenemangstiden",
+        "enrolledBadge": "Anmäld: {{name}}",
+        "childWithCount": "{{name}} + {{count}} extra barn",
+        "childWithCount_one": "{{name}} + {{count}} extra barn",
+        "childWithCount_other": "{{name}} + {{count}} extra barn",
+        "guardianWithCount": "{{name}} + {{count}} extra vuxen",
+        "guardianWithCount_one": "{{name}} + {{count}} extra vuxen",
+        "guardianWithCount_other": "{{name}} + {{count}} extra vuxna"
+      },
       "confirmationModal": {
         "cancel": {
           "buttonText": "Tillbaka till evenemangssidan"
@@ -353,12 +451,10 @@
       "paragraph": "Kom ihåg att avboka din plats Ifall du inte kan delta i evenemanget. Då kan får ett annat barn möjligheten att delta istället. Tack för din omtanke!"
     },
     "participantsPerInviteEnum": {
-      "CHILD_AND_1_OR_2_GUARDIANS": "1 barn + 1–2 vuxna",
       "CHILD_AND_GUARDIAN": "1 barn + 1 vuxen",
       "FAMILY": "Familj"
     },
     "participantsPerInviteEnumLong": {
-      "CHILD_AND_1_OR_2_GUARDIANS": "En eller två vuxna kan delta tillsammans med ett fadderbarn per anmälan",
       "CHILD_AND_GUARDIAN": "En vuxen kan delta tillsammans med ett fadderbarn per anmälan",
       "FAMILY": "Hela familjen kan delta tillsammans med ett fadderbarn per anmälan"
     },
@@ -382,6 +478,163 @@
     "externalTicketSystemButtons": {
       "back": "Tillbaka",
       "continue": "Fortsätt till anmälan"
+    },
+    "ticketSystem": {
+      "ticketmaster": "Ticketmaster",
+      "lippupiste": "Lippupiste",
+      "tixly": "Tixly"
+    },
+    "description": {
+      "title": "Beskrivning"
+    },
+    "venueInfo": {
+      "title": "Information om evenemangsplatsen"
+    },
+    "hero": {
+      "backButtonAriaLabel": "Gå tillbaka",
+      "enrolButton": "Anmäl dig",
+      "viewOccurrencesButton": "Se evenemangstider och anmäl dig",
+      "claimPasswordButton": "Lös in lösenord",
+      "viewPasswordButton": "Visa lösenord",
+      "enrolledBadge": "Anmäld",
+      "cancelEnrolmentButton": "Avboka anmälan",
+      "cancelEnrolmentAriaLabel": "Avboka anmälan till evenemanget {{eventName}}. Öppnar en dialogruta.",
+      "viewAllOccurrencesLink": "Se alla tidpunkter",
+      "dateRangeWithCount": "{{dateRange}} ({{count}} tillfällen)",
+      "dateRangeWithCount_one": "{{dateRange}} ({{count}} tillfälle)",
+      "dateRangeWithCount_other": "{{dateRange}} ({{count}} tillfällen)",
+      "multipleVenues": "Flera evenemangsplatser",
+      "languageSingle": "Språk: {{languages}}",
+      "languagesMultiple": "Språk: {{languages}}"
+    },
+    "sidebar": {
+      "ariaLabel": "Evenemangets basuppgifter",
+      "dateTitle": "Tidpunkt",
+      "durationTitle": "Längd",
+      "occurrencesCount": "{{count}} evenemangstider",
+      "occurrencesCount_one": "{{count}} evenemangstid",
+      "occurrencesCount_other": "{{count}} evenemangstider",
+      "viewOccurrencesAndEnrol": "Se tider och anmäl dig",
+      "ticketSystemTitle": "Biljettförsäljning",
+      "claimPassword": "Lös in lösenord",
+      "viewPassword": "Visa lösenord",
+      "locationTitle": "Plats",
+      "multipleVenues": "Flera evenemangsplatser",
+      "openMap": "Öppna kartan",
+      "participantsTitle": "Deltagare",
+      "languagesTitle": "Språk",
+      "languageTitle": "Språk"
+    },
+    "occurrencesTable": {
+      "title": "Evenemangstider och anmälan",
+      "date": "Datum",
+      "dateTime": "Tidpunkt",
+      "time": "Tid",
+      "venueName": "Platsens namn",
+      "address": "Adress",
+      "languages": "Språk",
+      "specialFeatures": "Specialfunktioner",
+      "remainingCapacity": "Platser kvar",
+      "remainingSpotsLabel": "Platser kvar: {{count}}",
+      "remainingCount": "{{count}} platser",
+      "remainingCount_one": "{{count}} plats",
+      "remainingCount_other": "{{count}} platser",
+      "remainingSpotsCount": "(platser kvar: {{count}})",
+      "unlimited": "Obegränsat",
+      "full": "Fullbokat",
+      "fullBadge": "Fullbokat",
+      "enrolledBadge": "Anmäld",
+      "timeLabel": "Tid",
+      "languageLabel": "Språk",
+      "languagesLabel": "Språk",
+      "venueLabel": "Plats",
+      "addressLabel": "Adress",
+      "accessibilityLabel": "Tillgänglighet",
+      "accessibilityAriaLabel": "Visa tillgänglighetsinformation",
+      "speechlessLabel": "Föreställning utan tal",
+      "speechlessAriaLabel": "Föreställning utan tal",
+      "close": "Stäng",
+      "venueAddressAriaLabel": "Visa adress: {{address}}",
+      "venueInfoAriaLabel": "{{venue}}, visa platsinformation. Öppnar en dialogruta.",
+      "enrolButton": "Anmäl dig",
+      "enrolButtonAriaLabel": "Anmäl dig, {{dateTime}}. Öppnar en dialogruta.",
+      "enrolExternalButtonAriaLabel": "Anmäl dig, {{dateTime}}",
+      "showEnrolmentButton": "Se detaljer",
+      "showEnrolmentButtonAriaLabel": "Se detaljer, {{dateTime}}. Öppnar en dialogruta.",
+      "cancelButton": "Avboka",
+      "alreadyEnrolledOther": "Anmäld till en annan tid",
+      "alreadyEnrolledOtherAriaLabel": "Anmäl dig, {{dateTime}} – anmäld till en annan tid",
+      "alreadyEnrolledOtherAriaLabelNoDate": "Anmäl dig – anmäld till en annan tid",
+      "subscribeNotificationButton": "Beställ avisering",
+      "subscribeNotificationButtonAriaLabel": "Beställ avisering, {{dateTime}}. Öppnar en dialogruta.",
+      "cancelNotificationSubscription": "Avbeställ avisering",
+      "cancelNotificationSubscriptionAriaLabel": "Avbeställ avisering, {{dateTime}}",
+      "action": "Åtgärd",
+      "eventEnded": "Evenemanget har avslutats",
+      "includesPastOccurrencesSrNote": "Tabellen innehåller också förflutna evenemangstillfällen som inte längre kan bokas.",
+      "capacityNotAvailableSr": "Inte tillgänglig",
+      "rowStatusSr": {
+        "enrolledEnded": "anmäld, evenemanget har avslutats",
+        "ended": "evenemanget har avslutats",
+        "enrolled": "anmäld",
+        "enrolledOther": "anmäld till en annan tid",
+        "cannotEnrol": "kan inte anmäla sig",
+        "full": "fullbokat",
+        "canEnrol": "anmälan möjlig"
+      },
+      "alreadyEnrolledNotice": "Barnet är redan anmält till ett annat tillfälle för detta evenemang. Du kan endast delta i ett tillfälle.",
+      "noOccurrences": "Inga kommande evenemangstider tillgängliga."
+    },
+    "venueModal": {
+      "title": "Mer information om platsen",
+      "accessibility": "Tillgänglighetsinformation",
+      "arrivalInstructions": "Ankomstinstruktioner",
+      "wcAndFacilities": "Toaletter och utrymmen",
+      "openMap": "Öppna kartan",
+      "close": "Stäng"
+    },
+    "enrolModal": {
+      "title": "Bekräfta anmälan",
+      "forWhom": "För vem",
+      "freeSpots": "Lediga platser: {{count}}",
+      "freeSpots_one": "Lediga platser: 1",
+      "freeSpots_other": "Lediga platser: {{count}}",
+      "freeSpots_zero": "Inga lediga platser",
+      "participantsTitle": "Deltagare",
+      "cultureKidLabel": "Kulturbarn",
+      "cultureKidsLabel": "Kulturbarn",
+      "guardianLabel": "Närstående vuxen",
+      "guardianYou": "{{name}} (du)",
+      "defaultGuardian": "Närstående vuxen",
+      "bindingNotice": "Anmälan är bindande. Om du får förhinder, avboka senast ett dygn före evenemanget så att platsen blir tillgänglig för en annan familj.",
+      "noticePreRegisteredOnly": "Observera att på grund av begränsat utrymme och deltagarantal kan endast förhandsanmälda delta i evenemanget.",
+      "confirmButton": "Bekräfta anmälan",
+      "cancelButton": "Avbryt",
+      "extraChildren": {
+        "label": "Antal övriga barn",
+        "helperText": "Du kan anmäla högst tre övriga barn.",
+        "helperText_one": "Du kan anmäla ett övrigt barn.",
+        "helperText_two": "Du kan anmäla högst två övriga barn.",
+        "helperText_none": "Inga lediga extraplatser.",
+        "minusAria": "Minska övriga barn",
+        "plusAria": "Öka övriga barn"
+      },
+      "extraAdults": {
+        "label": "Antal övriga vuxna",
+        "helperText": "Du kan anmäla en övrig vuxen.",
+        "helperText_none": "Inga lediga extraplatser.",
+        "minusAria": "Minska övriga vuxna",
+        "plusAria": "Öka övriga vuxna"
+      },
+      "success": {
+        "title": "Anmälan lyckades",
+        "enrolledBadge": "Anmäld: {{name}}",
+        "extraChildrenSummary_one": "{{name}} + {{count}} övrigt barn",
+        "extraChildrenSummary_other": "{{name}} + {{count}} övriga barn",
+        "extraAdultsSummary": "{{name}} + {{count}} övrig vuxen",
+        "readyButton": "Klar",
+        "unenrolButton": "Avboka anmälan"
+      }
     }
   },
   "eventRedirectPage": {
@@ -408,33 +661,55 @@
     }
   },
   "footer": {
-    "backToTop": "Tillbaka till upp"
+    "backToTop": "Tillbaka till upp",
+    "cimode": "Översättningsverktyg",
+    "cimodeAriaClose": "Dölj översättningsverktyg från skärmens nedre högra hörn",
+    "cimodeAriaOpen": "Översättningsverktyg, öppnar verktyget i skärmens nedre högra hörn",
+    "cimodeHide": "Dölj översättningsverktyg",
+    "cimodeTooltip": "Öppnar ett verktyg för att granska gränssnittets översättningsnycklar (CIMODE).",
+    "cimodeTooltipButtonLabel": "Mer information om översättningsverktyget",
+    "cimodeTooltipLabel": "Mer information om översättningsverktyget"
   },
   "home": {
-    "contact": {
-      "heading": {
-        "text": "Kontakta oss"
-      },
-      "service": {
-        "name": "Tjänsten Kulturens fadderbarn",
-        "text": "Ta kontakt om du vill få mer information om tjänsten."
-      }
-    },
     "coronaNotice": "På grund av coronavirusepidemin ordnas inga evenemang för tillfället. Kom dock med och anmäl ditt barn som ett kulturens fadderbarn. Vi skickar information till alla fadderbarn när evenemangen kan ordnas tryggt.",
     "instructions": {
-      "heading": {
-        "text": "Hur kan jag delta?"
-      },
-      "icon": {
-        "kid": {
-          "text": "Om barnet bor i Helsingfors och är fött 2020 eller senare, kan du anmäla hen som fadderbarn och registrera dig till tjänsten."
-        },
-        "theater": {
-          "text": "Du kan uppleva trevliga kulturstunder tillsammans med barnet. Evenemangen har planerats så att de stöder barnens utveckling och välbefinnande."
-        },
-        "ticket": {
-          "text": "Du får en inbjudan till din e-post två gånger per år och via tjänsten kan du anmäla dig till de evenemang som passar dig bäst."
+      "section1": {
+        "heading": "Vad erbjuder verksamheten?",
+        "cards": {
+          "age": {
+            "title": "För 0–6-åringar",
+            "text": "Om barnet bor i Helsingfors och är 0–6 år, kan du anmäla hen som kulturbarn och registrera dig till verksamheten."
+          },
+          "ticket": {
+            "title": "Två gånger om året",
+            "text": "Du får en inbjudan till din e-post två gånger om året. Via webbtjänsten kan du anmäla dig till ett evenemang som passar dig."
+          },
+          "growth": {
+            "title": "Stöd för utvecklingen",
+            "text": "Du kan uppleva roliga, gemensamma stunder med barnet kring kultur. Evenemangen har planerats för att stödja barnets utveckling och välbefinnande."
+          }
         }
+      },
+      "section2": {
+        "heading": "Hurudana är evenemangen?",
+        "cards": {
+          "themes": {
+            "title": "Tre temastigar",
+            "text": "Ni kan välja evenemang från tre temastigar: Rytm bjuder på musik och dans, Berättelse på teater och cirkus, och Spår på visuell konst, ordkonst och kulturarv."
+          },
+          "families": {
+            "title": "För olika slags familjer",
+            "text": "De flesta evenemang är avsedda för ett barn och en vuxen. Till en del av evenemangen kan du även anmäla syskon eller andra närstående."
+          },
+          "intro": {
+            "title": "Prova på-evenemang",
+            "text": "Ni kan också bekanta er med verksamheten på ett prova på-evenemang, som man kan delta i en gång före registreringen."
+          }
+        }
+      },
+      "moreLanguagesButton": {
+        "text": "Information på olika språk",
+        "url": "/sv/pages/information-pa-olika-sprak"
       }
     },
     "moreInfo": {
@@ -498,7 +773,9 @@
       }
     },
     "registration": {
-      "text": "Börja med att mata in det deltagande barnets hemort och födelseår. Därefter kan du registrera dig till tjänsten och komplettera ditt barns fadderbarnsprofil. Det tar några minuter."
+      "title": "Registrera barn",
+      "text": "Börja med att mata in det deltagande barnets hemort och födelseår. Därefter kan du logga in i tjänsten och ge övriga nödvändiga uppgifter. Det tar några minuter.",
+      "submitButton": "Registrera barn"
     },
     "video": {
       "youtubeId": "cDB8iN3bVnY"
@@ -540,6 +817,7 @@
     }
   },
   "navbar": {
+    "primaryNavigationLabel": "Huvudnavigering",
     "menuButton": {
       "label": "Meny"
     },
@@ -604,8 +882,8 @@
         },
         "name": {
           "input": {
-            "label": "Barnets namn",
-            "placeholder": "Ange barnets namn"
+            "label": "Barnets förnamn",
+            "placeholder": "Ange barnets förnamn"
           }
         },
         "homeCity": {
@@ -664,7 +942,8 @@
             }
           },
           "change": {
-            "button": "Byta e-postadress"
+            "button": "Byta e-postadress",
+            "info": "Här ändrar du bara den e-postadress som meddelandena skickas till. E-postadressen som du använder för att logga in kan du ändra i <profileLink>Helsingforsprofilen</profileLink>."
           },
           "errors": {
             "unsuccessful": "Det gick inte att uppdatera e-postadress"
@@ -755,6 +1034,10 @@
     "general": {
       "required": "Obligatoriskt fält"
     },
+    "phoneNumber": {
+      "maxLength": "Telefonnumret får innehålla högst 20 tecken",
+      "minLength": "Telefonnumret måste innehålla minst 5 tecken"
+    },
     "postalCode": {
       "invalidFormat": "Ogiltigt format"
     }
@@ -777,6 +1060,9 @@
   },
   "": "Fortsätta",
   "cms": {
+    "error": {
+      "failedToLoadContent": "Det gick inte att ladda innehållet."
+    },
     "archiveSearch": {
       "title": "Aktuellt",
       "searchTextPlaceholder": "Söktext",
@@ -814,7 +1100,9 @@
         "tableHeadingsType": "Typ",
         "storageType1": "Kaka",
         "storageType2": "Lokal lagring",
-        "storageType3": "Session lagring"
+        "storageType3": "Session lagring",
+        "settingsSaved": "Inställningarna har sparats",
+        "notificationAriaLabel": "Meddelande"
       }
     },
     "required": {
@@ -837,6 +1125,8 @@
       }
     },
     "cookies": {
+      "apolloCache": "Webbplatsens meny- och innehållsuppgifter sparas i webbläsarens minne (local storage) för att påskynda sidladdningen och förhindra flimmer.",
+      "cimode": "Översättningsverktygets (CIMODE) tillstånd och synlighet sparas i webbläsarens sessionsminne (session storage).",
       "matomo": "Kaka för statistiksystemet Matomo",
       "linkedevents": "Kaka för att söka evenemang",
       "i18next": "Kaka som sparar användarens språkval på webbplatsen",
@@ -882,6 +1172,92 @@
           "authenticatedErrorMessage": "Det gick inte att ladda dina data. Försök att logga in på tjänsten igen."
         }
       }
+    }
+  },
+  "search": {
+    "title": "Sök evenemang",
+    "formHeading": "Hitta upplevelser för kulturbarnet",
+    "childNotFoundNotification": "Det valda barnet hittades inte i din profil. Evenemang för det första barnet visas.",
+    "hero": {
+      "title": "Sök evenemang",
+      "greeting": "Hej {{name}}!",
+      "description": "Det är fint att ha dig med i Kulturens fadderbarn! Här kan du se evenemangsinbjudningar och anmäla dig till evenemang. Varje fadderbarn kan delta i två evenemang per år, ett evenemang på våren och ett evenemang på hösten. Ibland kan det finnas fler evenemang tillgängliga, om dem informerar vi separat. Vi ses i kulturens tecken!",
+      "selectChild": "Barn",
+      "selectChildRequired": "Barn",
+      "selectChildPlaceholder": "Välj barn",
+      "childAge": "{{age}} år"
+    },
+    "childSelector": {
+      "description": "Välj barn och tryck på Sök evenemang för att uppdatera sökresultaten."
+    },
+    "stickyHeader": {
+      "resultsForChild": "Sökresultat för kulturbarnet",
+      "editSearch": "Redigera sökning"
+    },
+    "filter": {
+      "title": "Filtrera sökresultat",
+      "close": "Stäng",
+      "themePathLabel": "Temastig",
+      "themePathPlaceholder": "Välj temastig",
+      "themePathTooltip": "Temastigen grupperar evenemang enligt ett visst tema för barnets åldersgrupp.",
+      "themePathTooltipButtonLabel": "Mer information om temastigar",
+      "themePathTooltipLabel": "Temastig",
+      "dateLabel": "Evenemang från och med",
+      "datePlaceholder": "Välj datum",
+      "dateFilterBadge": "Från {{date}}",
+      "accessibilityLabel": "Tillgänglighet",
+      "accessibilityPlaceholder": "Välj",
+      "accessibilityTooltipButtonLabel": "Visa mer information om tillgänglighet",
+      "accessibilityTooltipLabel": "Mer information om tillgänglighet",
+      "languageLabel": "Språk",
+      "languagePlaceholder": "Välj språk",
+      "availableOnlyLabel": "Visa endast lediga platser",
+      "familyOnlyLabel": "Visa endast familjeevenemang",
+      "submitButton": "Sök evenemang",
+      "clearButton": "Rensa val",
+      "activeFilters": "Valda filter",
+      "removeFilter": "Ta bort val: {{filter}}"
+    },
+    "notification": {
+      "childThemePath": "För barnet {{name}} har temastigen {{themePath}} valts. Du kan avgränsa sökresultaten till evenemang i denna temastig.",
+      "applyThemePath": "Visa endast {{themePath}}-evenemang",
+      "dismissNotice": "Stäng meddelande"
+    },
+    "results": {
+      "sectionLabel": "Sökresultat",
+      "count": "{{count}} sökresultat",
+      "count_one": "{{count}} sökresultat",
+      "count_other": "{{count}} sökresultat",
+      "count_zero": "0 sökresultat",
+      "childHeading": "Kulturbarnet {{name}}",
+      "noResultsForChild": "Inga sökresultat hittades för kulturbarnet {{name}}.",
+      "noResultsAdvice": "Försök ändra sökvillkoren.",
+      "noResults": "Inga tillgängliga evenemang.",
+      "loadMore": "Visa fler sökresultat ({{count}})",
+      "announcement": "Sökresultat uppdaterade. {{count}} resultat hittades för kulturbarnet {{name}}."
+    },
+    "card": {
+      "enrolButton": "Anmäl dig",
+      "readMoreButton": "Läs mer",
+      "readMoreButtonAriaLabel": "Läs mer: {{eventName}}",
+      "readMoreAndEnrolButton": "Läs mer och anmäl dig",
+      "languages": "Språk: {{languages}}",
+      "dateRangeWithCount": "{{dateRange}} ({{count}} tillfällen)",
+      "badgeExample1": "Exempelmärke 1",
+      "badgeExample2": "Exempelmärke 2",
+      "enrolledBadge": "Anmäld",
+      "alreadyEnrolledSeasonBadge": "Säsongens evenemang valt",
+      "familyEventBadge": "Familjeevenemang",
+      "badgeWithCount": "{{label}} ({{count}})",
+      "alreadyEnrolledNotice": "Du har redan anmält dig till detta evenemang.",
+      "alreadyEnrolledSeasonNotice": "Du har redan anmält dig till ett annat evenemang denna säsong.",
+      "yearlyLimitReachedNotice": "Årliga anmälningskvoten är fylld."
+    },
+    "error": {
+      "title": "Det gick inte att ladda evenemang",
+      "failedToLoadEvents": "Evenemangssökningen kunde inte slutföras på grund av ett tekniskt fel. Försök igen om en stund.",
+      "retryButton": "Försök igen",
+      "returnToProfile": "Återgå till profilen"
     }
   }
 }

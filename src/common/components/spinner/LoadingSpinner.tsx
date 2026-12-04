@@ -12,7 +12,11 @@ const LoadingSpinner: FunctionComponent<{
   return (
     <>
       {isLoading ? (
-        <div className={styles.spinnerWrapper} aria-label={t('common.loading')}>
+        <div
+          className={styles.spinnerWrapper}
+          role="status"
+          aria-label={t('common.loading')}
+        >
           <div className={styles.spinner} />
         </div>
       ) : (

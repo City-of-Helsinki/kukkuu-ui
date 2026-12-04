@@ -103,7 +103,7 @@ function renderRegistrationForm(props = {}) {
 }
 
 const getAddChildButton = () =>
-  screen.getByRole('button', { name: 'Lisää lapsi' });
+  screen.getByRole('button', { name: /Lisää lapsi/i });
 const getSubmitButton = () =>
   screen.getByRole('button', { name: 'Ilmoittaudu mukaan' });
 
@@ -156,7 +156,7 @@ describe('RegistrationForm', () => {
       await screen.findByTestId(FORM_TESTID);
       expect(screen.getByLabelText(/Sähköpostiosoite/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Puhelinnumero/i)).toBeInTheDocument();
-      expect(screen.getByLabelText(/Etunimi/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/^Etunimi/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Sukunimi/i)).toBeInTheDocument();
     });
 
@@ -178,13 +178,124 @@ describe('RegistrationForm', () => {
     it('renders the add child button', async () => {
       renderRegistrationForm();
       await screen.findByTestId(FORM_TESTID);
-      expect(getAddChildButton()).toBeInTheDocument();
+      const addChildButton = getAddChildButton();
+      expect(addChildButton).toBeInTheDocument();
+      expect(addChildButton).toHaveAttribute('aria-haspopup', 'dialog');
+    });
+
+    it('exposes clean accessible name on agree checkbox without raw markup placeholders', async () => {
+      renderRegistrationForm();
+      await screen.findByTestId(FORM_TESTID);
+      const agreeCheckbox = screen.getByRole('checkbox', {
+        name: /Olen tutustunut tämän palvelun rekisteriselosteeseen/i,
+      });
+      expect(agreeCheckbox).toBeInTheDocument();
+      expect(agreeCheckbox).not.toHaveAttribute('aria-label');
+      expect(agreeCheckbox).toHaveAttribute('aria-labelledby', 'agree-label');
     });
 
     it('renders the submit button', async () => {
       renderRegistrationForm();
       await screen.findByTestId(FORM_TESTID);
       expect(getSubmitButton()).toBeInTheDocument();
+    });
+
+    it('sets noValidate and proper autocomplete attributes on guardian inputs', async () => {
+      renderRegistrationForm();
+      const form = await screen.findByTestId(FORM_TESTID);
+      expect(form).toHaveAttribute('novalidate');
+      expect(screen.getByLabelText(/Sähköpostiosoite/i)).toHaveAttribute(
+        'autocomplete',
+        'email'
+      );
+      expect(screen.getByLabelText(/Puhelinnumero/i)).toHaveAttribute(
+        'autocomplete',
+        'tel'
+      );
+      expect(screen.getByLabelText(/^Etunimi/i)).toHaveAttribute(
+        'autocomplete',
+        'given-name'
+      );
+      expect(screen.getByLabelText(/Sukunimi/i)).toHaveAttribute(
+        'autocomplete',
+        'family-name'
+      );
+    });
+
+    it('links validation errors with aria-invalid and aria-describedby on invalid submit', async () => {
+      const user = userEvent.setup();
+      renderRegistrationForm();
+      await screen.findByTestId(FORM_TESTID);
+
+      await user.click(getSubmitButton());
+
+      const phoneInput = screen.getByLabelText(/Puhelinnumero/i);
+      await waitFor(() => {
+        expect(phoneInput).toHaveAttribute('aria-invalid', 'true');
+      });
+      expect(phoneInput).toHaveAttribute(
+        'aria-describedby',
+        expect.stringContaining('guardian.phoneNumber-error')
+      );
+
+      const agreeCheckbox = screen.getByRole('checkbox', {
+        name: /Olen tutustunut tämän palvelun rekisteriselosteeseen/i,
+      });
+      expect(agreeCheckbox).toHaveAttribute('aria-invalid', 'true');
+      expect(agreeCheckbox).toHaveAttribute('aria-describedby', 'agree-error');
+      const agreeError = document.getElementById('agree-error');
+      expect(agreeError).toBeInTheDocument();
+      expect(agreeError).toHaveAttribute('role', 'alert');
+      expect(document.getElementById('children[0].name')).toHaveFocus();
+    });
+
+    it('focuses the agree checkbox and announces error when only agree is unchecked on submit', async () => {
+      mockUseOidcClient.mockReturnValue({
+        getUser: () => ({
+          profile: {
+            email: 'test@example.com',
+            given_name: 'Test',
+            family_name: 'User',
+          },
+        }),
+        isAuthenticated: () => false,
+        isRenewing: () => false,
+        logout: vi.fn(),
+      });
+
+      store.dispatch(
+        setFormValues({
+          ...store.getState().registration.formValues,
+          children: [validChild],
+          guardian: {
+            email: '',
+            firstName: 'Test',
+            lastName: 'User',
+            phoneNumber: '0501234567',
+            languagesSpokenAtHome: [],
+            hasAcceptedCommunication: true,
+          },
+          agree: false,
+        })
+      );
+
+      const user = userEvent.setup();
+      renderRegistrationForm();
+      await screen.findByTestId(FORM_TESTID);
+
+      await user.click(getSubmitButton());
+
+      const agreeCheckbox = screen.getByRole('checkbox', {
+        name: /Olen tutustunut tämän palvelun rekisteriselosteeseen/i,
+      });
+      await waitFor(() => {
+        expect(agreeCheckbox).toHaveFocus();
+      });
+      expect(agreeCheckbox).toHaveAttribute('aria-invalid', 'true');
+      expect(document.getElementById('agree-error')).toHaveAttribute(
+        'role',
+        'alert'
+      );
     });
   });
 
@@ -276,6 +387,7 @@ describe('RegistrationForm', () => {
                 languagesSpokenAtHome: [],
                 birthyear: 2020,
                 postalCode: '00100',
+                themePathId: null,
                 relationship: { type: RelationshipTypeEnum.Parent },
               },
             ],

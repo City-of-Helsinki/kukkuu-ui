@@ -1,4 +1,5 @@
 import i18n from '../../common/translation/i18n/i18nInit';
+import { SUPPORT_LANGUAGES } from '../../common/translation/TranslationConstants';
 import { getEnvValue } from '../../common/utils/envUtils';
 
 /**
@@ -223,6 +224,113 @@ class AppConfig {
   }
 
   /**
+   * The base origin URL of the Content Management System (CMS).
+   */
+  static get cmsOrigin() {
+    return new URL(this.cmsUri).origin;
+  }
+
+  /**
+   * Localized header menu identifiers in WordPress Headless CMS.
+   *
+   * @throws {Error} If any of the localized header menu name environment variables are not defined.
+   * @example
+   * // In your environment:
+   * VITE_CMS_HEADER_MENU_NAME_FI='Main Navigation FI'
+   * VITE_CMS_HEADER_MENU_NAME_SV='Main Navigation SV'
+   * VITE_CMS_HEADER_MENU_NAME_EN='Main Navigation EN'
+   */
+  static get cmsHeaderMenuNames() {
+    return {
+      [SUPPORT_LANGUAGES.FI]: getEnvOrError(
+        getEnvValue('VITE_CMS_HEADER_MENU_NAME_FI'),
+        'VITE_CMS_HEADER_MENU_NAME_FI'
+      ),
+      [SUPPORT_LANGUAGES.SV]: getEnvOrError(
+        getEnvValue('VITE_CMS_HEADER_MENU_NAME_SV'),
+        'VITE_CMS_HEADER_MENU_NAME_SV'
+      ),
+      [SUPPORT_LANGUAGES.EN]: getEnvOrError(
+        getEnvValue('VITE_CMS_HEADER_MENU_NAME_EN'),
+        'VITE_CMS_HEADER_MENU_NAME_EN'
+      ),
+    } as const;
+  }
+
+  /**
+   * Localized footer menu identifiers in WordPress Headless CMS.
+   *
+   * @throws {Error} If any of the localized footer menu name environment variables are not defined.
+   * @example
+   * // In your environment:
+   * VITE_CMS_FOOTER_MENU_NAME_FI='Footer Navigation FI'
+   * VITE_CMS_FOOTER_MENU_NAME_SV='Footer Navigation SV'
+   * VITE_CMS_FOOTER_MENU_NAME_EN='Footer Navigation EN'
+   */
+  static get cmsFooterMenuNames() {
+    return {
+      [SUPPORT_LANGUAGES.FI]: getEnvOrError(
+        getEnvValue('VITE_CMS_FOOTER_MENU_NAME_FI'),
+        'VITE_CMS_FOOTER_MENU_NAME_FI'
+      ),
+      [SUPPORT_LANGUAGES.SV]: getEnvOrError(
+        getEnvValue('VITE_CMS_FOOTER_MENU_NAME_SV'),
+        'VITE_CMS_FOOTER_MENU_NAME_SV'
+      ),
+      [SUPPORT_LANGUAGES.EN]: getEnvOrError(
+        getEnvValue('VITE_CMS_FOOTER_MENU_NAME_EN'),
+        'VITE_CMS_FOOTER_MENU_NAME_EN'
+      ),
+    } as const;
+  }
+
+  /**
+   * Context path prefix for dynamic CMS articles.
+   * Defaults to '/articles'.
+   *
+   * @throws {Error} If configured as the root path ('/').
+   */
+  static get cmsArticlesContextPath() {
+    const path = normalizeContextPath(
+      getEnvValue('VITE_CMS_ARTICLES_CONTEXT_PATH') || '/articles'
+    );
+    if (path === '/') {
+      throw new Error(
+        'Configuration error: VITE_CMS_ARTICLES_CONTEXT_PATH cannot be root ("/")'
+      );
+    }
+    return path;
+  }
+
+  /**
+   * Context path prefix for dynamic CMS pages.
+   * Defaults to '/pages'.
+   */
+  static get cmsPagesContextPath() {
+    return normalizeContextPath(
+      getEnvValue('VITE_CMS_PAGES_CONTEXT_PATH') || '/pages'
+    );
+  }
+
+  /**
+   * Context path for the Search page in WordPress Headless CMS.
+   */
+  static get cmsSearchContextPath() {
+    return normalizeContextPath(
+      getEnvValue('VITE_CMS_SEARCH_CONTEXT_PATH') || '/search'
+    );
+  }
+
+  /**
+   * Context path for the Profile page in WordPress Headless CMS.
+   */
+  static get cmsProfileContextPath() {
+    return normalizeContextPath(
+      getEnvValue('VITE_CMS_PROFILE_CONTEXT_PATH') || '/profile'
+    );
+  }
+
+  /**
    * The Matomo Base Url parameter.
    *
    * @throws {Error} If the `VITE_MATOMO_URL_BASE` environment variable is not defined.
@@ -288,6 +396,20 @@ class AppConfig {
   }
 
   /**
+   * LocalStorage key for the persisted Apollo CMS cache.
+   */
+  static get cmsApolloCacheLocalStorageKey() {
+    return `kukkuu-ui-cms-${AppConfig.environment}-apollo-cache`;
+  }
+
+  /**
+   * LocalStorage key for the timestamp when the CMS Apollo cache was initialized.
+   */
+  static get cmsApolloCachePersistedAtLocalStorageKey() {
+    return `${AppConfig.cmsApolloCacheLocalStorageKey}-persisted-at`;
+  }
+
+  /**
    * An array of supported locale codes (e.g., ['fi', 'en']).
    */
   static get locales(): readonly string[] {
@@ -315,6 +437,22 @@ class AppConfig {
     return (
       Number(getEnvValue('VITE_ENROLMENT_CANCELLATION_TIME_LIMIT_HOURS')) || 48
     ); // Default to 48 hours if not set
+  }
+
+  /**
+   * The translation tool (CIMODE) enabled flag.
+   *
+   * By default, it is enabled only in 'development' and 'testing' environments.
+   * Can be explicitly overridden with `VITE_TRANSLATION_TOOL_ENABLED`.
+   */
+  static get translationToolEnabled(): boolean {
+    const envValue = getEnvValue('VITE_TRANSLATION_TOOL_ENABLED');
+
+    if (envValue !== undefined && envValue !== '') {
+      return envValue === 'true' || envValue === '1';
+    }
+
+    return ['development', 'testing'].includes(AppConfig.environment);
   }
 }
 
@@ -347,11 +485,33 @@ function getEnvAsUrl(varName: string): URL {
   }
 }
 
+/**
+ * Splits a comma-separated environment variable into an array of trimmed strings.
+ *
+ * @param variable - The raw environment variable string.
+ * @returns An array of trimmed strings, or undefined if the variable is not set.
+ */
 function getEnvAsList(variable?: string) {
   if (!variable) {
     return undefined;
   }
   return variable.split(',').map((e) => e.trim());
+}
+
+/**
+ * Normalizes a context path by ensuring a leading slash and removing trailing slashes,
+ * while preserving a single '/' for valid root paths.
+ *
+ * @param path - The raw context path string.
+ * @returns Normalized context path string.
+ */
+function normalizeContextPath(path: string): string {
+  if (!path) {
+    return '/';
+  }
+  const withLeading = path.startsWith('/') ? path : `/${path}`;
+  const withoutTrailing = withLeading.replace(/\/+$/, '');
+  return withoutTrailing === '' ? '/' : withoutTrailing;
 }
 
 export default AppConfig;

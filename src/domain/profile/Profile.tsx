@@ -1,29 +1,51 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconPen, useOidcClient } from 'hds-react';
+import { Container, useOidcClient } from 'hds-react';
 import { useNavigate } from 'react-router';
 
+import Breadcrumb from '../../common/components/breadcrumb/Breadcrumb';
 import LoadingSpinner from '../../common/components/spinner/LoadingSpinner';
-import Button from '../../common/components/button/Button';
-import Text from '../../common/components/text/Text';
-import ListPageLayout from '../app/layout/ListPageLayout';
+import PageMeta from '../app/layout/utilityComponents/PageMeta';
+import ProfileHero from './hero/ProfileHero';
 import ProfileChildrenList from './children/ProfileChildrenList';
-import EditProfileModal from './modal/EditProfileModal';
+import ProfileGuardianSection from './guardian/ProfileGuardianSection';
 import { useProfileContext } from './hooks/useProfileContext';
 import useGetPathname from '../../common/route/utils/useGetPathname';
+import usePageQuery from '../../hooks/usePageQuery';
+import { useCmsLoadingState } from '../../hooks/useCmsLoadingState';
+import { getCmsPageDescription, getCmsPageTitle } from '../../utils/cmsUtils';
+import AppConfig from '../app/AppConfig';
+import { useCmsBreadcrumbs } from '../headlessCms/breadcrumbUtils';
+import {
+  BreadcrumbSkeleton,
+  SkeletonLoader,
+} from '../../common/components/skeleton/CmsSkeleton';
+import styles from './profile.module.scss';
 
+/**
+ * Profile page component for managing guardian details and registered children.
+ *
+ * Directs unauthenticated users to login, integrates CMS profile page metadata,
+ * renders the profile hero, children list, and guardian contact section.
+ */
 const Profile = () => {
   const navigate = useNavigate();
   const getPathname = useGetPathname();
   const { isAuthenticated, login } = useOidcClient();
   const isLoggedIn = isAuthenticated();
-  const [isOpen, setIsOpen] = useState(false);
   const {
     profile,
     isLoading: isProfileLoading,
     isFetchCalled,
   } = useProfileContext();
   const { t } = useTranslation();
+
+  const cmsQueryResult = usePageQuery(AppConfig.cmsProfileContextPath);
+  const { isInitialLoading: isCmsLoading } = useCmsLoadingState(cmsQueryResult);
+  const page = cmsQueryResult.data?.page;
+  const breadcrumbs = useCmsBreadcrumbs(page, {
+    fallbackTitle: t('profile.breadcrumbs.account', { defaultValue: 'Tili' }),
+  });
 
   React.useEffect(() => {
     if (!isLoggedIn) {
@@ -63,36 +85,70 @@ const Profile = () => {
     return <LoadingSpinner isLoading={true} />;
   }
 
+  const cmsTitle = page ? getCmsPageTitle(page) : '';
+  const pageMetaTitle = cmsTitle || t('profile.hero.title');
+  const heroTitle =
+    cmsTitle ||
+    (profile?.firstName
+      ? t('profile.hero.titleWithGreeting', { firstName: profile.firstName })
+      : t('profile.hero.title'));
+
+  const profileDescription =
+    page !== null && page !== undefined
+      ? getCmsPageDescription(page)
+      : t('profile.hero.description');
+
+  const rawHeroDescription =
+    (page && 'hero' in page && page.hero?.description?.trim()) ||
+    page?.lead?.trim() ||
+    page?.content?.trim() ||
+    '';
+  const heroDescription =
+    page !== null && page !== undefined
+      ? rawHeroDescription
+      : t('profile.hero.description');
+
   return (
-    <ListPageLayout>
-      <ListPageLayout.Header
-        title={t('profile.message.greetings', {
-          firstName: profile.firstName,
-        })}
-        content={
-          <Text variant="body-l">
-            {t('profile.common.message.serviceDescription')}
-          </Text>
-        }
-        actions={
-          <Button
-            variant="secondary"
-            iconStart={<IconPen />}
-            onClick={() => setIsOpen(true)}
-          >
-            {t('profile.edit.button.text')}
-          </Button>
-        }
+    <>
+      <PageMeta
+        title={pageMetaTitle}
+        description={profileDescription}
+        page={page}
       />
-      {isOpen && (
-        <EditProfileModal
-          isOpen={isOpen}
-          setIsOpen={setIsOpen}
-          initialValues={profile}
+      <div className={styles.profilePageWrapper}>
+        <div className={styles.breadcrumbsWrapper}>
+          <SkeletonLoader
+            isLoading={isCmsLoading}
+            skeleton={
+              <BreadcrumbSkeleton
+                rootTitle={t('common.breadcrumbs.home')}
+                rootPath={getPathname('/')}
+                className={styles.breadcrumbs}
+              />
+            }
+            as={null}
+          >
+            {() => (
+              <Breadcrumb
+                aria-label={t('common.breadcrumbNavigationLabel')}
+                list={breadcrumbs}
+                className={styles.breadcrumbs}
+              />
+            )}
+          </SkeletonLoader>
+        </div>
+        <ProfileHero
+          profile={profile}
+          title={heroTitle}
+          description={heroDescription}
+          isLoading={isCmsLoading}
         />
-      )}
-      <ProfileChildrenList />
-    </ListPageLayout>
+        <Container className={styles.mainContainer}>
+          <ProfileChildrenList />
+          <ProfileGuardianSection profile={profile} />
+        </Container>
+      </div>
+    </>
   );
 };
 

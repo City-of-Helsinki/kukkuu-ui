@@ -1,24 +1,20 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
-// FIXME: Fix types and re-enable Typescript checking by removing @ts-nocheck
 import { vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
+import { MockedResponse } from '@apollo/client/testing';
 import * as Sentry from '@sentry/browser';
 
 import { customRender as render } from '../../../common/test/customRender';
+import {
+  fakeEventNode,
+  fakeOccurrenceNode,
+} from '../../../utils/eventMockDataUtils';
 import Event from '../Event';
-import eventQuery, {
-  eventExternalTicketSystemHasAnyFreePasswordsQuery,
-} from '../queries/eventQuery';
+import eventQuery from '../queries/eventQuery';
 import { getDateOptions, getTimeOptions } from '../EventUtils';
 import {
   testEventId,
   testChildId,
   eventWithOccurrencesMock,
-  externalTicketSystemEventMock,
-  hasFreePasswordsMock,
-  internalTicketSystemPasswordsMock,
-  dummyPasswordMock,
 } from '../__mocks__/eventMocks';
 
 vi.mock('@sentry/browser');
@@ -27,6 +23,10 @@ const mockUseLocation = vi.hoisted(() =>
   vi.fn().mockReturnValue({
     pathname: '/profile/child/child-123/event/event-456',
   })
+);
+
+const mockUseSearchParams = vi.hoisted(() =>
+  vi.fn().mockReturnValue([new URLSearchParams(), vi.fn()])
 );
 
 vi.mock('react-router', async () => {
@@ -39,16 +39,11 @@ vi.mock('react-router', async () => {
     }),
     useLocation: mockUseLocation,
     useNavigate: () => vi.fn(),
+    useSearchParams: mockUseSearchParams,
   };
 });
 
-vi.mock('../route/EventRoute', () => ({
-  useEventRouteGoBackTo: () => '/profile/child/child-123',
-}));
-
 describe('Event', () => {
-  // Test these utils separately so we do not need to mock the API.
-  // Cover that with browser tests.
   describe('utilities', () => {
     it('getDateOptions should return a list of options without duplicates', () => {
       const occurrences = {
@@ -59,7 +54,7 @@ describe('Event', () => {
         ],
       };
 
-      expect(getDateOptions(occurrences)).toMatchInlineSnapshot(`
+      expect(getDateOptions(occurrences as any)).toMatchInlineSnapshot(`
         [
           {
             "key": "1",
@@ -98,7 +93,7 @@ describe('Event', () => {
         ],
       };
 
-      expect(getTimeOptions(occurrences)).toMatchInlineSnapshot(`
+      expect(getTimeOptions(occurrences as any)).toMatchInlineSnapshot(`
         [
           {
             "key": "1",
@@ -116,7 +111,7 @@ describe('Event', () => {
   });
 
   describe('Event component', () => {
-    const renderEvent = (mocks) => render(<Event />, mocks);
+    const renderEvent = (mocks: MockedResponse[]) => render(<Event />, mocks);
 
     const waitForLoadingToFinish = () =>
       waitFor(() => {
@@ -128,6 +123,7 @@ describe('Event', () => {
       mockUseLocation.mockReturnValue({
         pathname: '/profile/child/child-123/event/event-456',
       });
+      mockUseSearchParams.mockReturnValue([new URLSearchParams(), vi.fn()]);
     });
 
     afterEach(() => {
@@ -150,7 +146,7 @@ describe('Event', () => {
         error: new Error('Query failed'),
       };
 
-      renderEvent([errorMock, dummyPasswordMock]);
+      renderEvent([errorMock]);
 
       expect(await screen.findByText(/Tapahtui virhe/i)).toBeInTheDocument();
       expect(Sentry.captureException).toHaveBeenCalled();
@@ -174,95 +170,77 @@ describe('Event', () => {
         }),
       };
 
-      renderEvent([noEventMock, dummyPasswordMock]);
+      renderEvent([noEventMock]);
 
       expect(await screen.findByText('No event')).toBeInTheDocument();
     });
 
-    it('renders event details for internal ticket system', async () => {
-      renderEvent([eventWithOccurrencesMock, internalTicketSystemPasswordsMock]);
+    it('renders event details, breadcrumbs, description and sidebar info', async () => {
+      renderEvent([eventWithOccurrencesMock]);
 
       await waitForLoadingToFinish();
 
-      // Verify event details are rendered with actual EventPage component
-      expect(screen.getByText('Test Event')).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Test Event' })
+      ).toBeInTheDocument();
       expect(screen.getByText('Test event description')).toBeInTheDocument();
+
+      expect(
+        screen.getByRole('navigation', { name: /Leivänmurunavigaatio/i })
+      ).toBeInTheDocument();
+      expect(
+        screen.getAllByRole('link', { name: 'Tapahtumat' })[0]
+      ).toHaveAttribute('href', '/events?child=child-123');
+
+      expect(screen.getByText('Osallistujat')).toBeInTheDocument();
+
+      expect(
+        screen.getByRole('button', {
+          name: 'Katso tapahtuma-ajat ja ilmoittaudu',
+        })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {
+          name: 'Katso ajat ja ilmoittaudu',
+        })
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', {
+          level: 2,
+          name: 'Tapahtuman ajankohdat ja ilmoittautuminen',
+        })
+      ).toBeInTheDocument();
     });
 
-    it('renders EventEnrol component for internal ticket system on upcoming events', async () => {
-      renderEvent([eventWithOccurrencesMock, internalTicketSystemPasswordsMock]);
-
-      await waitForLoadingToFinish();
-
-      // Verify EventEnrol component is rendered by checking for its form fields
-      expect(screen.getByLabelText(/Valitse päivämäärä/i)).toBeInTheDocument();
-      expect(screen.getByLabelText(/Valitse kellonaika/i)).toBeInTheDocument();
-    });
-
-    it('does not render EventEnrol on past events', async () => {
-      mockUseLocation.mockReturnValue({
-        pathname: '/profile/child/child-123/event/event-456/past',
-      });
-
-      renderEvent([
-        eventWithOccurrencesMock,
-        internalTicketSystemPasswordsMock,
+    it('renders event details page in standard event mode even when occurrenceId query param is present', async () => {
+      mockUseSearchParams.mockReturnValue([
+        new URLSearchParams('occurrenceId=occ-1'),
+        vi.fn(),
       ]);
 
-      await waitForLoadingToFinish();
-
-      expect(
-        screen.queryByLabelText(/Valitse päivämäärä/i)
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByLabelText(/Valitse kellonaika/i)
-      ).not.toBeInTheDocument();
-    });
-
-    it('renders Continue button for external ticket system when can enroll and has free passwords', async () => {
-      renderEvent([externalTicketSystemEventMock, hasFreePasswordsMock]);
-
-      await waitForLoadingToFinish();
-
-      expect(
-        screen.getByText(/Jatka ilmoittautumaan/i)
-      ).toBeInTheDocument();
-    });
-
-    it('renders no free passwords text for external ticket system when passwords are exhausted', async () => {
-      const noFreePasswordsMock = {
-        request: {
-          query: eventExternalTicketSystemHasAnyFreePasswordsQuery,
-          variables: {
-            id: testEventId,
-          },
+      const occurrenceNode = fakeOccurrenceNode({
+        id: 'occ-1',
+        time: '2026-10-15T12:00:00Z',
+        remainingCapacity: 10,
+        childHasFreeSpotNotificationSubscription: false,
+        venue: {
+          id: 'v-1',
+          name: 'Kaapelitehdas',
+          address: 'Tallberginkatu 1',
+          description: null,
+          accessibilityInfo: null,
+          arrivalInstructions: null,
+          wcAndFacilities: null,
+          wwwUrl: null,
         },
-        newData: () => ({
-          data: {
-            event: {
-              __typename: 'EventNode',
-              id: testEventId,
-              ticketSystem: {
-                __typename: 'TicketmasterEventTicketSystem',
-                type: 'TICKETMASTER',
-                hasAnyFreePasswords: false,
-              },
-            },
-          },
-        }),
-      };
+        event: {
+          id: testEventId,
+          name: 'Test Event',
+          duration: 60,
+        },
+      });
 
-      renderEvent([externalTicketSystemEventMock, noFreePasswordsMock]);
-
-      await waitForLoadingToFinish();
-
-      expect(
-        screen.getByText(/Valitettavasti salasanoja ei ole enää jäljellä/i)
-      ).toBeInTheDocument();
-    });
-
-    it('renders cant enroll notification for external ticket system when enrollment is not allowed', async () => {
-      const cannotEnrollExternalEventMock = {
+      const eventWithSingleOccurrenceMock = {
         request: {
           query: eventQuery,
           variables: {
@@ -270,52 +248,154 @@ describe('Event', () => {
             childId: testChildId,
           },
         },
-        newData: () => ({
+        result: {
           data: {
-            event: {
-              __typename: 'EventNode',
+            event: fakeEventNode({
               id: testEventId,
-              name: 'External Ticket Event',
-              description: 'Event with external ticket system',
-              shortDescription: 'External short description',
-              image: 'external-image-url',
-              imageAltText: 'External image alt',
-              participantsPerInvite: 'CHILD_AND_GUARDIAN',
+              name: 'Test Event',
+              description: 'Test event description',
+              shortDescription: 'Test short description',
+              image: 'test-image-url',
+              imageAltText: 'Test image alt',
               duration: 60,
               capacityPerOccurrence: 20,
-              canChildEnroll: false,
-              eventGroup: {
-                __typename: 'EventGroupNode',
-                id: 'group-123',
-              },
-              ticketSystem: {
-                __typename: 'TicketmasterEventTicketSystem',
-                type: 'TICKETMASTER',
-                childPassword: 'test-password',
-                url: 'https://ticketmaster.example',
-              },
+              enrolmentDeniedReason: null,
+              registrationOpensAt: null,
               allOccurrences: {
                 __typename: 'OccurrenceNodeConnection',
-                edges: [],
+                edges: [
+                  {
+                    __typename: 'OccurrenceNodeEdge',
+                    node: occurrenceNode,
+                  },
+                ],
               },
               occurrences: {
                 __typename: 'OccurrenceNodeConnection',
                 edges: [],
               },
-            },
+            }),
           },
-        }),
+        },
       };
 
-      renderEvent([cannotEnrollExternalEventMock, hasFreePasswordsMock]);
+      renderEvent([eventWithSingleOccurrenceMock]);
 
       await waitForLoadingToFinish();
 
+      expect(
+        screen.getByRole('button', {
+          name: 'Katso tapahtuma-ajat ja ilmoittaudu',
+        })
+      ).toBeInTheDocument();
+
+      expect(
+        screen.getByRole('heading', {
+          level: 2,
+          name: 'Tapahtuman ajankohdat ja ilmoittautuminen',
+        })
+      ).toBeInTheDocument();
+    });
+
+    const getEventWithDenialMock = ({
+      enrolmentDeniedReason,
+      registrationOpensAt = null,
+    }: {
+      enrolmentDeniedReason: string;
+      registrationOpensAt?: string | null;
+    }): MockedResponse => ({
+      request: {
+        query: eventQuery,
+        variables: {
+          id: testEventId,
+          childId: testChildId,
+        },
+      },
+      result: {
+        data: {
+          event: fakeEventNode({
+            id: testEventId,
+            name: 'Test Event',
+            enrolmentDeniedReason: enrolmentDeniedReason as any,
+            registrationOpensAt,
+            allOccurrences: {
+              __typename: 'OccurrenceNodeConnection',
+              edges: [
+                {
+                  __typename: 'OccurrenceNodeEdge',
+                  node: fakeOccurrenceNode(),
+                },
+              ],
+            },
+          }),
+        },
+      },
+    });
+
+    it('renders opening time notice when REGISTRATION_NOT_OPEN and opening time is in future', async () => {
+      renderEvent([
+        getEventWithDenialMock({
+          enrolmentDeniedReason: 'REGISTRATION_NOT_OPEN',
+          registrationOpensAt: '2099-06-01T10:00:00+03:00',
+        }),
+      ]);
+
+      await waitForLoadingToFinish();
+
+      expect(
+        screen.getByText('Ilmoittautuminen alkaa 1.6.2099 klo 10:00')
+      ).toBeInTheDocument();
+    });
+
+    it('renders generic not-opened-yet notice when REGISTRATION_NOT_OPEN without opening time', async () => {
+      renderEvent([
+        getEventWithDenialMock({
+          enrolmentDeniedReason: 'REGISTRATION_NOT_OPEN',
+        }),
+      ]);
+
+      await waitForLoadingToFinish();
+
+      expect(
+        screen.getByText('Ilmoittautuminen ei ole vielä alkanut')
+      ).toBeInTheDocument();
+    });
+
+    it('renders cannot-enroll notice when EMPTY_EVENT and opening time is in future', async () => {
+      renderEvent([
+        getEventWithDenialMock({
+          enrolmentDeniedReason: 'EMPTY_EVENT',
+          registrationOpensAt: '2099-06-01T10:00:00+03:00',
+        }),
+      ]);
+
+      await waitForLoadingToFinish();
+
+      expect(
+        screen.queryByText(/Ilmoittautuminen alkaa/i)
+      ).not.toBeInTheDocument();
       expect(
         screen.getByText(
           /Huomioithan, että et voi ilmoittautua tähän tapahtumaan/i
         )
       ).toBeInTheDocument();
+    });
+
+    it('renders EventDetailsSkeleton while eventQuery is loading', async () => {
+      renderEvent([
+        {
+          ...eventWithOccurrencesMock,
+          delay: 100,
+        },
+      ]);
+
+      expect(screen.getByTestId('event-details-skeleton')).toBeInTheDocument();
+
+      await waitFor(() => {
+        expect(
+          screen.queryByTestId('event-details-skeleton')
+        ).not.toBeInTheDocument();
+      });
     });
   });
 });

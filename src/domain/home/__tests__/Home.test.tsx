@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { TemplateEnum } from '@city-of-helsinki/react-helsinki-headless-cms';
+import { PageByTemplateDocument } from '@city-of-helsinki/react-helsinki-headless-cms/apollo';
 
 import { customRender as render } from '../../../common/test/customRender';
+import { fakeHero, fakePage } from '../../../utils/cmsMockDataUtils';
 import Home from '../Home';
 import styles from '../home.module.scss';
 
@@ -36,24 +39,23 @@ vi.mock('../../auth/IdleTimerProvider', () => ({
   default: ({ children }: { children: ReactNode }) => children,
 }));
 
-vi.mock('../app/layout/PageWrapper', () => ({
-  default: ({ children }: { children: ReactNode }) => children,
-}));
-
 vi.mock('../hero/HomeHero', () => ({
   default: ({
     userHasProfile,
     userIsAuthenticated,
     scrollToForm,
+    title,
   }: {
     userHasProfile: boolean;
     userIsAuthenticated: boolean;
     scrollToForm: () => void;
+    title?: string;
   }) => (
     <div>
       <div data-testid="hero-props">
         {String(userHasProfile)}:{String(userIsAuthenticated)}
       </div>
+      {title && <div data-testid="hero-page-title">{title}</div>}
       <button type="button" onClick={scrollToForm}>
         Scroll to form
       </button>
@@ -69,11 +71,7 @@ vi.mock('../form/HomePreliminaryForm', () => ({
   ),
 }));
 
-vi.mock('../moreInfo/HomeMoreInfo', () => ({ default: () => null }));
 vi.mock('../instructions/HomeInstructions', () => ({ default: () => null }));
-vi.mock('../video/HomeVideo', () => ({ default: () => null }));
-vi.mock('../partners/HomePartners', () => ({ default: () => null }));
-vi.mock('../contact/HomeContact', () => ({ default: () => null }));
 
 describe('<Home />', () => {
   beforeEach(() => {
@@ -120,5 +118,130 @@ describe('<Home />', () => {
     await user.click(screen.getByRole('button', { name: 'Scroll to form' }));
 
     expect(scrollToSpy).toHaveBeenCalledWith(0, 321);
+  });
+
+  it('fetches frontpage from CMS using PageByTemplateDocument and passes title to HomeHero', async () => {
+    const cmsFrontPage = fakePage({
+      title: 'CMS Etusivu',
+      hero: fakeHero({ title: 'CMS Etusivu' }),
+    });
+
+    render(<Home />, [
+      {
+        request: {
+          query: PageByTemplateDocument,
+          variables: { template: TemplateEnum.FrontPage, language: 'fi' },
+        },
+        result: {
+          data: {
+            pageByTemplate: cmsFrontPage,
+          },
+        },
+      },
+    ]);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('hero-page-title')).toHaveTextContent(
+        'CMS Etusivu'
+      );
+    });
+  });
+
+  it('passes resolved hero image to PageWrapper and PageMeta when available from CMS', async () => {
+    const cmsFrontPage = fakePage({
+      title: 'CMS Etusivu',
+      hero: fakeHero({
+        title: 'CMS Etusivu',
+        background_image_url: 'https://example.com/hero-bg.jpg',
+      }),
+      featuredImage: null,
+      seo: {
+        __typename: 'SEO',
+        socialImage: null,
+      },
+    });
+
+    render(<Home />, [
+      {
+        request: {
+          query: PageByTemplateDocument,
+          variables: { template: TemplateEnum.FrontPage, language: 'fi' },
+        },
+        result: {
+          data: {
+            pageByTemplate: cmsFrontPage,
+          },
+        },
+      },
+    ]);
+
+    await waitFor(() => {
+      const ogImage = document.querySelector('meta[property="og:image"]');
+      expect(ogImage).toHaveAttribute(
+        'content',
+        'https://example.com/hero-bg.jpg'
+      );
+    });
+  });
+
+  it('renders dynamic CMS content section when content is available from CMS', async () => {
+    const cmsFrontPage = fakePage({
+      title: 'CMS Etusivu',
+      content: '<h2>Tervetuloa kummilapseksi</h2><p>Dynaaminen sisältö</p>',
+    });
+
+    render(<Home />, [
+      {
+        request: {
+          query: PageByTemplateDocument,
+          variables: { template: TemplateEnum.FrontPage, language: 'fi' },
+        },
+        result: {
+          data: {
+            pageByTemplate: cmsFrontPage,
+          },
+        },
+      },
+    ]);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', {
+          level: 2,
+          name: 'Tervetuloa kummilapseksi',
+        })
+      ).toBeInTheDocument();
+      expect(screen.getByText('Dynaaminen sisältö')).toBeInTheDocument();
+    });
+  });
+
+  it('does not render dynamic CMS content section when content is empty', async () => {
+    const cmsFrontPage = fakePage({
+      title: 'CMS Etusivu',
+      hero: fakeHero({ title: 'CMS Etusivu' }),
+      content: '',
+    });
+
+    render(<Home />, [
+      {
+        request: {
+          query: PageByTemplateDocument,
+          variables: { template: TemplateEnum.FrontPage, language: 'fi' },
+        },
+        result: {
+          data: {
+            pageByTemplate: cmsFrontPage,
+          },
+        },
+      },
+    ]);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('hero-page-title')).toHaveTextContent(
+        'CMS Etusivu'
+      );
+    });
+
+    expect(screen.queryByTestId('home-cms-content')).not.toBeInTheDocument();
   });
 });

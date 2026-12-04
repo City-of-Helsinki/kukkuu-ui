@@ -1,6 +1,13 @@
 import { gql } from '@apollo/client';
 
 export const childByIdQuery = gql`
+  fragment EnrolmentEventGroupFields on EventGroupNode {
+    id
+    name
+    publishedAt
+    invitationMessage(format: HTML)
+  }
+
   fragment EnrolmentEventFields on EventNode {
     id
     name
@@ -9,6 +16,9 @@ export const childByIdQuery = gql`
     image
     imageAltText
     participantsPerInvite
+    eventGroup {
+      ...EnrolmentEventGroupFields
+    }
   }
 
   fragment PastEventOccurrenceFields on OccurrenceNode {
@@ -53,6 +63,10 @@ export const childByIdQuery = gql`
   fragment EnrolmentOccurrenceFields on OccurrenceNode {
     id
     time
+    languages {
+      alpha3Code
+      name
+    }
     venue {
       ...EnrolmentVenueFields
     }
@@ -120,7 +134,17 @@ export const childByIdQuery = gql`
     image
     imageAltText
     participantsPerInvite
-    canChildEnroll(childId: $id)
+    enrolmentDeniedReason(childId: $id)
+    registrationOpensAt
+    __typename
+  }
+
+  fragment UpcomingEventGroupEventFields on EventNode {
+    id
+    name
+    publishedAt
+    enrolmentDeniedReason(childId: $id)
+    registrationOpensAt
     __typename
   }
 
@@ -130,7 +154,16 @@ export const childByIdQuery = gql`
     shortDescription
     image
     imageAltText
-    canChildEnroll(childId: $id)
+    publishedAt
+    invitationMessage(format: HTML)
+    enrolmentDeniedReason(childId: $id)
+    events(upcoming: true) {
+      edges {
+        node {
+          ...UpcomingEventGroupEventFields
+        }
+      }
+    }
     __typename
   }
 
@@ -171,6 +204,11 @@ export const childByIdQuery = gql`
     name
     birthyear
     postalCode
+    themePath {
+      id
+      slug
+      name
+    }
     project {
       ...ChildByIdQueryProjectFields
     }

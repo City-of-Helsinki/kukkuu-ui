@@ -2,30 +2,27 @@ import * as React from 'react';
 import { Checkbox, CheckboxProps } from 'hds-react';
 import { useField } from 'formik';
 import { useTranslation } from 'react-i18next';
+import classNames from 'classnames';
 
 import styles from './checkboxField.module.scss';
 
-const kukkuuCheckboxStyles = {
-  '--background-hover': 'var(--color-summer-dark)',
-  '--background-selected': 'var(--color-summer)',
-  '--background-color-selected-hover': 'var(--color-summer-dark)',
-  '--background-color-selected-focus': 'var(--color-summer-dark)',
-  '--background-color-selected-hover-focus': 'var(--color-summer-dark)',
-  '--border-color-selected': 'var(--color-summer)',
-  '--border-color-selected-hover': 'var(--color-summer-dark)',
-  '--border-color-selected-focus': 'var(--color-summer-dark)',
-  '--border-color-selected-hover-focus': 'var(--color-summer-dark)',
-  '--icon-color-selected': 'var(--color-black)',
-} as React.CSSProperties;
-
 type Props = {
   name: string;
+  hideErrorText?: boolean;
 } & CheckboxProps;
 
-function CheckboxField(props: Props) {
-  const { name, onChange } = props;
+function CheckboxField({
+  name,
+  onChange,
+  className,
+  hideErrorText = false,
+  ...rest
+}: Props) {
   const { t } = useTranslation();
   const [field, meta] = useField({ name });
+  const isInvalid = Boolean(meta.touched && meta.error);
+  const errorText =
+    !hideErrorText && isInvalid ? t(meta.error || '') : undefined;
 
   // NOTE: It seems like the onChange handlers of the useInput
   // and the custom implementation needs to be combined
@@ -40,17 +37,15 @@ function CheckboxField(props: Props) {
   return (
     <div>
       <Checkbox
-        {...props}
+        {...rest}
         {...field}
-        className={styles.checkboxField}
+        className={classNames(styles.checkboxField, className)}
         type="checkbox"
-        style={kukkuuCheckboxStyles}
         checked={Boolean(field.value)}
+        errorText={errorText}
+        aria-invalid={isInvalid || undefined}
         onChange={onChangeHandler}
       />
-      {meta.error && meta.touched && (
-        <p className={styles.errorText}>{t(meta.error)}</p>
-      )}
     </div>
   );
 }

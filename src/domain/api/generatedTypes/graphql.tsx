@@ -33,6 +33,43 @@ export type Scalars = {
   Upload: { input: any; output: any };
 };
 
+export type AccessibilityNode = Node & {
+  __typename?: 'AccessibilityNode';
+  description: Scalars['String']['output'];
+  /** The ID of the object */
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  /** Stable identifier of the tag. Use lowercase letters and underscores. */
+  slug: Scalars['String']['output'];
+  /** Tags without a sort order are listed last. */
+  sortOrder: Maybe<Scalars['Int']['output']>;
+  translations: Array<AccessibilityTranslationType>;
+};
+
+export type AccessibilityNodeConnection = {
+  __typename?: 'AccessibilityNodeConnection';
+  /** Contains the nodes in this connection. */
+  edges: Array<Maybe<AccessibilityNodeEdge>>;
+  /** Pagination data for this connection. */
+  pageInfo: PageInfo;
+};
+
+/** A Relay edge containing a `AccessibilityNode` and its cursor. */
+export type AccessibilityNodeEdge = {
+  __typename?: 'AccessibilityNodeEdge';
+  /** A cursor for use in pagination */
+  cursor: Scalars['String']['output'];
+  /** The item at the end of the edge */
+  node: Maybe<AccessibilityNode>;
+};
+
+export type AccessibilityTranslationType = {
+  __typename?: 'AccessibilityTranslationType';
+  description: Scalars['String']['output'];
+  languageCode: Language;
+  name: Scalars['String']['output'];
+};
+
 export type AddChildMutationInput = {
   birthyear: Scalars['Int']['input'];
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
@@ -40,6 +77,7 @@ export type AddChildMutationInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   postalCode: Scalars['String']['input'];
   relationship?: InputMaybe<RelationshipInput>;
+  themePathId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type AddChildMutationPayload = {
@@ -68,9 +106,12 @@ export type AddEventMutationInput = {
   duration?: InputMaybe<Scalars['Int']['input']>;
   eventGroupId?: InputMaybe<Scalars['ID']['input']>;
   image?: InputMaybe<Scalars['Upload']['input']>;
+  organisationId: Scalars['ID']['input'];
   participantsPerInvite: EventParticipantsPerInvite;
   projectId: Scalars['ID']['input'];
   readyForEventGroupPublishing?: InputMaybe<Scalars['Boolean']['input']>;
+  /** At least one theme path is required. */
+  themePathIds: Array<Scalars['ID']['input']>;
   ticketSystem?: InputMaybe<AddEventTicketSystemInput>;
   translations?: InputMaybe<Array<InputMaybe<EventTranslationsInput>>>;
 };
@@ -82,7 +123,6 @@ export type AddEventMutationPayload = {
 };
 
 export type AddEventTicketSystemInput = {
-  endTime?: InputMaybe<Scalars['String']['input']>;
   type: TicketSystem;
   url?: InputMaybe<Scalars['String']['input']>;
 };
@@ -107,10 +147,13 @@ export type AddMessageMutationPayload = {
 };
 
 export type AddOccurrenceMutationInput = {
+  /** Accessibilities of the occurrence. Omit for none. */
+  accessibilityIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   capacityOverride?: InputMaybe<Scalars['Int']['input']>;
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   eventId: Scalars['ID']['input'];
-  occurrenceLanguage?: InputMaybe<Language>;
+  /** Languages of the occurrence. At least one is required. */
+  languageIds: Array<Scalars['ID']['input']>;
   ticketSystem?: InputMaybe<OccurrenceTicketSystemInput>;
   time: Scalars['DateTime']['input'];
   venueId: Scalars['ID']['input'];
@@ -139,9 +182,20 @@ export type AdminNode = Node & {
   email: Scalars['String']['output'];
   /** The ID of the object */
   id: Scalars['ID']['output'];
+  isEventOrganiser: Maybe<Scalars['Boolean']['output']>;
+  isSystemAdministrator: Maybe<Scalars['Boolean']['output']>;
+  organisations: Maybe<OrganisationNodeConnection>;
   projects: Maybe<ProjectNodeConnection>;
   /** Vaaditaan. Enintään 150 merkkiä. Vain kirjaimet, numerot ja @/./+/-/_ ovat sallittuja. */
   username: Scalars['String']['output'];
+};
+
+export type AdminNodeOrganisationsArgs = {
+  after: InputMaybe<Scalars['String']['input']>;
+  before: InputMaybe<Scalars['String']['input']>;
+  first: InputMaybe<Scalars['Int']['input']>;
+  last: InputMaybe<Scalars['Int']['input']>;
+  offset: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type AdminNodeProjectsArgs = {
@@ -174,6 +228,7 @@ export type ChildInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   postalCode: Scalars['String']['input'];
   relationship?: InputMaybe<RelationshipInput>;
+  themePathId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type ChildNode = Node & {
@@ -202,6 +257,7 @@ export type ChildNode = Node & {
   postalCode: Scalars['String']['output'];
   project: ProjectNode;
   relationships: RelationshipNodeConnection;
+  themePath: Maybe<ThemePathNode>;
   /** All upcoming events and event groups for the child's project. NOTE: Does NOT take yearly enrolment limits into account. */
   upcomingEventsAndEventGroups: Maybe<EventOrEventGroupConnection>;
   updatedAt: Scalars['DateTime']['output'];
@@ -267,13 +323,14 @@ export type ChildNodeLanguagesSpokenAtHomeArgs = {
 };
 
 export type ChildNodeOccurrencesArgs = {
+  accessibilities: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   date: InputMaybe<Scalars['Date']['input']>;
   eventId: InputMaybe<Scalars['String']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
+  languages: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   last: InputMaybe<Scalars['Int']['input']>;
-  occurrenceLanguage: InputMaybe<Scalars['String']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
   projectId: InputMaybe<Scalars['String']['input']>;
   time: InputMaybe<Scalars['Time']['input']>;
@@ -330,6 +387,44 @@ export type ChildNotesNode = Node & {
   /** The ID of the object */
   id: Scalars['ID']['output'];
   notes: Scalars['String']['output'];
+};
+
+export type CopyEventGroupMutationInput = {
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['Upload']['input']>;
+  projectId: Scalars['ID']['input'];
+  sourceEventGroupId: Scalars['ID']['input'];
+  translations?: InputMaybe<Array<InputMaybe<EventGroupTranslationsInput>>>;
+};
+
+export type CopyEventGroupMutationPayload = {
+  __typename?: 'CopyEventGroupMutationPayload';
+  clientMutationId: Maybe<Scalars['String']['output']>;
+  eventGroup: Maybe<EventGroupNode>;
+};
+
+export type CopyEventMutationInput = {
+  /** Required for internal ticket system events. */
+  capacityPerOccurrence?: InputMaybe<Scalars['Int']['input']>;
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  duration?: InputMaybe<Scalars['Int']['input']>;
+  eventGroupId?: InputMaybe<Scalars['ID']['input']>;
+  image?: InputMaybe<Scalars['Upload']['input']>;
+  organisationId: Scalars['ID']['input'];
+  participantsPerInvite: EventParticipantsPerInvite;
+  projectId: Scalars['ID']['input'];
+  readyForEventGroupPublishing?: InputMaybe<Scalars['Boolean']['input']>;
+  sourceEventId: Scalars['ID']['input'];
+  /** Omit to copy the source event's theme paths. If given, at least one theme path is required. The resulting theme paths must not be empty. */
+  themePathIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  ticketSystem?: InputMaybe<AddEventTicketSystemInput>;
+  translations?: InputMaybe<Array<InputMaybe<EventTranslationsInput>>>;
+};
+
+export type CopyEventMutationPayload = {
+  __typename?: 'CopyEventMutationPayload';
+  clientMutationId: Maybe<Scalars['String']['output']>;
+  event: Maybe<EventNode>;
 };
 
 export type DeleteChildMutationInput = {
@@ -396,6 +491,10 @@ export type EnrolOccurrenceMutationInput = {
   /** Guardian's child id */
   childId: Scalars['ID']['input'];
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /** Count of extra children in enrolment */
+  extraChildrenCount?: InputMaybe<Scalars['Int']['input']>;
+  /** Count of extra guardians in enrolment */
+  extraGuardiansCount?: InputMaybe<Scalars['Int']['input']>;
   /** Occurrence id of event */
   occurrenceId: Scalars['ID']['input'];
 };
@@ -406,16 +505,49 @@ export type EnrolOccurrenceMutationPayload = {
   enrolment: Maybe<EnrolmentNode>;
 };
 
+/** An enumeration. */
+export enum EnrolmentDeniedReason {
+  AlreadyHasPasswordToEvent = 'ALREADY_HAS_PASSWORD_TO_EVENT',
+  AlreadyHasPasswordToEventGroup = 'ALREADY_HAS_PASSWORD_TO_EVENT_GROUP',
+  AlreadyJoinedEvent = 'ALREADY_JOINED_EVENT',
+  AlreadyJoinedEventGroup = 'ALREADY_JOINED_EVENT_GROUP',
+  ChildNotInEventGroupProject = 'CHILD_NOT_IN_EVENT_GROUP_PROJECT',
+  ChildNotInEventProject = 'CHILD_NOT_IN_EVENT_PROJECT',
+  EmptyEvent = 'EMPTY_EVENT',
+  EmptyEventGroup = 'EMPTY_EVENT_GROUP',
+  EventGroupNotPublished = 'EVENT_GROUP_NOT_PUBLISHED',
+  EventNotPublished = 'EVENT_NOT_PUBLISHED',
+  OccurrenceFull = 'OCCURRENCE_FULL',
+  PastOccurrence = 'PAST_OCCURRENCE',
+  RegistrationNotOpen = 'REGISTRATION_NOT_OPEN',
+  YearlyEnrolmentLimitReached = 'YEARLY_ENROLMENT_LIMIT_REACHED',
+}
+
 export type EnrolmentNode = Node & {
   __typename?: 'EnrolmentNode';
+  arrivedChildrenCount: Maybe<Scalars['Int']['output']>;
+  arrivedGuardiansCount: Maybe<Scalars['Int']['output']>;
+  /** Total arrived physical seats recorded for this enrolment (arrivedChildrenCount + arrivedGuardiansCount, or totalSeats fallback if attended=True without explicit counts). */
+  arrivedSeats: Scalars['Int']['output'];
+  /** Indicates whether the ticket has been handled and someone with the ticket has attended: true if handled and at least one participant attended, false if handled and no one attended, or null if not yet handled. */
   attended: Maybe<Scalars['Boolean']['output']>;
+  /** Read-only number of children booked on this enrolment (1 + extraChildrenCount). */
+  bookedChildrenCount: Scalars['Int']['output'];
+  /** Read-only number of adults/guardians booked on this enrolment (1 + extraGuardiansCount). */
+  bookedGuardiansCount: Scalars['Int']['output'];
   child: Maybe<ChildNode>;
   createdAt: Scalars['DateTime']['output'];
+  /** Additional children beyond the enrolled child (empty/NULL means 0). */
+  extraChildrenCount: Maybe<Scalars['Int']['output']>;
+  /** Additional adults/guardians beyond the accompanying adult (empty/NULL means 0). */
+  extraGuardiansCount: Maybe<Scalars['Int']['output']>;
   /** The ID of the object */
   id: Scalars['ID']['output'];
   occurrence: OccurrenceNode;
   /** An unique encoded reference id */
   referenceId: Maybe<Scalars['String']['output']>;
+  /** Total physical seats reserved by this enrolment (2 + extraChildrenCount + extraGuardiansCount). */
+  totalSeats: Scalars['Int']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
 
@@ -474,11 +606,15 @@ export type EventGroupNode = Node & {
   canChildEnroll: Maybe<Scalars['Boolean']['output']>;
   createdAt: Scalars['DateTime']['output'];
   description: Maybe<Scalars['String']['output']>;
+  /** Null if the child can enroll, otherwise a reason why not. */
+  enrolmentDeniedReason: Maybe<EnrolmentDeniedReason>;
   events: EventNodeConnection;
   /** The ID of the object */
   id: Scalars['ID']['output'];
   image: Scalars['String']['output'];
   imageAltText: Maybe<Scalars['String']['output']>;
+  /** Invitation letter for the event group in the active language, without email footer/unsubscribe notes. */
+  invitationMessage: Maybe<Scalars['String']['output']>;
   name: Maybe<Scalars['String']['output']>;
   project: ProjectNode;
   publishedAt: Maybe<Scalars['DateTime']['output']>;
@@ -491,15 +627,47 @@ export type EventGroupNodeCanChildEnrollArgs = {
   childId: Scalars['ID']['input'];
 };
 
+export type EventGroupNodeEnrolmentDeniedReasonArgs = {
+  childId: Scalars['ID']['input'];
+};
+
 export type EventGroupNodeEventsArgs = {
+  accessibilities: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   after: InputMaybe<Scalars['String']['input']>;
-  availableForChild: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
+  childId: InputMaybe<Scalars['ID']['input']>;
+  familyOnly: InputMaybe<Scalars['Boolean']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
+  hasFreeSpots: InputMaybe<Scalars['Boolean']['input']>;
+  languages: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   last: InputMaybe<Scalars['Int']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
   projectId: InputMaybe<Scalars['ID']['input']>;
+  startDate: InputMaybe<Scalars['Date']['input']>;
+  themePath: InputMaybe<Scalars['String']['input']>;
+  themePaths: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   upcoming: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type EventGroupNodeInvitationMessageArgs = {
+  format?: InputMaybe<InvitationMessageFormat>;
+};
+
+export type EventGroupNodeConnection = {
+  __typename?: 'EventGroupNodeConnection';
+  /** Contains the nodes in this connection. */
+  edges: Array<Maybe<EventGroupNodeEdge>>;
+  /** Pagination data for this connection. */
+  pageInfo: PageInfo;
+};
+
+/** A Relay edge containing a `EventGroupNode` and its cursor. */
+export type EventGroupNodeEdge = {
+  __typename?: 'EventGroupNodeEdge';
+  /** A cursor for use in pagination */
+  cursor: Scalars['String']['output'];
+  /** The item at the end of the edge */
+  node: Maybe<EventGroupNode>;
 };
 
 export type EventGroupTranslationType = {
@@ -522,11 +690,15 @@ export type EventGroupTranslationsInput = {
 export type EventNode = Node & {
   __typename?: 'EventNode';
   canChildEnroll: Maybe<Scalars['Boolean']['output']>;
+  canUserAdminister: Maybe<Scalars['Boolean']['output']>;
+  /** Total physical seat capacity. Each enrolment takes at least 2 seats (1 child + 1 guardian). */
   capacityPerOccurrence: Maybe<Scalars['Int']['output']>;
   createdAt: Scalars['DateTime']['output'];
   description: Maybe<Scalars['String']['output']>;
   /** In minutes */
   duration: Maybe<Scalars['Int']['output']>;
+  /** Null if the child can enroll, otherwise a reason why not. */
+  enrolmentDeniedReason: Maybe<EnrolmentDeniedReason>;
   eventGroup: Maybe<EventGroupNode>;
   /** The ID of the object */
   id: Scalars['ID']['output'];
@@ -534,18 +706,25 @@ export type EventNode = Node & {
   imageAltText: Maybe<Scalars['String']['output']>;
   messages: MessageNodeConnection;
   name: Maybe<Scalars['String']['output']>;
-  occurrences: OccurrenceNodeConnection;
+  occurrences: Maybe<OccurrenceNodeConnection>;
+  organisation: Maybe<OrganisationNode>;
   participantsPerInvite: EventParticipantsPerInvite;
   project: ProjectNode;
   publishedAt: Maybe<Scalars['DateTime']['output']>;
   readyForEventGroupPublishing: Scalars['Boolean']['output'];
+  registrationOpensAt: Maybe<Scalars['DateTime']['output']>;
   shortDescription: Maybe<Scalars['String']['output']>;
+  themePaths: Array<ThemePathNode>;
   ticketSystem: Maybe<EventTicketSystem>;
   translations: Array<EventTranslationType>;
   updatedAt: Scalars['DateTime']['output'];
 };
 
 export type EventNodeCanChildEnrollArgs = {
+  childId: Scalars['ID']['input'];
+};
+
+export type EventNodeEnrolmentDeniedReasonArgs = {
   childId: Scalars['ID']['input'];
 };
 
@@ -562,13 +741,14 @@ export type EventNodeMessagesArgs = {
 };
 
 export type EventNodeOccurrencesArgs = {
+  accessibilities: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   date: InputMaybe<Scalars['Date']['input']>;
   eventId: InputMaybe<Scalars['String']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
+  languages: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   last: InputMaybe<Scalars['Int']['input']>;
-  occurrenceLanguage: InputMaybe<Scalars['String']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
   projectId: InputMaybe<Scalars['String']['input']>;
   time: InputMaybe<Scalars['Time']['input']>;
@@ -580,6 +760,7 @@ export type EventNodeOccurrencesArgs = {
 
 export type EventNodeConnection = {
   __typename?: 'EventNodeConnection';
+  count: Scalars['Int']['output'];
   /** Contains the nodes in this connection. */
   edges: Array<Maybe<EventNodeEdge>>;
   /** Pagination data for this connection. */
@@ -615,7 +796,6 @@ export type EventOrEventGroupEdge = {
 export type EventOrEventGroupUnion = EventGroupNode | EventNode;
 
 export enum EventParticipantsPerInvite {
-  ChildAnd_1Or_2Guardians = 'CHILD_AND_1_OR_2_GUARDIANS',
   ChildAndGuardian = 'CHILD_AND_GUARDIAN',
   Family = 'FAMILY',
 }
@@ -718,6 +898,8 @@ export type GuardianNodeChildrenArgs = {
 export type GuardianNodeLanguagesSpokenAtHomeArgs = {
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
+  canBeOccurrenceLanguage: InputMaybe<Scalars['Boolean']['input']>;
+  canBeSpokenAtHome: InputMaybe<Scalars['Boolean']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
   last: InputMaybe<Scalars['Int']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
@@ -798,6 +980,12 @@ export type InternalOrTicketSystemEnrolmentUnion =
   | TixlyEnrolmentNode;
 
 /** An enumeration. */
+export enum InvitationMessageFormat {
+  Html = 'HTML',
+  Text = 'TEXT',
+}
+
+/** An enumeration. */
 export enum Language {
   En = 'EN',
   Fi = 'FI',
@@ -806,8 +994,8 @@ export enum Language {
 
 export type LanguageNode = Node & {
   __typename?: 'LanguageNode';
-  /** ISO 639-3 (language) or ISO 639-5 (language family) alpha-3 code */
-  alpha3Code: Maybe<Scalars['String']['output']>;
+  /** ISO 639-3 alpha-3 code */
+  alpha3Code: Scalars['String']['output'];
   /** The ID of the object */
   id: Scalars['ID']['output'];
   name: Maybe<Scalars['String']['output']>;
@@ -858,11 +1046,13 @@ export type LippupisteEnrolmentNode = Node & {
 export type LippupisteEventTicketSystem = EventTicketSystem & {
   __typename?: 'LippupisteEventTicketSystem';
   childPassword: Maybe<Scalars['String']['output']>;
+  /** @deprecated Deprecated in favor of the event's single occurrence time. */
   endTime: Maybe<Scalars['DateTime']['output']>;
   freePasswordCount: Scalars['Int']['output'];
   hasAnyFreePasswords: Scalars['Boolean']['output'];
   type: TicketSystem;
-  url: Scalars['String']['output'];
+  /** Null before the event's registration opens, unless the user can administer the event. */
+  url: Maybe<Scalars['String']['output']>;
   usedPasswordCount: Scalars['Int']['output'];
 };
 
@@ -873,7 +1063,8 @@ export type LippupisteEventTicketSystemChildPasswordArgs = {
 export type LippupisteOccurrenceTicketSystem = OccurrenceTicketSystem & {
   __typename?: 'LippupisteOccurrenceTicketSystem';
   type: TicketSystem;
-  url: Scalars['String']['output'];
+  /** Null before the event's registration opens, unless the user can administer the event. */
+  url: Maybe<Scalars['String']['output']>;
 };
 
 export type MessageNode = Node & {
@@ -895,13 +1086,14 @@ export type MessageNode = Node & {
 };
 
 export type MessageNodeOccurrencesArgs = {
+  accessibilities: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   date: InputMaybe<Scalars['Date']['input']>;
   eventId: InputMaybe<Scalars['String']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
+  languages: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   last: InputMaybe<Scalars['Int']['input']>;
-  occurrenceLanguage: InputMaybe<Scalars['String']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
   projectId: InputMaybe<Scalars['String']['input']>;
   time: InputMaybe<Scalars['Time']['input']>;
@@ -970,6 +1162,8 @@ export type Mutation = {
   addOccurrence: Maybe<AddOccurrenceMutationPayload>;
   addVenue: Maybe<AddVenueMutationPayload>;
   assignTicketSystemPassword: Maybe<AssignTicketSystemPasswordMutationPayload>;
+  copyEvent: Maybe<CopyEventMutationPayload>;
+  copyEventGroup: Maybe<CopyEventGroupMutationPayload>;
   deleteChild: Maybe<DeleteChildMutationPayload>;
   deleteEvent: Maybe<DeleteEventMutationPayload>;
   deleteEventGroup: Maybe<DeleteEventGroupMutationPayload>;
@@ -1038,6 +1232,14 @@ export type MutationAddVenueArgs = {
 
 export type MutationAssignTicketSystemPasswordArgs = {
   input: AssignTicketSystemPasswordMutationInput;
+};
+
+export type MutationCopyEventArgs = {
+  input: CopyEventMutationInput;
+};
+
+export type MutationCopyEventGroupArgs = {
+  input: CopyEventGroupMutationInput;
 };
 
 export type MutationDeleteChildArgs = {
@@ -1170,17 +1372,58 @@ export type OccurrenceArrivalStatusNode = {
    */
   attendedEnrolmentCount: Scalars['Int']['output'];
   /**
+   * **DEPRECATED:** Effective count of arrived physical seats (using the arrival count override when set) for this occurrence.
+   * @deprecated This field exposes potentially sensitive data and will be removed in a future release. Consider using a more secure method to access this information.
+   */
+  attendedSeats: Scalars['Int']['output'];
+  /**
+   * **DEPRECATED:** Total physical seat capacity for this occurrence.
+   * @deprecated This field exposes potentially sensitive data and will be removed in a future release. Consider using a more secure method to access this information.
+   */
+  capacity: Maybe<Scalars['Int']['output']>;
+  /**
    * **DEPRECATED:** Total number of enrolments for this occurrence.
    * @deprecated This field exposes potentially sensitive data and will be removed in a future release. Consider using a more secure method to access this information.
    */
   enrolmentCount: Scalars['Int']['output'];
+  /**
+   * **DEPRECATED:** Number of enrolments whose attendance has been processed (arrived or absent) for this occurrence.
+   * @deprecated This field exposes potentially sensitive data and will be removed in a future release. Consider using a more secure method to access this information.
+   */
+  handledEnrolmentCount: Scalars['Int']['output'];
+  /**
+   * **DEPRECATED:** Booked physical seats belonging to enrolled tickets whose attendance has not been processed yet.
+   * @deprecated This field exposes potentially sensitive data and will be removed in a future release. Consider using a more secure method to access this information.
+   */
+  pendingArrivalSeats: Scalars['Int']['output'];
+  /**
+   * **DEPRECATED:** Total physical seats currently unoccupied in this occurrence (capacity minus arrived seats), or null if capacity is unset.
+   * @deprecated This field exposes potentially sensitive data and will be removed in a future release. Consider using a more secure method to access this information.
+   */
+  remainingEmptySeats: Maybe<Scalars['Int']['output']>;
+  /**
+   * **DEPRECATED:** Total reserved physical seats for this occurrence.
+   * @deprecated This field exposes potentially sensitive data and will be removed in a future release. Consider using a more secure method to access this information.
+   */
+  reservedSeats: Scalars['Int']['output'];
 };
 
 export type OccurrenceNode = Node & {
   __typename?: 'OccurrenceNode';
+  accessibilities: Array<AccessibilityNode>;
+  /** Manual override for arrived adults. Set together with attendedChildrenCountOverride, or both null. */
+  attendedAdultsCountOverride: Maybe<Scalars['Int']['output']>;
+  /** Manual override for arrived children. Set together with attendedAdultsCountOverride, or both null. */
+  attendedChildrenCountOverride: Maybe<Scalars['Int']['output']>;
+  /** Read-only total (children + adults) of the manual arrival override, or null when no override is set. When set, reports and Admin UI use it instead of calculatedAttendedSeats. */
+  attendedCountOverride: Maybe<Scalars['Int']['output']>;
   attendedEnrolmentCount: Scalars['Int']['output'];
+  /** Effective arrived physical seats (children and adults), using the arrival count override (attendedCountOverride) when set. */
+  attendedSeats: Scalars['Int']['output'];
+  /** Sum of arrived physical seats calculated from enrolments, ignoring the arrival count override. */
+  calculatedAttendedSeats: Scalars['Int']['output'];
   capacity: Maybe<Scalars['Int']['output']>;
-  /** When set will be used as the capacity of this occurrence instead of the value coming from the event. */
+  /** Override total physical seat capacity. Each enrolment takes at least 2 seats (1 child + 1 guardian). */
   capacityOverride: Maybe<Scalars['Int']['output']>;
   childHasFreeSpotNotificationSubscription: Maybe<Scalars['Boolean']['output']>;
   children: ChildNodeConnection;
@@ -1190,10 +1433,17 @@ export type OccurrenceNode = Node & {
   event: EventNode;
   freeSpotNotificationSubscriptionCount: Scalars['Int']['output'];
   freeSpotNotificationSubscriptions: FreeSpotNotificationSubscriptionNodeConnection;
+  /** Number of enrolments whose attendance has been handled (marked arrived or absent). */
+  handledEnrolmentCount: Scalars['Int']['output'];
   /** The ID of the object */
   id: Scalars['ID']['output'];
-  occurrenceLanguage: Language;
+  languages: Array<LanguageNode>;
+  /** Booked physical seats belonging to enrolled tickets not yet marked arrived or absent. */
+  pendingArrivalSeats: Scalars['Int']['output'];
   remainingCapacity: Maybe<Scalars['Int']['output']>;
+  /** Total physical seats currently unoccupied in the occurrence (capacity minus attendedSeats), or null if capacity is unset. */
+  remainingEmptySeats: Maybe<Scalars['Int']['output']>;
+  seatCount: Scalars['Int']['output'];
   /** @deprecated There is no need for this because the only field ticketSystemUrl has been moved to EventNode.ticketSystem. */
   ticketSystem: Maybe<OccurrenceTicketSystem>;
   time: Scalars['DateTime']['output'];
@@ -1255,6 +1505,32 @@ export type OccurrenceTicketSystem = {
 
 export type OccurrenceTicketSystemInput = {
   url?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type OrganisationNode = Node & {
+  __typename?: 'OrganisationNode';
+  createdAt: Scalars['DateTime']['output'];
+  /** The ID of the object */
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type OrganisationNodeConnection = {
+  __typename?: 'OrganisationNodeConnection';
+  /** Contains the nodes in this connection. */
+  edges: Array<Maybe<OrganisationNodeEdge>>;
+  /** Pagination data for this connection. */
+  pageInfo: PageInfo;
+};
+
+/** A Relay edge containing a `OrganisationNode` and its cursor. */
+export type OrganisationNodeEdge = {
+  __typename?: 'OrganisationNodeEdge';
+  /** A cursor for use in pagination */
+  cursor: Scalars['String']['output'];
+  /** The item at the end of the edge */
+  node: Maybe<OrganisationNode>;
 };
 
 /** The Relay compliant `PageInfo` type, containing data necessary to paginate this connection. */
@@ -1324,6 +1600,8 @@ export enum ProtocolType {
 export type PublishEventGroupMutationInput = {
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
+  /** The earliest time when children can be registered to the published events. Must be now or in the future. Set only to the unpublished events of the group, already published events are left unchanged. */
+  registrationOpensAt: Scalars['DateTime']['input'];
 };
 
 export type PublishEventGroupMutationPayload = {
@@ -1335,6 +1613,8 @@ export type PublishEventGroupMutationPayload = {
 export type PublishEventMutationInput = {
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['ID']['input'];
+  /** The earliest time when children can be registered to the published event. Must be now or in the future. */
+  registrationOpensAt: Scalars['DateTime']['input'];
 };
 
 export type PublishEventMutationPayload = {
@@ -1345,11 +1625,14 @@ export type PublishEventMutationPayload = {
 
 export type Query = {
   __typename?: 'Query';
+  accessibilities: Maybe<AccessibilityNodeConnection>;
+  accessibility: Maybe<AccessibilityNode>;
   child: Maybe<ChildNode>;
   childNotes: Maybe<ChildNotesNode>;
   children: Maybe<ChildNodeConnection>;
   event: Maybe<EventNode>;
   eventGroup: Maybe<EventGroupNode>;
+  eventGroups: Maybe<EventGroupNodeConnection>;
   events: Maybe<EventNodeConnection>;
   eventsAndEventGroups: Maybe<EventOrEventGroupConnection>;
   guardians: Maybe<GuardianNodeConnection>;
@@ -1362,11 +1645,27 @@ export type Query = {
   myProfile: Maybe<GuardianNode>;
   occurrence: Maybe<OccurrenceNode>;
   occurrences: Maybe<OccurrenceNodeConnection>;
+  organisation: Maybe<OrganisationNode>;
+  organisations: Maybe<OrganisationNodeConnection>;
   project: Maybe<ProjectNode>;
   projects: Maybe<ProjectNodeConnection>;
+  themePath: Maybe<ThemePathNode>;
+  themePaths: Maybe<ThemePathNodeConnection>;
   venue: Maybe<VenueNode>;
   venues: Maybe<VenueNodeConnection>;
   verifyTicket: Maybe<TicketVerificationNode>;
+};
+
+export type QueryAccessibilitiesArgs = {
+  after: InputMaybe<Scalars['String']['input']>;
+  before: InputMaybe<Scalars['String']['input']>;
+  first: InputMaybe<Scalars['Int']['input']>;
+  last: InputMaybe<Scalars['Int']['input']>;
+  offset: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type QueryAccessibilityArgs = {
+  id: Scalars['ID']['input'];
 };
 
 export type QueryChildArgs = {
@@ -1395,14 +1694,30 @@ export type QueryEventGroupArgs = {
   id: Scalars['ID']['input'];
 };
 
-export type QueryEventsArgs = {
+export type QueryEventGroupsArgs = {
   after: InputMaybe<Scalars['String']['input']>;
-  availableForChild: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
   last: InputMaybe<Scalars['Int']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
   projectId: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryEventsArgs = {
+  accessibilities: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  after: InputMaybe<Scalars['String']['input']>;
+  before: InputMaybe<Scalars['String']['input']>;
+  childId: InputMaybe<Scalars['ID']['input']>;
+  familyOnly: InputMaybe<Scalars['Boolean']['input']>;
+  first: InputMaybe<Scalars['Int']['input']>;
+  hasFreeSpots: InputMaybe<Scalars['Boolean']['input']>;
+  languages: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  last: InputMaybe<Scalars['Int']['input']>;
+  offset: InputMaybe<Scalars['Int']['input']>;
+  projectId: InputMaybe<Scalars['ID']['input']>;
+  startDate: InputMaybe<Scalars['Date']['input']>;
+  themePath: InputMaybe<Scalars['String']['input']>;
+  themePaths: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   upcoming: InputMaybe<Scalars['Boolean']['input']>;
 };
 
@@ -1430,6 +1745,8 @@ export type QueryLanguageArgs = {
 export type QueryLanguagesArgs = {
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
+  canBeOccurrenceLanguage: InputMaybe<Scalars['Boolean']['input']>;
+  canBeSpokenAtHome: InputMaybe<Scalars['Boolean']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
   last: InputMaybe<Scalars['Int']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
@@ -1461,13 +1778,14 @@ export type QueryOccurrenceArgs = {
 };
 
 export type QueryOccurrencesArgs = {
+  accessibilities: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   date: InputMaybe<Scalars['Date']['input']>;
   eventId: InputMaybe<Scalars['String']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
+  languages: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   last: InputMaybe<Scalars['Int']['input']>;
-  occurrenceLanguage: InputMaybe<Scalars['String']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
   projectId: InputMaybe<Scalars['String']['input']>;
   time: InputMaybe<Scalars['Time']['input']>;
@@ -1477,11 +1795,35 @@ export type QueryOccurrencesArgs = {
   venueId: InputMaybe<Scalars['String']['input']>;
 };
 
+export type QueryOrganisationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+export type QueryOrganisationsArgs = {
+  after: InputMaybe<Scalars['String']['input']>;
+  before: InputMaybe<Scalars['String']['input']>;
+  first: InputMaybe<Scalars['Int']['input']>;
+  last: InputMaybe<Scalars['Int']['input']>;
+  offset: InputMaybe<Scalars['Int']['input']>;
+};
+
 export type QueryProjectArgs = {
   id: Scalars['ID']['input'];
 };
 
 export type QueryProjectsArgs = {
+  after: InputMaybe<Scalars['String']['input']>;
+  before: InputMaybe<Scalars['String']['input']>;
+  first: InputMaybe<Scalars['Int']['input']>;
+  last: InputMaybe<Scalars['Int']['input']>;
+  offset: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type QueryThemePathArgs = {
+  id: Scalars['ID']['input'];
+};
+
+export type QueryThemePathsArgs = {
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
@@ -1498,6 +1840,7 @@ export type QueryVenuesArgs = {
   before: InputMaybe<Scalars['String']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
   last: InputMaybe<Scalars['Int']['input']>;
+  name: InputMaybe<Scalars['String']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
   projectId: InputMaybe<Scalars['ID']['input']>;
 };
@@ -1575,7 +1918,11 @@ export type SendMessageMutationPayload = {
 };
 
 export type SetEnrolmentAttendanceMutationInput = {
-  /** This field is required (but it can be null). */
+  /** Number of arrived children (0 to bookedChildrenCount). */
+  arrivedChildrenCount?: InputMaybe<Scalars['Int']['input']>;
+  /** Number of arrived adults/guardians (0 to bookedGuardiansCount). */
+  arrivedGuardiansCount?: InputMaybe<Scalars['Int']['input']>;
+  /** Indicates whether the ticket has been handled and someone with the ticket has attended: true if handled and at least one participant attended, false if handled and no one attended, or null if not yet handled. Optional when arrived counts are given. */
   attended?: InputMaybe<Scalars['Boolean']['input']>;
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   enrolmentId: Scalars['ID']['input'];
@@ -1614,6 +1961,43 @@ export type SubscribeToFreeSpotNotificationMutationPayload = {
   occurrence: Maybe<OccurrenceNode>;
 };
 
+export type ThemePathNode = Node & {
+  __typename?: 'ThemePathNode';
+  description: Scalars['String']['output'];
+  /** The ID of the object */
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  /** Stable identifier of the tag. Use lowercase letters and underscores. */
+  slug: Scalars['String']['output'];
+  /** Tags without a sort order are listed last. */
+  sortOrder: Maybe<Scalars['Int']['output']>;
+  translations: Array<ThemePathTranslationType>;
+};
+
+export type ThemePathNodeConnection = {
+  __typename?: 'ThemePathNodeConnection';
+  /** Contains the nodes in this connection. */
+  edges: Array<Maybe<ThemePathNodeEdge>>;
+  /** Pagination data for this connection. */
+  pageInfo: PageInfo;
+};
+
+/** A Relay edge containing a `ThemePathNode` and its cursor. */
+export type ThemePathNodeEdge = {
+  __typename?: 'ThemePathNodeEdge';
+  /** A cursor for use in pagination */
+  cursor: Scalars['String']['output'];
+  /** The item at the end of the edge */
+  node: Maybe<ThemePathNode>;
+};
+
+export type ThemePathTranslationType = {
+  __typename?: 'ThemePathTranslationType';
+  description: Scalars['String']['output'];
+  languageCode: Language;
+  name: Scalars['String']['output'];
+};
+
 export enum TicketSystem {
   Internal = 'INTERNAL',
   Lippupiste = 'LIPPUPISTE',
@@ -1623,8 +2007,16 @@ export enum TicketSystem {
 
 export type TicketVerificationNode = {
   __typename?: 'TicketVerificationNode';
-  /** Indicates whether the ticket holder has arrived. If null, the status is unset. */
+  /** Number of arrived children recorded for this ticket, or null if unset. */
+  arrivedChildrenCount: Maybe<Scalars['Int']['output']>;
+  /** Number of arrived adults/guardians recorded for this ticket, or null if unset. */
+  arrivedGuardiansCount: Maybe<Scalars['Int']['output']>;
+  /** Indicates whether the ticket has been handled and someone with the ticket has attended: true if handled and at least one participant attended, false if handled and no one attended, or null if not yet handled. */
   attended: Maybe<Scalars['Boolean']['output']>;
+  /** Read-only number of children booked on this ticket. */
+  bookedChildrenCount: Scalars['Int']['output'];
+  /** Read-only number of adults/guardians booked on this ticket. */
+  bookedGuardiansCount: Scalars['Int']['output'];
   /** The name of the event */
   eventName: Scalars['String']['output'];
   /**
@@ -1650,11 +2042,13 @@ export type TicketmasterEnrolmentNode = Node & {
 export type TicketmasterEventTicketSystem = EventTicketSystem & {
   __typename?: 'TicketmasterEventTicketSystem';
   childPassword: Maybe<Scalars['String']['output']>;
+  /** @deprecated Deprecated in favor of the event's single occurrence time. */
   endTime: Maybe<Scalars['DateTime']['output']>;
   freePasswordCount: Scalars['Int']['output'];
   hasAnyFreePasswords: Scalars['Boolean']['output'];
   type: TicketSystem;
-  url: Scalars['String']['output'];
+  /** Null before the event's registration opens, unless the user can administer the event. */
+  url: Maybe<Scalars['String']['output']>;
   usedPasswordCount: Scalars['Int']['output'];
 };
 
@@ -1665,7 +2059,8 @@ export type TicketmasterEventTicketSystemChildPasswordArgs = {
 export type TicketmasterOccurrenceTicketSystem = OccurrenceTicketSystem & {
   __typename?: 'TicketmasterOccurrenceTicketSystem';
   type: TicketSystem;
-  url: Scalars['String']['output'];
+  /** Null before the event's registration opens, unless the user can administer the event. */
+  url: Maybe<Scalars['String']['output']>;
 };
 
 export type TixlyEnrolmentNode = Node & {
@@ -1679,11 +2074,13 @@ export type TixlyEnrolmentNode = Node & {
 export type TixlyEventTicketSystem = EventTicketSystem & {
   __typename?: 'TixlyEventTicketSystem';
   childPassword: Maybe<Scalars['String']['output']>;
+  /** @deprecated Deprecated in favor of the event's single occurrence time. */
   endTime: Maybe<Scalars['DateTime']['output']>;
   freePasswordCount: Scalars['Int']['output'];
   hasAnyFreePasswords: Scalars['Boolean']['output'];
   type: TicketSystem;
-  url: Scalars['String']['output'];
+  /** Null before the event's registration opens, unless the user can administer the event. */
+  url: Maybe<Scalars['String']['output']>;
   usedPasswordCount: Scalars['Int']['output'];
 };
 
@@ -1694,7 +2091,8 @@ export type TixlyEventTicketSystemChildPasswordArgs = {
 export type TixlyOccurrenceTicketSystem = OccurrenceTicketSystem & {
   __typename?: 'TixlyOccurrenceTicketSystem';
   type: TicketSystem;
-  url: Scalars['String']['output'];
+  /** Null before the event's registration opens, unless the user can administer the event. */
+  url: Maybe<Scalars['String']['output']>;
 };
 
 export type UnenrolOccurrenceMutationInput = {
@@ -1755,6 +2153,7 @@ export type UpdateChildMutationInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   postalCode?: InputMaybe<Scalars['String']['input']>;
   relationship?: InputMaybe<RelationshipInput>;
+  themePathId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type UpdateChildMutationPayload = {
@@ -1796,9 +2195,12 @@ export type UpdateEventMutationInput = {
   eventGroupId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
   image?: InputMaybe<Scalars['Upload']['input']>;
+  organisationId?: InputMaybe<Scalars['ID']['input']>;
   participantsPerInvite?: InputMaybe<EventParticipantsPerInvite>;
   projectId?: InputMaybe<Scalars['ID']['input']>;
   readyForEventGroupPublishing?: InputMaybe<Scalars['Boolean']['input']>;
+  /** Omit to keep the current theme paths. If given, at least one theme path is required. */
+  themePathIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   ticketSystem?: InputMaybe<UpdateEventTicketSystemInput>;
   translations?: InputMaybe<Array<InputMaybe<EventTranslationsInput>>>;
 };
@@ -1810,7 +2212,6 @@ export type UpdateEventMutationPayload = {
 };
 
 export type UpdateEventTicketSystemInput = {
-  endTime?: InputMaybe<Scalars['String']['input']>;
   url?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -1874,11 +2275,16 @@ export type UpdateMyProfileMutationPayload = {
 };
 
 export type UpdateOccurrenceMutationInput = {
+  /** Omit to keep the current accessibilities. If given, replaces them. An empty list removes them all. */
+  accessibilityIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  attendedAdultsCountOverride?: InputMaybe<Scalars['Int']['input']>;
+  attendedChildrenCountOverride?: InputMaybe<Scalars['Int']['input']>;
   capacityOverride?: InputMaybe<Scalars['Int']['input']>;
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   eventId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
-  occurrenceLanguage?: InputMaybe<Language>;
+  /** Omit to keep the current languages. If given, replaces them. At least one is required. */
+  languageIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   ticketSystem?: InputMaybe<OccurrenceTicketSystemInput>;
   time?: InputMaybe<Scalars['DateTime']['input']>;
   venueId?: InputMaybe<Scalars['ID']['input']>;
@@ -1891,7 +2297,8 @@ export type UpdateOccurrenceMutationPayload = {
 };
 
 export type UpdateTicketAttendedMutationInput = {
-  attended: Scalars['Boolean']['input'];
+  arrivedChildrenCount: Scalars['Int']['input'];
+  arrivedGuardiansCount: Scalars['Int']['input'];
   clientMutationId?: InputMaybe<Scalars['String']['input']>;
   referenceId: Scalars['String']['input'];
 };
@@ -1925,9 +2332,10 @@ export type VenueNode = Node & {
   description: Maybe<Scalars['String']['output']>;
   /** The ID of the object */
   id: Scalars['ID']['output'];
+  isSystem: Scalars['Boolean']['output'];
   name: Maybe<Scalars['String']['output']>;
   occurrences: OccurrenceNodeConnection;
-  project: ProjectNode;
+  project: Maybe<ProjectNode>;
   translations: Array<VenueTranslationType>;
   updatedAt: Scalars['DateTime']['output'];
   wcAndFacilities: Maybe<Scalars['String']['output']>;
@@ -1935,13 +2343,14 @@ export type VenueNode = Node & {
 };
 
 export type VenueNodeOccurrencesArgs = {
+  accessibilities: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   after: InputMaybe<Scalars['String']['input']>;
   before: InputMaybe<Scalars['String']['input']>;
   date: InputMaybe<Scalars['Date']['input']>;
   eventId: InputMaybe<Scalars['String']['input']>;
   first: InputMaybe<Scalars['Int']['input']>;
+  languages: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
   last: InputMaybe<Scalars['Int']['input']>;
-  occurrenceLanguage: InputMaybe<Scalars['String']['input']>;
   offset: InputMaybe<Scalars['Int']['input']>;
   projectId: InputMaybe<Scalars['String']['input']>;
   time: InputMaybe<Scalars['Time']['input']>;
@@ -2007,6 +2416,12 @@ export type AddNewChildMutation = {
       name: string;
       birthyear: number;
       postalCode: string;
+      themePath: {
+        __typename?: 'ThemePathNode';
+        id: string;
+        slug: string;
+        name: string;
+      } | null;
       project: {
         __typename?: 'ProjectNode';
         id: string;
@@ -2042,6 +2457,12 @@ export type UpdateChildMutationPayloadFieldsFragment = {
     name: string;
     birthyear: number;
     postalCode: string;
+    themePath: {
+      __typename?: 'ThemePathNode';
+      id: string;
+      slug: string;
+      name: string;
+    } | null;
     project: {
       __typename?: 'ProjectNode';
       id: string;
@@ -2076,6 +2497,12 @@ export type UpdateChildMutation = {
       name: string;
       birthyear: number;
       postalCode: string;
+      themePath: {
+        __typename?: 'ThemePathNode';
+        id: string;
+        slug: string;
+        name: string;
+      } | null;
       project: {
         __typename?: 'ProjectNode';
         id: string;
@@ -2167,6 +2594,14 @@ export type ChildEventInvitationLabelQuery = {
   } | null;
 };
 
+export type EnrolmentEventGroupFieldsFragment = {
+  __typename?: 'EventGroupNode';
+  id: string;
+  name: string | null;
+  publishedAt: any | null;
+  invitationMessage: string | null;
+};
+
 export type EnrolmentEventFieldsFragment = {
   __typename?: 'EventNode';
   id: string;
@@ -2176,6 +2611,13 @@ export type EnrolmentEventFieldsFragment = {
   image: string;
   imageAltText: string | null;
   participantsPerInvite: EventParticipantsPerInvite;
+  eventGroup: {
+    __typename?: 'EventGroupNode';
+    id: string;
+    name: string | null;
+    publishedAt: any | null;
+    invitationMessage: string | null;
+  } | null;
 };
 
 export type PastEventOccurrenceFieldsFragment = {
@@ -2206,7 +2648,7 @@ export type PastEventFieldsFragment = {
       __typename?: 'OccurrenceNodeEdge';
       node: { __typename?: 'OccurrenceNode'; id: string; time: any } | null;
     } | null>;
-  };
+  } | null;
 };
 
 export type PastEventsFieldsFragment = {
@@ -2227,7 +2669,7 @@ export type PastEventsFieldsFragment = {
           __typename?: 'OccurrenceNodeEdge';
           node: { __typename?: 'OccurrenceNode'; id: string; time: any } | null;
         } | null>;
-      };
+      } | null;
     } | null;
   } | null>;
 };
@@ -2243,6 +2685,11 @@ export type EnrolmentOccurrenceFieldsFragment = {
   __typename?: 'OccurrenceNode';
   id: string;
   time: any;
+  languages: Array<{
+    __typename?: 'LanguageNode';
+    alpha3Code: string;
+    name: string | null;
+  }>;
   venue: {
     __typename?: 'VenueNode';
     id: string;
@@ -2258,6 +2705,13 @@ export type EnrolmentOccurrenceFieldsFragment = {
     image: string;
     imageAltText: string | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    eventGroup: {
+      __typename?: 'EventGroupNode';
+      id: string;
+      name: string | null;
+      publishedAt: any | null;
+      invitationMessage: string | null;
+    } | null;
   };
 };
 
@@ -2269,6 +2723,11 @@ export type ActiveInternalEnrolmentFieldsFragment = {
     __typename?: 'OccurrenceNode';
     id: string;
     time: any;
+    languages: Array<{
+      __typename?: 'LanguageNode';
+      alpha3Code: string;
+      name: string | null;
+    }>;
     venue: {
       __typename?: 'VenueNode';
       id: string;
@@ -2284,6 +2743,13 @@ export type ActiveInternalEnrolmentFieldsFragment = {
       image: string;
       imageAltText: string | null;
       participantsPerInvite: EventParticipantsPerInvite;
+      eventGroup: {
+        __typename?: 'EventGroupNode';
+        id: string;
+        name: string | null;
+        publishedAt: any | null;
+        invitationMessage: string | null;
+      } | null;
     };
   };
 };
@@ -2300,6 +2766,13 @@ export type ActiveTicketmasterEnrolmentFieldsFragment = {
     image: string;
     imageAltText: string | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    eventGroup: {
+      __typename?: 'EventGroupNode';
+      id: string;
+      name: string | null;
+      publishedAt: any | null;
+      invitationMessage: string | null;
+    } | null;
   };
 };
 
@@ -2315,6 +2788,13 @@ export type ActiveLippupisteEnrolmentFieldsFragment = {
     image: string;
     imageAltText: string | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    eventGroup: {
+      __typename?: 'EventGroupNode';
+      id: string;
+      name: string | null;
+      publishedAt: any | null;
+      invitationMessage: string | null;
+    } | null;
   };
 };
 
@@ -2330,6 +2810,13 @@ export type ActiveTixlyEnrolmentFieldsFragment = {
     image: string;
     imageAltText: string | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    eventGroup: {
+      __typename?: 'EventGroupNode';
+      id: string;
+      name: string | null;
+      publishedAt: any | null;
+      invitationMessage: string | null;
+    } | null;
   };
 };
 
@@ -2346,6 +2833,11 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
             __typename?: 'OccurrenceNode';
             id: string;
             time: any;
+            languages: Array<{
+              __typename?: 'LanguageNode';
+              alpha3Code: string;
+              name: string | null;
+            }>;
             venue: {
               __typename?: 'VenueNode';
               id: string;
@@ -2361,6 +2853,13 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
               image: string;
               imageAltText: string | null;
               participantsPerInvite: EventParticipantsPerInvite;
+              eventGroup: {
+                __typename?: 'EventGroupNode';
+                id: string;
+                name: string | null;
+                publishedAt: any | null;
+                invitationMessage: string | null;
+              } | null;
             };
           };
         }
@@ -2376,6 +2875,13 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
             image: string;
             imageAltText: string | null;
             participantsPerInvite: EventParticipantsPerInvite;
+            eventGroup: {
+              __typename?: 'EventGroupNode';
+              id: string;
+              name: string | null;
+              publishedAt: any | null;
+              invitationMessage: string | null;
+            } | null;
           };
         }
       | {
@@ -2390,6 +2896,13 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
             image: string;
             imageAltText: string | null;
             participantsPerInvite: EventParticipantsPerInvite;
+            eventGroup: {
+              __typename?: 'EventGroupNode';
+              id: string;
+              name: string | null;
+              publishedAt: any | null;
+              invitationMessage: string | null;
+            } | null;
           };
         }
       | {
@@ -2404,6 +2917,13 @@ export type ActiveInternalAndTicketSystemEnrolmentsFieldsFragment = {
             image: string;
             imageAltText: string | null;
             participantsPerInvite: EventParticipantsPerInvite;
+            eventGroup: {
+              __typename?: 'EventGroupNode';
+              id: string;
+              name: string | null;
+              publishedAt: any | null;
+              invitationMessage: string | null;
+            } | null;
           };
         }
       | null;
@@ -2418,7 +2938,17 @@ export type UpcomingEventFieldsFragment = {
   image: string;
   imageAltText: string | null;
   participantsPerInvite: EventParticipantsPerInvite;
-  canChildEnroll: boolean | null;
+  enrolmentDeniedReason: EnrolmentDeniedReason | null;
+  registrationOpensAt: any | null;
+};
+
+export type UpcomingEventGroupEventFieldsFragment = {
+  __typename: 'EventNode';
+  id: string;
+  name: string | null;
+  publishedAt: any | null;
+  enrolmentDeniedReason: EnrolmentDeniedReason | null;
+  registrationOpensAt: any | null;
 };
 
 export type UpcomingEventGroupFieldsFragment = {
@@ -2428,7 +2958,23 @@ export type UpcomingEventGroupFieldsFragment = {
   shortDescription: string | null;
   image: string;
   imageAltText: string | null;
-  canChildEnroll: boolean | null;
+  publishedAt: any | null;
+  invitationMessage: string | null;
+  enrolmentDeniedReason: EnrolmentDeniedReason | null;
+  events: {
+    __typename?: 'EventNodeConnection';
+    edges: Array<{
+      __typename?: 'EventNodeEdge';
+      node: {
+        __typename: 'EventNode';
+        id: string;
+        name: string | null;
+        publishedAt: any | null;
+        enrolmentDeniedReason: EnrolmentDeniedReason | null;
+        registrationOpensAt: any | null;
+      } | null;
+    } | null>;
+  };
 };
 
 export type UpcomingEventsAndEventGroupsFieldsFragment = {
@@ -2443,7 +2989,23 @@ export type UpcomingEventsAndEventGroupsFieldsFragment = {
           shortDescription: string | null;
           image: string;
           imageAltText: string | null;
-          canChildEnroll: boolean | null;
+          publishedAt: any | null;
+          invitationMessage: string | null;
+          enrolmentDeniedReason: EnrolmentDeniedReason | null;
+          events: {
+            __typename?: 'EventNodeConnection';
+            edges: Array<{
+              __typename?: 'EventNodeEdge';
+              node: {
+                __typename: 'EventNode';
+                id: string;
+                name: string | null;
+                publishedAt: any | null;
+                enrolmentDeniedReason: EnrolmentDeniedReason | null;
+                registrationOpensAt: any | null;
+              } | null;
+            } | null>;
+          };
         }
       | {
           __typename: 'EventNode';
@@ -2453,7 +3015,8 @@ export type UpcomingEventsAndEventGroupsFieldsFragment = {
           image: string;
           imageAltText: string | null;
           participantsPerInvite: EventParticipantsPerInvite;
-          canChildEnroll: boolean | null;
+          enrolmentDeniedReason: EnrolmentDeniedReason | null;
+          registrationOpensAt: any | null;
         }
       | null;
   } | null>;
@@ -2490,6 +3053,12 @@ export type ChildByIdQueryFieldsFragment = {
   name: string;
   birthyear: number;
   postalCode: string;
+  themePath: {
+    __typename?: 'ThemePathNode';
+    id: string;
+    slug: string;
+    name: string;
+  } | null;
   project: {
     __typename?: 'ProjectNode';
     id: string;
@@ -2509,6 +3078,11 @@ export type ChildByIdQueryFieldsFragment = {
               __typename?: 'OccurrenceNode';
               id: string;
               time: any;
+              languages: Array<{
+                __typename?: 'LanguageNode';
+                alpha3Code: string;
+                name: string | null;
+              }>;
               venue: {
                 __typename?: 'VenueNode';
                 id: string;
@@ -2524,6 +3098,13 @@ export type ChildByIdQueryFieldsFragment = {
                 image: string;
                 imageAltText: string | null;
                 participantsPerInvite: EventParticipantsPerInvite;
+                eventGroup: {
+                  __typename?: 'EventGroupNode';
+                  id: string;
+                  name: string | null;
+                  publishedAt: any | null;
+                  invitationMessage: string | null;
+                } | null;
               };
             };
           }
@@ -2539,6 +3120,13 @@ export type ChildByIdQueryFieldsFragment = {
               image: string;
               imageAltText: string | null;
               participantsPerInvite: EventParticipantsPerInvite;
+              eventGroup: {
+                __typename?: 'EventGroupNode';
+                id: string;
+                name: string | null;
+                publishedAt: any | null;
+                invitationMessage: string | null;
+              } | null;
             };
           }
         | {
@@ -2553,6 +3141,13 @@ export type ChildByIdQueryFieldsFragment = {
               image: string;
               imageAltText: string | null;
               participantsPerInvite: EventParticipantsPerInvite;
+              eventGroup: {
+                __typename?: 'EventGroupNode';
+                id: string;
+                name: string | null;
+                publishedAt: any | null;
+                invitationMessage: string | null;
+              } | null;
             };
           }
         | {
@@ -2567,6 +3162,13 @@ export type ChildByIdQueryFieldsFragment = {
               image: string;
               imageAltText: string | null;
               participantsPerInvite: EventParticipantsPerInvite;
+              eventGroup: {
+                __typename?: 'EventGroupNode';
+                id: string;
+                name: string | null;
+                publishedAt: any | null;
+                invitationMessage: string | null;
+              } | null;
             };
           }
         | null;
@@ -2584,7 +3186,23 @@ export type ChildByIdQueryFieldsFragment = {
             shortDescription: string | null;
             image: string;
             imageAltText: string | null;
-            canChildEnroll: boolean | null;
+            publishedAt: any | null;
+            invitationMessage: string | null;
+            enrolmentDeniedReason: EnrolmentDeniedReason | null;
+            events: {
+              __typename?: 'EventNodeConnection';
+              edges: Array<{
+                __typename?: 'EventNodeEdge';
+                node: {
+                  __typename: 'EventNode';
+                  id: string;
+                  name: string | null;
+                  publishedAt: any | null;
+                  enrolmentDeniedReason: EnrolmentDeniedReason | null;
+                  registrationOpensAt: any | null;
+                } | null;
+              } | null>;
+            };
           }
         | {
             __typename: 'EventNode';
@@ -2594,7 +3212,8 @@ export type ChildByIdQueryFieldsFragment = {
             image: string;
             imageAltText: string | null;
             participantsPerInvite: EventParticipantsPerInvite;
-            canChildEnroll: boolean | null;
+            enrolmentDeniedReason: EnrolmentDeniedReason | null;
+            registrationOpensAt: any | null;
           }
         | null;
     } | null>;
@@ -2621,7 +3240,7 @@ export type ChildByIdQueryFieldsFragment = {
               time: any;
             } | null;
           } | null>;
-        };
+        } | null;
       } | null;
     } | null>;
   } | null;
@@ -2650,6 +3269,12 @@ export type ChildByIdQuery = {
     name: string;
     birthyear: number;
     postalCode: string;
+    themePath: {
+      __typename?: 'ThemePathNode';
+      id: string;
+      slug: string;
+      name: string;
+    } | null;
     project: {
       __typename?: 'ProjectNode';
       id: string;
@@ -2669,6 +3294,11 @@ export type ChildByIdQuery = {
                 __typename?: 'OccurrenceNode';
                 id: string;
                 time: any;
+                languages: Array<{
+                  __typename?: 'LanguageNode';
+                  alpha3Code: string;
+                  name: string | null;
+                }>;
                 venue: {
                   __typename?: 'VenueNode';
                   id: string;
@@ -2684,6 +3314,13 @@ export type ChildByIdQuery = {
                   image: string;
                   imageAltText: string | null;
                   participantsPerInvite: EventParticipantsPerInvite;
+                  eventGroup: {
+                    __typename?: 'EventGroupNode';
+                    id: string;
+                    name: string | null;
+                    publishedAt: any | null;
+                    invitationMessage: string | null;
+                  } | null;
                 };
               };
             }
@@ -2699,6 +3336,13 @@ export type ChildByIdQuery = {
                 image: string;
                 imageAltText: string | null;
                 participantsPerInvite: EventParticipantsPerInvite;
+                eventGroup: {
+                  __typename?: 'EventGroupNode';
+                  id: string;
+                  name: string | null;
+                  publishedAt: any | null;
+                  invitationMessage: string | null;
+                } | null;
               };
             }
           | {
@@ -2713,6 +3357,13 @@ export type ChildByIdQuery = {
                 image: string;
                 imageAltText: string | null;
                 participantsPerInvite: EventParticipantsPerInvite;
+                eventGroup: {
+                  __typename?: 'EventGroupNode';
+                  id: string;
+                  name: string | null;
+                  publishedAt: any | null;
+                  invitationMessage: string | null;
+                } | null;
               };
             }
           | {
@@ -2727,6 +3378,13 @@ export type ChildByIdQuery = {
                 image: string;
                 imageAltText: string | null;
                 participantsPerInvite: EventParticipantsPerInvite;
+                eventGroup: {
+                  __typename?: 'EventGroupNode';
+                  id: string;
+                  name: string | null;
+                  publishedAt: any | null;
+                  invitationMessage: string | null;
+                } | null;
               };
             }
           | null;
@@ -2744,7 +3402,23 @@ export type ChildByIdQuery = {
               shortDescription: string | null;
               image: string;
               imageAltText: string | null;
-              canChildEnroll: boolean | null;
+              publishedAt: any | null;
+              invitationMessage: string | null;
+              enrolmentDeniedReason: EnrolmentDeniedReason | null;
+              events: {
+                __typename?: 'EventNodeConnection';
+                edges: Array<{
+                  __typename?: 'EventNodeEdge';
+                  node: {
+                    __typename: 'EventNode';
+                    id: string;
+                    name: string | null;
+                    publishedAt: any | null;
+                    enrolmentDeniedReason: EnrolmentDeniedReason | null;
+                    registrationOpensAt: any | null;
+                  } | null;
+                } | null>;
+              };
             }
           | {
               __typename: 'EventNode';
@@ -2754,7 +3428,8 @@ export type ChildByIdQuery = {
               image: string;
               imageAltText: string | null;
               participantsPerInvite: EventParticipantsPerInvite;
-              canChildEnroll: boolean | null;
+              enrolmentDeniedReason: EnrolmentDeniedReason | null;
+              registrationOpensAt: any | null;
             }
           | null;
       } | null>;
@@ -2781,7 +3456,7 @@ export type ChildByIdQuery = {
                 time: any;
               } | null;
             } | null>;
-          };
+          } | null;
         } | null;
       } | null>;
     } | null;
@@ -2870,6 +3545,9 @@ export type EnrolOccurrenceMutationPayloadFieldsFragment = {
   enrolment: {
     __typename?: 'EnrolmentNode';
     id: string;
+    extraChildrenCount: number | null;
+    extraGuardiansCount: number | null;
+    totalSeats: number;
     occurrence: {
       __typename?: 'OccurrenceNode';
       id: string;
@@ -2942,6 +3620,9 @@ export type EnrolOccurrenceMutation = {
     enrolment: {
       __typename?: 'EnrolmentNode';
       id: string;
+      extraChildrenCount: number | null;
+      extraGuardiansCount: number | null;
+      totalSeats: number;
       occurrence: {
         __typename?: 'OccurrenceNode';
         id: string;
@@ -3190,12 +3871,53 @@ export type UnsubscribeFromFreeSpotNotificationMutation = {
   } | null;
 };
 
+export type AccessibilityFieldsFragment = {
+  __typename?: 'AccessibilityNode';
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  sortOrder: number | null;
+};
+
+export type AccessibilitiesQueryVariables = Exact<{ [key: string]: never }>;
+
+export type AccessibilitiesQuery = {
+  __typename?: 'Query';
+  accessibilities: {
+    __typename?: 'AccessibilityNodeConnection';
+    edges: Array<{
+      __typename?: 'AccessibilityNodeEdge';
+      node: {
+        __typename?: 'AccessibilityNode';
+        id: string;
+        slug: string;
+        name: string;
+        description: string;
+        sortOrder: number | null;
+      } | null;
+    } | null>;
+  } | null;
+};
+
 export type EventOccurrenceFieldsFragment = {
   __typename?: 'OccurrenceNode';
   id: string;
   time: any;
   remainingCapacity: number | null;
   childHasFreeSpotNotificationSubscription: boolean | null;
+  languages: Array<{
+    __typename?: 'LanguageNode';
+    alpha3Code: string;
+    name: string | null;
+  }>;
+  accessibilities: Array<{
+    __typename?: 'AccessibilityNode';
+    id: string;
+    slug: string;
+    name: string;
+    sortOrder: number | null;
+  }>;
   event: {
     __typename?: 'EventNode';
     id: string;
@@ -3207,22 +3929,27 @@ export type EventOccurrenceFieldsFragment = {
     id: string;
     name: string | null;
     address: string | null;
+    description: string | null;
+    accessibilityInfo: string | null;
+    arrivalInstructions: string | null;
+    wcAndFacilities: string | null;
+    wwwUrl: string | null;
   };
   ticketSystem:
     | { __typename?: 'InternalOccurrenceTicketSystem'; type: TicketSystem }
     | {
         __typename?: 'LippupisteOccurrenceTicketSystem';
-        url: string;
+        url: string | null;
         type: TicketSystem;
       }
     | {
         __typename?: 'TicketmasterOccurrenceTicketSystem';
-        url: string;
+        url: string | null;
         type: TicketSystem;
       }
     | {
         __typename?: 'TixlyOccurrenceTicketSystem';
-        url: string;
+        url: string | null;
         type: TicketSystem;
       }
     | null;
@@ -3238,6 +3965,18 @@ export type EventOccurrencesFieldsFragment = {
       time: any;
       remainingCapacity: number | null;
       childHasFreeSpotNotificationSubscription: boolean | null;
+      languages: Array<{
+        __typename?: 'LanguageNode';
+        alpha3Code: string;
+        name: string | null;
+      }>;
+      accessibilities: Array<{
+        __typename?: 'AccessibilityNode';
+        id: string;
+        slug: string;
+        name: string;
+        sortOrder: number | null;
+      }>;
       event: {
         __typename?: 'EventNode';
         id: string;
@@ -3249,22 +3988,27 @@ export type EventOccurrencesFieldsFragment = {
         id: string;
         name: string | null;
         address: string | null;
+        description: string | null;
+        accessibilityInfo: string | null;
+        arrivalInstructions: string | null;
+        wcAndFacilities: string | null;
+        wwwUrl: string | null;
       };
       ticketSystem:
         | { __typename?: 'InternalOccurrenceTicketSystem'; type: TicketSystem }
         | {
             __typename?: 'LippupisteOccurrenceTicketSystem';
-            url: string;
+            url: string | null;
             type: TicketSystem;
           }
         | {
             __typename?: 'TicketmasterOccurrenceTicketSystem';
-            url: string;
+            url: string | null;
             type: TicketSystem;
           }
         | {
             __typename?: 'TixlyOccurrenceTicketSystem';
-            url: string;
+            url: string | null;
             type: TicketSystem;
           }
         | null;
@@ -3292,7 +4036,14 @@ export type EventQuery = {
     participantsPerInvite: EventParticipantsPerInvite;
     duration: number | null;
     capacityPerOccurrence: number | null;
-    canChildEnroll: boolean | null;
+    enrolmentDeniedReason: EnrolmentDeniedReason | null;
+    registrationOpensAt: any | null;
+    themePaths: Array<{
+      __typename?: 'ThemePathNode';
+      id: string;
+      slug: string;
+      name: string;
+    }>;
     eventGroup: { __typename?: 'EventGroupNode'; id: string } | null;
     occurrences: {
       __typename?: 'OccurrenceNodeConnection';
@@ -3304,6 +4055,18 @@ export type EventQuery = {
           time: any;
           remainingCapacity: number | null;
           childHasFreeSpotNotificationSubscription: boolean | null;
+          languages: Array<{
+            __typename?: 'LanguageNode';
+            alpha3Code: string;
+            name: string | null;
+          }>;
+          accessibilities: Array<{
+            __typename?: 'AccessibilityNode';
+            id: string;
+            slug: string;
+            name: string;
+            sortOrder: number | null;
+          }>;
           event: {
             __typename?: 'EventNode';
             id: string;
@@ -3315,6 +4078,11 @@ export type EventQuery = {
             id: string;
             name: string | null;
             address: string | null;
+            description: string | null;
+            accessibilityInfo: string | null;
+            arrivalInstructions: string | null;
+            wcAndFacilities: string | null;
+            wwwUrl: string | null;
           };
           ticketSystem:
             | {
@@ -3323,23 +4091,23 @@ export type EventQuery = {
               }
             | {
                 __typename?: 'LippupisteOccurrenceTicketSystem';
-                url: string;
+                url: string | null;
                 type: TicketSystem;
               }
             | {
                 __typename?: 'TicketmasterOccurrenceTicketSystem';
-                url: string;
+                url: string | null;
                 type: TicketSystem;
               }
             | {
                 __typename?: 'TixlyOccurrenceTicketSystem';
-                url: string;
+                url: string | null;
                 type: TicketSystem;
               }
             | null;
         } | null;
       } | null>;
-    };
+    } | null;
     allOccurrences: {
       __typename?: 'OccurrenceNodeConnection';
       edges: Array<{
@@ -3350,6 +4118,18 @@ export type EventQuery = {
           time: any;
           remainingCapacity: number | null;
           childHasFreeSpotNotificationSubscription: boolean | null;
+          languages: Array<{
+            __typename?: 'LanguageNode';
+            alpha3Code: string;
+            name: string | null;
+          }>;
+          accessibilities: Array<{
+            __typename?: 'AccessibilityNode';
+            id: string;
+            slug: string;
+            name: string;
+            sortOrder: number | null;
+          }>;
           event: {
             __typename?: 'EventNode';
             id: string;
@@ -3361,6 +4141,11 @@ export type EventQuery = {
             id: string;
             name: string | null;
             address: string | null;
+            description: string | null;
+            accessibilityInfo: string | null;
+            arrivalInstructions: string | null;
+            wcAndFacilities: string | null;
+            wwwUrl: string | null;
           };
           ticketSystem:
             | {
@@ -3369,87 +4154,44 @@ export type EventQuery = {
               }
             | {
                 __typename?: 'LippupisteOccurrenceTicketSystem';
-                url: string;
+                url: string | null;
                 type: TicketSystem;
               }
             | {
                 __typename?: 'TicketmasterOccurrenceTicketSystem';
-                url: string;
+                url: string | null;
                 type: TicketSystem;
               }
             | {
                 __typename?: 'TixlyOccurrenceTicketSystem';
-                url: string;
+                url: string | null;
                 type: TicketSystem;
               }
             | null;
         } | null;
       } | null>;
-    };
+    } | null;
     ticketSystem:
       | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
       | {
           __typename?: 'LippupisteEventTicketSystem';
           childPassword: string | null;
-          url: string;
+          hasAnyFreePasswords: boolean;
+          url: string | null;
           type: TicketSystem;
         }
       | {
           __typename?: 'TicketmasterEventTicketSystem';
           childPassword: string | null;
-          url: string;
+          hasAnyFreePasswords: boolean;
+          url: string | null;
           type: TicketSystem;
         }
       | {
           __typename?: 'TixlyEventTicketSystem';
           childPassword: string | null;
-          url: string;
-          type: TicketSystem;
-        }
-      | null;
-  } | null;
-};
-
-export type EventOccurrenceQueryVariables = Exact<{
-  id: Scalars['ID']['input'];
-  childId: Scalars['ID']['input'];
-}>;
-
-export type EventOccurrenceQuery = {
-  __typename?: 'Query';
-  occurrence: {
-    __typename?: 'OccurrenceNode';
-    id: string;
-    time: any;
-    remainingCapacity: number | null;
-    childHasFreeSpotNotificationSubscription: boolean | null;
-    event: {
-      __typename?: 'EventNode';
-      id: string;
-      name: string | null;
-      duration: number | null;
-    };
-    venue: {
-      __typename?: 'VenueNode';
-      id: string;
-      name: string | null;
-      address: string | null;
-    };
-    ticketSystem:
-      | { __typename?: 'InternalOccurrenceTicketSystem'; type: TicketSystem }
-      | {
-          __typename?: 'LippupisteOccurrenceTicketSystem';
-          url: string;
-          type: TicketSystem;
-        }
-      | {
-          __typename?: 'TicketmasterOccurrenceTicketSystem';
-          url: string;
-          type: TicketSystem;
-        }
-      | {
-          __typename?: 'TixlyOccurrenceTicketSystem';
-          url: string;
+          hasAnyFreePasswords: boolean;
+          url: string | null;
           type: TicketSystem;
         }
       | null;
@@ -3471,17 +4213,17 @@ export type EventExternalTicketSystemPasswordQuery = {
       | {
           __typename?: 'LippupisteEventTicketSystem';
           childPassword: string | null;
-          url: string;
+          url: string | null;
         }
       | {
           __typename?: 'TicketmasterEventTicketSystem';
           childPassword: string | null;
-          url: string;
+          url: string | null;
         }
       | {
           __typename?: 'TixlyEventTicketSystem';
           childPassword: string | null;
-          url: string;
+          url: string | null;
         }
       | null;
   } | null;
@@ -3519,19 +4261,19 @@ export type EventExternalTicketSystemHasAnyFreePasswordsQuery = {
 export type TicketmasterEventFieldsFragment = {
   __typename?: 'TicketmasterEventTicketSystem';
   childPassword: string | null;
-  url: string;
+  url: string | null;
 };
 
 export type LippupisteEventFieldsFragment = {
   __typename?: 'LippupisteEventTicketSystem';
   childPassword: string | null;
-  url: string;
+  url: string | null;
 };
 
 export type TixlyEventFieldsFragment = {
   __typename?: 'TixlyEventTicketSystem';
   childPassword: string | null;
-  url: string;
+  url: string | null;
 };
 
 export type ExternalTicketSystemEventFieldsFragment = {
@@ -3542,6 +4284,7 @@ export type ExternalTicketSystemEventFieldsFragment = {
   image: string;
   imageAltText: string | null;
   participantsPerInvite: EventParticipantsPerInvite;
+  registrationOpensAt: any | null;
   occurrences: {
     __typename?: 'OccurrenceNodeConnection';
     edges: Array<{
@@ -3555,42 +4298,42 @@ export type ExternalTicketSystemEventFieldsFragment = {
             }
           | {
               __typename?: 'LippupisteOccurrenceTicketSystem';
-              url: string;
+              url: string | null;
               type: TicketSystem;
             }
           | {
               __typename?: 'TicketmasterOccurrenceTicketSystem';
-              url: string;
+              url: string | null;
               type: TicketSystem;
             }
           | {
               __typename?: 'TixlyOccurrenceTicketSystem';
-              url: string;
+              url: string | null;
               type: TicketSystem;
             }
           | null;
       } | null;
     } | null>;
-  };
+  } | null;
   ticketSystem:
     | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
     | {
         __typename?: 'LippupisteEventTicketSystem';
         type: TicketSystem;
         childPassword: string | null;
-        url: string;
+        url: string | null;
       }
     | {
         __typename?: 'TicketmasterEventTicketSystem';
         type: TicketSystem;
         childPassword: string | null;
-        url: string;
+        url: string | null;
       }
     | {
         __typename?: 'TixlyEventTicketSystem';
         type: TicketSystem;
         childPassword: string | null;
-        url: string;
+        url: string | null;
       }
     | null;
 };
@@ -3610,6 +4353,7 @@ export type ExternalTicketSystemEventQuery = {
     image: string;
     imageAltText: string | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    registrationOpensAt: any | null;
     occurrences: {
       __typename?: 'OccurrenceNodeConnection';
       edges: Array<{
@@ -3623,44 +4367,69 @@ export type ExternalTicketSystemEventQuery = {
               }
             | {
                 __typename?: 'LippupisteOccurrenceTicketSystem';
-                url: string;
+                url: string | null;
                 type: TicketSystem;
               }
             | {
                 __typename?: 'TicketmasterOccurrenceTicketSystem';
-                url: string;
+                url: string | null;
                 type: TicketSystem;
               }
             | {
                 __typename?: 'TixlyOccurrenceTicketSystem';
-                url: string;
+                url: string | null;
                 type: TicketSystem;
               }
             | null;
         } | null;
       } | null>;
-    };
+    } | null;
     ticketSystem:
       | { __typename?: 'InternalEventTicketSystem'; type: TicketSystem }
       | {
           __typename?: 'LippupisteEventTicketSystem';
           type: TicketSystem;
           childPassword: string | null;
-          url: string;
+          url: string | null;
         }
       | {
           __typename?: 'TicketmasterEventTicketSystem';
           type: TicketSystem;
           childPassword: string | null;
-          url: string;
+          url: string | null;
         }
       | {
           __typename?: 'TixlyEventTicketSystem';
           type: TicketSystem;
           childPassword: string | null;
-          url: string;
+          url: string | null;
         }
       | null;
+  } | null;
+};
+
+export type OccurrenceLanguageFieldsFragment = {
+  __typename?: 'LanguageNode';
+  id: string;
+  alpha3Code: string;
+  name: string | null;
+};
+
+export type OccurrenceLanguagesQueryVariables = Exact<{ [key: string]: never }>;
+
+export type OccurrenceLanguagesQuery = {
+  __typename?: 'Query';
+  languages: {
+    __typename?: 'LanguageNodeConnection';
+    edges: Array<{
+      __typename?: 'LanguageNodeEdge';
+      node: {
+        __typename?: 'LanguageNode';
+        id: string;
+        alpha3Code: string;
+        name: string | null;
+      } | null;
+    } | null>;
   } | null;
 };
 
@@ -3674,6 +4443,7 @@ export type OccurrenceEventFieldsFragment = {
   name: string | null;
   duration: number | null;
   participantsPerInvite: EventParticipantsPerInvite;
+  registrationOpensAt: any | null;
   eventGroup: { __typename?: 'EventGroupNode'; id: string } | null;
 };
 
@@ -3695,6 +4465,18 @@ export type OccurrenceFieldsFragment = {
   time: any;
   remainingCapacity: number | null;
   childHasFreeSpotNotificationSubscription: boolean | null;
+  languages: Array<{
+    __typename?: 'LanguageNode';
+    alpha3Code: string;
+    name: string | null;
+  }>;
+  accessibilities: Array<{
+    __typename?: 'AccessibilityNode';
+    id: string;
+    slug: string;
+    name: string;
+    sortOrder: number | null;
+  }>;
   event: {
     __typename?: 'EventNode';
     id: string;
@@ -3705,6 +4487,7 @@ export type OccurrenceFieldsFragment = {
     name: string | null;
     duration: number | null;
     participantsPerInvite: EventParticipantsPerInvite;
+    registrationOpensAt: any | null;
     eventGroup: { __typename?: 'EventGroupNode'; id: string } | null;
   };
   venue: {
@@ -3733,6 +4516,18 @@ export type OccurrenceQuery = {
     time: any;
     remainingCapacity: number | null;
     childHasFreeSpotNotificationSubscription: boolean | null;
+    languages: Array<{
+      __typename?: 'LanguageNode';
+      alpha3Code: string;
+      name: string | null;
+    }>;
+    accessibilities: Array<{
+      __typename?: 'AccessibilityNode';
+      id: string;
+      slug: string;
+      name: string;
+      sortOrder: number | null;
+    }>;
     event: {
       __typename?: 'EventNode';
       id: string;
@@ -3743,6 +4538,7 @@ export type OccurrenceQuery = {
       name: string | null;
       duration: number | null;
       participantsPerInvite: EventParticipantsPerInvite;
+      registrationOpensAt: any | null;
       eventGroup: { __typename?: 'EventGroupNode'; id: string } | null;
     };
     venue: {
@@ -3759,6 +4555,31 @@ export type OccurrenceQuery = {
   } | null;
 };
 
+export type ThemePathFieldsFragment = {
+  __typename?: 'ThemePathNode';
+  id: string;
+  slug: string;
+  name: string;
+};
+
+export type ThemePathsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type ThemePathsQuery = {
+  __typename?: 'Query';
+  themePaths: {
+    __typename?: 'ThemePathNodeConnection';
+    edges: Array<{
+      __typename?: 'ThemePathNodeEdge';
+      node: {
+        __typename?: 'ThemePathNode';
+        id: string;
+        slug: string;
+        name: string;
+      } | null;
+    } | null>;
+  } | null;
+};
+
 export type EventGroupEventFieldsFragment = {
   __typename?: 'EventNode';
   id: string;
@@ -3766,7 +4587,8 @@ export type EventGroupEventFieldsFragment = {
   shortDescription: string | null;
   image: string;
   imageAltText: string | null;
-  canChildEnroll: boolean | null;
+  enrolmentDeniedReason: EnrolmentDeniedReason | null;
+  registrationOpensAt: any | null;
 };
 
 export type EventGroupEventsFieldsFragment = {
@@ -3780,7 +4602,8 @@ export type EventGroupEventsFieldsFragment = {
       shortDescription: string | null;
       image: string;
       imageAltText: string | null;
-      canChildEnroll: boolean | null;
+      enrolmentDeniedReason: EnrolmentDeniedReason | null;
+      registrationOpensAt: any | null;
     } | null;
   } | null>;
 };
@@ -3802,7 +4625,8 @@ export type EventGroupFieldsFragment = {
         shortDescription: string | null;
         image: string;
         imageAltText: string | null;
-        canChildEnroll: boolean | null;
+        enrolmentDeniedReason: EnrolmentDeniedReason | null;
+        registrationOpensAt: any | null;
       } | null;
     } | null>;
   };
@@ -3832,7 +4656,8 @@ export type EventGroupQuery = {
           shortDescription: string | null;
           image: string;
           imageAltText: string | null;
-          canChildEnroll: boolean | null;
+          enrolmentDeniedReason: EnrolmentDeniedReason | null;
+          registrationOpensAt: any | null;
         } | null;
       } | null>;
     };
@@ -4016,6 +4841,9 @@ export type ProfileChildrenQuery = {
 export type MyProfileEnrolmentFieldsFragment = {
   __typename?: 'EnrolmentNode';
   id: string;
+  extraChildrenCount: number | null;
+  extraGuardiansCount: number | null;
+  totalSeats: number;
   occurrence: {
     __typename?: 'OccurrenceNode';
     id: string;
@@ -4037,6 +4865,9 @@ export type MyProfileEnrolmentsFieldsFragment = {
     node: {
       __typename?: 'EnrolmentNode';
       id: string;
+      extraChildrenCount: number | null;
+      extraGuardiansCount: number | null;
+      totalSeats: number;
       occurrence: {
         __typename?: 'OccurrenceNode';
         id: string;
@@ -4066,6 +4897,12 @@ export type MyProfileChildFieldsFragment = {
   name: string;
   birthyear: number;
   postalCode: string;
+  themePath: {
+    __typename?: 'ThemePathNode';
+    id: string;
+    slug: string;
+    name: string;
+  } | null;
   project: {
     __typename?: 'ProjectNode';
     id: string;
@@ -4122,6 +4959,9 @@ export type MyProfileChildFieldsFragment = {
       node: {
         __typename?: 'EnrolmentNode';
         id: string;
+        extraChildrenCount: number | null;
+        extraGuardiansCount: number | null;
+        totalSeats: number;
         occurrence: {
           __typename?: 'OccurrenceNode';
           id: string;
@@ -4149,6 +4989,12 @@ export type MyProfileChildrenFieldsFragment = {
       name: string;
       birthyear: number;
       postalCode: string;
+      themePath: {
+        __typename?: 'ThemePathNode';
+        id: string;
+        slug: string;
+        name: string;
+      } | null;
       project: {
         __typename?: 'ProjectNode';
         id: string;
@@ -4205,6 +5051,9 @@ export type MyProfileChildrenFieldsFragment = {
           node: {
             __typename?: 'EnrolmentNode';
             id: string;
+            extraChildrenCount: number | null;
+            extraGuardiansCount: number | null;
+            totalSeats: number;
             occurrence: {
               __typename?: 'OccurrenceNode';
               id: string;
@@ -4260,6 +5109,12 @@ export type MyProfileFieldsFragment = {
         name: string;
         birthyear: number;
         postalCode: string;
+        themePath: {
+          __typename?: 'ThemePathNode';
+          id: string;
+          slug: string;
+          name: string;
+        } | null;
         project: {
           __typename?: 'ProjectNode';
           id: string;
@@ -4320,6 +5175,9 @@ export type MyProfileFieldsFragment = {
             node: {
               __typename?: 'EnrolmentNode';
               id: string;
+              extraChildrenCount: number | null;
+              extraGuardiansCount: number | null;
+              totalSeats: number;
               occurrence: {
                 __typename?: 'OccurrenceNode';
                 id: string;
@@ -4374,6 +5232,12 @@ export type ProfileQuery = {
           name: string;
           birthyear: number;
           postalCode: string;
+          themePath: {
+            __typename?: 'ThemePathNode';
+            id: string;
+            slug: string;
+            name: string;
+          } | null;
           project: {
             __typename?: 'ProjectNode';
             id: string;
@@ -4434,6 +5298,9 @@ export type ProfileQuery = {
               node: {
                 __typename?: 'EnrolmentNode';
                 id: string;
+                extraChildrenCount: number | null;
+                extraGuardiansCount: number | null;
+                totalSeats: number;
                 occurrence: {
                   __typename?: 'OccurrenceNode';
                   id: string;
@@ -4485,6 +5352,12 @@ export type SubmitGuardianFieldsFragment = {
         name: string;
         birthyear: number;
         postalCode: string;
+        themePath: {
+          __typename?: 'ThemePathNode';
+          id: string;
+          slug: string;
+          name: string;
+        } | null;
         project: {
           __typename?: 'ProjectNode';
           id: string;
@@ -4528,6 +5401,12 @@ export type SubmitChildrenAndGuardianMutationPayloadFieldsFragment = {
           name: string;
           birthyear: number;
           postalCode: string;
+          themePath: {
+            __typename?: 'ThemePathNode';
+            id: string;
+            slug: string;
+            name: string;
+          } | null;
           project: {
             __typename?: 'ProjectNode';
             id: string;
@@ -4579,6 +5458,12 @@ export type SubmitChildrenAndGuardianMutation = {
             name: string;
             birthyear: number;
             postalCode: string;
+            themePath: {
+              __typename?: 'ThemePathNode';
+              id: string;
+              slug: string;
+              name: string;
+            } | null;
             project: {
               __typename?: 'ProjectNode';
               id: string;
@@ -4615,6 +5500,11 @@ export const UpdateChildMutationPayloadFieldsFragmentDoc = gql`
       name
       birthyear
       postalCode
+      themePath {
+        id
+        slug
+        name
+      }
       project {
         id
         name
@@ -4653,6 +5543,14 @@ export const EnrolmentVenueFieldsFragmentDoc = gql`
     address
   }
 `;
+export const EnrolmentEventGroupFieldsFragmentDoc = gql`
+  fragment EnrolmentEventGroupFields on EventGroupNode {
+    id
+    name
+    publishedAt
+    invitationMessage(format: HTML)
+  }
+`;
 export const EnrolmentEventFieldsFragmentDoc = gql`
   fragment EnrolmentEventFields on EventNode {
     id
@@ -4662,12 +5560,20 @@ export const EnrolmentEventFieldsFragmentDoc = gql`
     image
     imageAltText
     participantsPerInvite
+    eventGroup {
+      ...EnrolmentEventGroupFields
+    }
   }
+  ${EnrolmentEventGroupFieldsFragmentDoc}
 `;
 export const EnrolmentOccurrenceFieldsFragmentDoc = gql`
   fragment EnrolmentOccurrenceFields on OccurrenceNode {
     id
     time
+    languages {
+      alpha3Code
+      name
+    }
     venue {
       ...EnrolmentVenueFields
     }
@@ -4751,7 +5657,18 @@ export const UpcomingEventFieldsFragmentDoc = gql`
     image
     imageAltText
     participantsPerInvite
-    canChildEnroll(childId: $id)
+    enrolmentDeniedReason(childId: $id)
+    registrationOpensAt
+    __typename
+  }
+`;
+export const UpcomingEventGroupEventFieldsFragmentDoc = gql`
+  fragment UpcomingEventGroupEventFields on EventNode {
+    id
+    name
+    publishedAt
+    enrolmentDeniedReason(childId: $id)
+    registrationOpensAt
     __typename
   }
 `;
@@ -4762,9 +5679,19 @@ export const UpcomingEventGroupFieldsFragmentDoc = gql`
     shortDescription
     image
     imageAltText
-    canChildEnroll(childId: $id)
+    publishedAt
+    invitationMessage(format: HTML)
+    enrolmentDeniedReason(childId: $id)
+    events(upcoming: true) {
+      edges {
+        node {
+          ...UpcomingEventGroupEventFields
+        }
+      }
+    }
     __typename
   }
+  ${UpcomingEventGroupEventFieldsFragmentDoc}
 `;
 export const UpcomingEventsAndEventGroupsFieldsFragmentDoc = gql`
   fragment UpcomingEventsAndEventGroupsFields on EventOrEventGroupConnection {
@@ -4844,6 +5771,11 @@ export const ChildByIdQueryFieldsFragmentDoc = gql`
     name
     birthyear
     postalCode
+    themePath {
+      id
+      slug
+      name
+    }
     project {
       ...ChildByIdQueryProjectFields
     }
@@ -4907,6 +5839,9 @@ export const EnrolOccurrenceMutationPayloadFieldsFragmentDoc = gql`
     clientMutationId
     enrolment {
       id
+      extraChildrenCount
+      extraGuardiansCount
+      totalSeats
       occurrence {
         id
         event {
@@ -5002,11 +5937,30 @@ export const UnenrolOccurrenceMutationPayloadFieldsFragmentDoc = gql`
   }
   ${UnenrolOccurrencesFieldsFragmentDoc}
 `;
+export const AccessibilityFieldsFragmentDoc = gql`
+  fragment AccessibilityFields on AccessibilityNode {
+    id
+    slug
+    name
+    description
+    sortOrder
+  }
+`;
 export const EventOccurrenceFieldsFragmentDoc = gql`
   fragment EventOccurrenceFields on OccurrenceNode {
     id
     time
     remainingCapacity
+    languages {
+      alpha3Code
+      name
+    }
+    accessibilities {
+      id
+      slug
+      name
+      sortOrder
+    }
     event {
       id
       name
@@ -5016,6 +5970,11 @@ export const EventOccurrenceFieldsFragmentDoc = gql`
       id
       name
       address
+      description
+      accessibilityInfo
+      arrivalInstructions
+      wcAndFacilities
+      wwwUrl
     }
     childHasFreeSpotNotificationSubscription(childId: $childId)
     ticketSystem {
@@ -5068,6 +6027,7 @@ export const ExternalTicketSystemEventFieldsFragmentDoc = gql`
     image
     imageAltText
     participantsPerInvite
+    registrationOpensAt
     occurrences: occurrences(upcoming: true, first: 1) {
       edges {
         node {
@@ -5103,6 +6063,13 @@ export const ExternalTicketSystemEventFieldsFragmentDoc = gql`
   ${LippupisteEventFieldsFragmentDoc}
   ${TixlyEventFieldsFragmentDoc}
 `;
+export const OccurrenceLanguageFieldsFragmentDoc = gql`
+  fragment OccurrenceLanguageFields on LanguageNode {
+    id
+    alpha3Code
+    name
+  }
+`;
 export const OccurrenceEventFieldsFragmentDoc = gql`
   fragment OccurrenceEventFields on EventNode {
     id
@@ -5113,6 +6080,7 @@ export const OccurrenceEventFieldsFragmentDoc = gql`
     name
     duration
     participantsPerInvite
+    registrationOpensAt
     eventGroup {
       id
     }
@@ -5135,6 +6103,16 @@ export const OccurrenceFieldsFragmentDoc = gql`
     id
     time
     remainingCapacity
+    languages {
+      alpha3Code
+      name
+    }
+    accessibilities {
+      id
+      slug
+      name
+      sortOrder
+    }
     event {
       ...OccurrenceEventFields
     }
@@ -5146,6 +6124,13 @@ export const OccurrenceFieldsFragmentDoc = gql`
   ${OccurrenceEventFieldsFragmentDoc}
   ${OccurrenceVenueFieldsFragmentDoc}
 `;
+export const ThemePathFieldsFragmentDoc = gql`
+  fragment ThemePathFields on ThemePathNode {
+    id
+    slug
+    name
+  }
+`;
 export const EventGroupEventFieldsFragmentDoc = gql`
   fragment EventGroupEventFields on EventNode {
     id
@@ -5153,7 +6138,8 @@ export const EventGroupEventFieldsFragmentDoc = gql`
     shortDescription
     image
     imageAltText
-    canChildEnroll(childId: $childId)
+    enrolmentDeniedReason(childId: $childId)
+    registrationOpensAt
   }
 `;
 export const EventGroupEventsFieldsFragmentDoc = gql`
@@ -5204,6 +6190,9 @@ export const MyProfileChildProjectFieldsFragmentDoc = gql`
 export const MyProfileEnrolmentFieldsFragmentDoc = gql`
   fragment MyProfileEnrolmentFields on EnrolmentNode {
     id
+    extraChildrenCount
+    extraGuardiansCount
+    totalSeats
     occurrence {
       id
       time
@@ -5235,6 +6224,11 @@ export const MyProfileChildFieldsFragmentDoc = gql`
     name
     birthyear
     postalCode
+    themePath {
+      id
+      slug
+      name
+    }
     project {
       ...MyProfileChildProjectFields
     }
@@ -5341,6 +6335,11 @@ export const SubmitGuardianFieldsFragmentDoc = gql`
           name
           birthyear
           postalCode
+          themePath {
+            id
+            slug
+            name
+          }
           project {
             id
             name
@@ -5375,6 +6374,11 @@ export const AddNewChildDocument = gql`
         name
         birthyear
         postalCode
+        themePath {
+          id
+          slug
+          name
+        }
         project {
           id
           name
@@ -5614,6 +6618,22 @@ export type UnsubscribeFromFreeSpotNotificationMutationMutationOptions =
     UnsubscribeFromFreeSpotNotificationMutation,
     UnsubscribeFromFreeSpotNotificationMutationVariables
   >;
+export const AccessibilitiesQueryDocument = gql`
+  query accessibilitiesQuery {
+    accessibilities {
+      edges {
+        node {
+          ...AccessibilityFields
+        }
+      }
+    }
+  }
+  ${AccessibilityFieldsFragmentDoc}
+`;
+export type AccessibilitiesQueryQueryResult = Apollo.QueryResult<
+  AccessibilitiesQuery,
+  AccessibilitiesQueryVariables
+>;
 export const EventQueryDocument = gql`
   query eventQuery($id: ID!, $date: Date, $time: Time, $childId: ID!) {
     event(id: $id) {
@@ -5626,7 +6646,13 @@ export const EventQueryDocument = gql`
       participantsPerInvite
       duration
       capacityPerOccurrence
-      canChildEnroll(childId: $childId)
+      enrolmentDeniedReason(childId: $childId)
+      registrationOpensAt
+      themePaths {
+        id
+        slug
+        name
+      }
       eventGroup {
         id
       }
@@ -5640,14 +6666,17 @@ export const EventQueryDocument = gql`
         type
         ... on TicketmasterEventTicketSystem {
           childPassword(childId: $childId)
+          hasAnyFreePasswords
           url
         }
         ... on LippupisteEventTicketSystem {
           childPassword(childId: $childId)
+          hasAnyFreePasswords
           url
         }
         ... on TixlyEventTicketSystem {
           childPassword(childId: $childId)
+          hasAnyFreePasswords
           url
         }
       }
@@ -5658,18 +6687,6 @@ export const EventQueryDocument = gql`
 export type EventQueryQueryResult = Apollo.QueryResult<
   EventQuery,
   EventQueryVariables
->;
-export const EventOccurrenceQueryDocument = gql`
-  query eventOccurrenceQuery($id: ID!, $childId: ID!) {
-    occurrence(id: $id) {
-      ...EventOccurrenceFields
-    }
-  }
-  ${EventOccurrenceFieldsFragmentDoc}
-`;
-export type EventOccurrenceQueryQueryResult = Apollo.QueryResult<
-  EventOccurrenceQuery,
-  EventOccurrenceQueryVariables
 >;
 export const EventExternalTicketSystemPasswordQueryDocument = gql`
   query eventExternalTicketSystemPasswordQuery($id: ID!, $childId: ID!) {
@@ -5732,6 +6749,22 @@ export type ExternalTicketSystemEventQueryQueryResult = Apollo.QueryResult<
   ExternalTicketSystemEventQuery,
   ExternalTicketSystemEventQueryVariables
 >;
+export const OccurrenceLanguagesQueryDocument = gql`
+  query occurrenceLanguagesQuery {
+    languages(canBeOccurrenceLanguage: true) {
+      edges {
+        node {
+          ...OccurrenceLanguageFields
+        }
+      }
+    }
+  }
+  ${OccurrenceLanguageFieldsFragmentDoc}
+`;
+export type OccurrenceLanguagesQueryQueryResult = Apollo.QueryResult<
+  OccurrenceLanguagesQuery,
+  OccurrenceLanguagesQueryVariables
+>;
 export const OccurrenceQueryDocument = gql`
   query occurrenceQuery($id: ID!, $childId: ID) {
     occurrence(id: $id) {
@@ -5743,6 +6776,22 @@ export const OccurrenceQueryDocument = gql`
 export type OccurrenceQueryQueryResult = Apollo.QueryResult<
   OccurrenceQuery,
   OccurrenceQueryVariables
+>;
+export const ThemePathsQueryDocument = gql`
+  query themePathsQuery {
+    themePaths {
+      edges {
+        node {
+          ...ThemePathFields
+        }
+      }
+    }
+  }
+  ${ThemePathFieldsFragmentDoc}
+`;
+export type ThemePathsQueryQueryResult = Apollo.QueryResult<
+  ThemePathsQuery,
+  ThemePathsQueryVariables
 >;
 export const EventGroupQueryDocument = gql`
   query eventGroupQuery($id: ID!, $childId: ID!) {

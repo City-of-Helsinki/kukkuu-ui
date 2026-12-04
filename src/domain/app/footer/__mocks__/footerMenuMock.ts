@@ -1,7 +1,7 @@
 import { MenuDocument } from '@city-of-helsinki/react-helsinki-headless-cms/apollo';
 import { MockedResponse } from '@apollo/client/testing';
 
-import { languageToMenuNameMap } from '../constants';
+import AppConfig from '../../AppConfig';
 
 /**
  * This is a mock of the response from the footer menu query.
@@ -46,7 +46,7 @@ export const footerMenuMock: MockedResponse = {
   request: {
     query: MenuDocument,
     variables: {
-      id: languageToMenuNameMap['fi'],
+      id: AppConfig.cmsFooterMenuNames['fi'],
       menuIdentifiersOnly: true,
     },
   },
@@ -63,3 +63,37 @@ export const emptyFooterMenuQueryResponse = {
     },
   },
 } as const;
+
+export const prefetchableFooterMenuMock: MockedResponse = {
+  request: {
+    query: MenuDocument,
+    variables: {
+      id: AppConfig.cmsFooterMenuNames['fi'],
+      menuIdentifiersOnly: true,
+    },
+  },
+  result: {
+    data: {
+      menu: {
+        id: 'footer-menu-prefetchable',
+        menuItems: {
+          nodes: [
+            {
+              id: 'footer-page-1',
+              parentId: null,
+              order: 1,
+              target: null,
+              title: null,
+              path: '/fi/pages/kayttoehdot',
+              label: 'Käyttöehdot',
+              connectedNode: null,
+              __typename: 'MenuItem',
+            },
+          ],
+          __typename: 'MenuToMenuItemConnection',
+        },
+        __typename: 'Menu',
+      },
+    },
+  },
+};

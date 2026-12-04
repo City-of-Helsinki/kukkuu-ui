@@ -1,5 +1,27 @@
 @use '~styles/fonts';
 @use '~styles/variables';
+@use '~styles/layout';
+
+html,
+body {
+  overflow-x: clip;
+}
+
+// Prevent HDS Dialog from exceeding viewport width when accounting for horizontal margins,
+// and prevent its body padding-right scrollbar compensation from squeezing mobile layouts.
+[class*='Dialog-module_dialogContainer__'] [class*='Dialog-module_dialog__'] {
+  max-width: calc(100% - 2 * var(--spacing-s));
+}
+
+@include layout.respond-below(m) {
+  [class*='Dialog-module_dialogContainer__'] [class*='Dialog-module_dialog__'] {
+    max-width: calc(100% - 2 * var(--spacing-s)) !important;
+  }
+
+  body[class*='Dialog-module_dialogVisibleBodyWithHiddenScrollbars__'] {
+    padding-right: 0 !important;
+  }
+}
 
 // Override globally all text to use Helsinki font.
 
@@ -15,4 +37,124 @@ li {
 
 #cookie-consent-language-selector-button {
   display: none;
+}
+
+// Headless CMS Hero: match application hero styles and clean padding
+[class*='hero-module_hero__'] {
+  box-sizing: border-box;
+
+  h1 {
+    font-weight: 400 !important;
+    line-height: 1.2;
+    margin-top: 0;
+    margin-bottom: var(--spacing-m);
+    white-space: pre-line;
+  }
+
+  header:last-child h1,
+  h1:last-child {
+    margin-bottom: 0;
+  }
+
+  &[class*='hero-module_withKoros__'] {
+    [class*='hero-module_heroInner__'] {
+      padding-top: var(--spacing-2-xl);
+      padding-bottom: calc(20px + var(--spacing-2-xl));
+
+      @media (min-width: 768px) {
+        padding-top: var(--spacing-4-xl);
+        padding-bottom: calc(20px + var(--spacing-4-xl));
+      }
+    }
+  }
+}
+
+// Headless CMS Hero with featured image: title is rendered as a sibling after the hero
+[class*='hero-module_hero__']:not([class*='hero-module_withKoros__']) + * {
+  [class*='hero-module_textContents__'] {
+    padding-top: var(--spacing-layout-m);
+
+    @media (min-width: 768px) {
+      padding-top: var(--spacing-layout-l);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+  }
+}
+
+[class*='hero-module_textContents__'] {
+  p {
+    white-space: pre-line;
+  }
+}
+
+// Headless CMS main content: ensure proper spacing on top after hero section and koros wave
+[class*='pageSection-module_pageSection__'][class*='pageContentLayout-module_contentWrapper__'] {
+  padding-top: var(--spacing-layout-xl) !important;
+}
+
+// When featured image hero already renders the page title above contentWrapper, keep title-to-content spacing tight
+[class*='hero-module_hero__']:not([class*='hero-module_withKoros__'])
+  + *
+  + [class*='pageSection-module_pageSection__'][class*='pageContentLayout-module_contentWrapper__'] {
+  padding-top: var(--spacing-m) !important;
+
+  @media (min-width: 768px) {
+    padding-top: var(--spacing-l) !important;
+  }
+}
+
+// Headless CMS PageMainContent: normalize heading and content spacing when H1 is rendered in content
+[class*='pageMainContent-module_mainContent__'] {
+  header:has(h1:empty),
+  header:empty,
+  [class*='pageMainContent-module_articleData__']:empty {
+    display: none;
+  }
+
+  header {
+    margin-bottom: var(--spacing-m);
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 0;
+
+      &:empty {
+        display: none;
+      }
+    }
+  }
+
+  header + *,
+  header + [class*='pageMainContent-module_articleData__'] + * {
+    margin-top: 0 !important;
+  }
+}
+
+// Any headless CMS PageSection with bottom koros wave
+[class*='pageSection-module_withKorosBottom__'] {
+  padding-bottom: var(--spacing-layout-xl) !important;
+
+  @media (min-width: 768px) {
+    padding-bottom: var(--spacing-layout-2-xl) !important;
+  }
+}
+
+// Headless CMS LinkBase: vertically align link icons (mailto, tel, external) with text
+[class*='LinkBase-module_link__'] {
+  [class*='LinkBase-module_iconLeft__'],
+  [class*='LinkBase-module_iconRight__'],
+  [class*='LinkBase-module_externalWrapper__'] {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+
+    svg {
+      margin-top: 0;
+      vertical-align: middle;
+    }
+  }
 }
