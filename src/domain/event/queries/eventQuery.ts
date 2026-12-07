@@ -106,33 +106,6 @@ const eventQuery = gql`
   ${eventQueryFragments}
 `;
 
-/**
- * @deprecated Legacy password query for `EventRedirect`.
- * Superseded by `EventTicketSystemSection` using `eventExternalTicketSystemHasAnyFreePasswordsQuery`
- * and `eventQuery`.
- */
-export const eventExternalTicketSystemPasswordQuery = gql`
-  query eventExternalTicketSystemPasswordQuery($id: ID!, $childId: ID!) {
-    event(id: $id) {
-      participantsPerInvite
-      ticketSystem {
-        ... on TicketmasterEventTicketSystem {
-          childPassword(childId: $childId)
-          url
-        }
-        ... on LippupisteEventTicketSystem {
-          childPassword(childId: $childId)
-          url
-        }
-        ... on TixlyEventTicketSystem {
-          childPassword(childId: $childId)
-          url
-        }
-      }
-    }
-  }
-`;
-
 export const eventExternalTicketSystemHasAnyFreePasswordsQuery = gql`
   query eventExternalTicketSystemHasAnyFreePasswordsQuery($id: ID!) {
     event(id: $id) {
