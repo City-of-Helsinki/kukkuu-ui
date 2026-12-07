@@ -15,6 +15,7 @@ import type {
   EventSearchFilterKey,
   EventSearchFilters,
 } from '../types/filterTypes';
+import { revalidateDraftFilters } from './revalidateDraftFilters';
 
 export type SearchCommitSource = 'submit' | 'direct' | null;
 
@@ -50,8 +51,13 @@ export type UseSearchDraftSyncResult = {
  * direct filter mutations, and submit button focus continuity.
  */
 export const useSearchDraftSync = (): UseSearchDraftSyncResult => {
-  const { activeChildId, committedFilters, commitSearchToUrl } =
-    useEventSearchUrlContext();
+  const {
+    activeChildId,
+    committedFilters,
+    commitSearchToUrl,
+    searchParamsKey,
+    validOptions,
+  } = useEventSearchUrlContext();
 
   const [draftChildId, setDraftChildId] = useState<string>(
     () => activeChildId || ''
@@ -69,7 +75,11 @@ export const useSearchDraftSync = (): UseSearchDraftSyncResult => {
   const submitButtonRef = useRef<HTMLButtonElement>(null);
 
   // --- Synchronization (URL -> Draft) ---
-  // Keeps draft state in sync whenever external navigation or URL updates occur
+  // Keeps draft state in sync whenever external navigation or URL updates occur.
+  // When only validOptions changes (options finish loading) without a URL change,
+  // revalidate option-backed draft arrays in-place so unsubmitted user edits are preserved.
+  const prevSearchParamsKeyRef = useRef(searchParamsKey);
+
   useEffect(() => {
     if (activeChildId) {
       setDraftChildId(activeChildId);
@@ -77,8 +87,20 @@ export const useSearchDraftSync = (): UseSearchDraftSyncResult => {
   }, [activeChildId]);
 
   useEffect(() => {
-    setDraftFilters(committedFilters);
-  }, [committedFilters]);
+    const urlChanged =
+      searchParamsKey === undefined ||
+      prevSearchParamsKeyRef.current !== searchParamsKey;
+
+    if (urlChanged) {
+      prevSearchParamsKeyRef.current = searchParamsKey;
+      setDraftFilters(committedFilters);
+      return;
+    }
+
+    if (validOptions) {
+      setDraftFilters((prev) => revalidateDraftFilters(prev, validOptions));
+    }
+  }, [committedFilters, searchParamsKey, validOptions]);
 
   /**
    * Updates a single draft filter property without committing to URL.

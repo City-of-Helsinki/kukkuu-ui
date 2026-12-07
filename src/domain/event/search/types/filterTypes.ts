@@ -7,6 +7,7 @@ export type FilterOption = {
 export type FilterOptionsHookResult = {
   options: FilterOption[];
   loading: boolean;
+  hasData?: boolean;
 };
 
 export type EventSearchFilters = {

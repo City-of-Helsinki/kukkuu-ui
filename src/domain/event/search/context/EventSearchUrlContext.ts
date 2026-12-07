@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 
+import type { FilterOptionsContext } from '../searchFilterUrlConfig';
 import type { EventSearchFilters, FilterOption } from '../types/filterTypes';
 
 export type EventSearchUrlContextType = {
@@ -7,6 +8,8 @@ export type EventSearchUrlContextType = {
   committedFilters: EventSearchFilters;
   hasChildren: boolean;
   commitSearchToUrl: (childId: string, filters: EventSearchFilters) => void;
+  searchParamsKey?: string;
+  validOptions?: FilterOptionsContext;
   themePathOptions?: FilterOption[];
   accessibilityOptions?: FilterOption[];
   languageOptions?: FilterOption[];
