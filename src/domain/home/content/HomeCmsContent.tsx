@@ -1,7 +1,9 @@
 import React from 'react';
 import {
   ContentContainer,
-  PageMainContent,
+  HtmlToReact,
+  Link,
+  useConfig,
 } from '@city-of-helsinki/react-helsinki-headless-cms';
 
 import {
@@ -53,6 +55,9 @@ const HomeCmsContent: React.FC<HomeCmsContentProps> = ({
   isLoading = false,
   className,
 }) => {
+  const {
+    htmlSanitizer: { allowedUnsafeTags, trustedOrigins },
+  } = useConfig();
   const hasContent = Boolean(content && content.trim());
 
   if (!isLoading && !hasContent) {
@@ -71,7 +76,15 @@ const HomeCmsContent: React.FC<HomeCmsContentProps> = ({
           skeleton={<HomeCmsContentSkeleton />}
           as={null}
         >
-          {() => <PageMainContent title="" content={content ?? ''} />}
+          {() => (
+            <HtmlToReact
+              components={{ a: Link }}
+              allowedUnsafeTags={allowedUnsafeTags}
+              trustedOrigins={trustedOrigins}
+            >
+              {content ?? ''}
+            </HtmlToReact>
+          )}
         </SkeletonLoader>
       </ContentContainer>
     </section>

@@ -42,15 +42,16 @@ describe('<HomeCmsContent />', () => {
     expect(screen.queryByText('Teksti')).not.toBeInTheDocument();
   });
 
-  it('renders CMS content via PageMainContent when content is provided', () => {
+  it('renders CMS content via HtmlToReact without an empty h1 when content is provided', () => {
     const htmlContent = `
       <h2>Tietoa palvelusta</h2>
       <p>Kulttuurin kummilapset kutsuu lapset taiteen ja kulttuurin pariin.</p>
     `;
 
-    render(<HomeCmsContent content={htmlContent} />);
+    const { container } = render(<HomeCmsContent content={htmlContent} />);
 
     expect(screen.getByTestId('home-cms-content')).toBeInTheDocument();
+    expect(container.querySelector('h1')).toBeNull();
     expect(
       screen.getByRole('heading', { level: 2, name: 'Tietoa palvelusta' })
     ).toBeInTheDocument();

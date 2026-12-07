@@ -1,7 +1,7 @@
 import 'react-toastify/dist/ReactToastify.css';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet, ScrollRestoration, useParams } from 'react-router';
+import { Outlet, ScrollRestoration, useMatches, useParams } from 'react-router';
 
 import PageLayout from './layout/PageLayout';
 import AppTitleAnnouncer from './AppTitleAnnouncer';
@@ -17,6 +17,15 @@ const supportedLocales = Object.values(SUPPORT_LANGUAGES) as string[];
 const Layout = () => {
   const { i18n } = useTranslation();
   const { locale } = useParams<{ locale?: string }>();
+  const matches = useMatches();
+  // Routes using RHHC PageContent declare `handle: { hasOwnMainLandmark: true }`
+  // so PageLayout avoids wrapping them in a duplicate outer <main>.
+  const hasOwnMainLandmark = matches.some((match) =>
+    Boolean(
+      (match.handle as { hasOwnMainLandmark?: boolean } | undefined)
+        ?.hasOwnMainLandmark
+    )
+  );
 
   useEffect(() => {
     if (
@@ -33,7 +42,7 @@ const Layout = () => {
   return (
     <>
       <ScrollRestoration />
-      <PageLayout>
+      <PageLayout hasOwnMainLandmark={hasOwnMainLandmark}>
         <AppTitleAnnouncer />
         <ProtectedOutlet />
       </PageLayout>

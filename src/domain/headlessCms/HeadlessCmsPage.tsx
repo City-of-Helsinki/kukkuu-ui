@@ -14,7 +14,6 @@ import { getCurrentLanguage } from '../../common/translation/TranslationUtils';
 import {
   CmsPageSkeleton,
   CmsPageSkeletonProps,
-  SkeletonLoader,
 } from '../../common/components/skeleton/CmsSkeleton';
 import { useCmsLoadingState } from '../../hooks/useCmsLoadingState';
 import {
@@ -25,6 +24,7 @@ import {
 import { getCmsBreadcrumbs } from './breadcrumbUtils';
 import styles from './headlessCmsPage.module.scss';
 import NotFound from '../app/notFound/NotFound';
+import MainLandmark from '../app/layout/MainLandmark';
 import PageMeta from '../app/layout/utilityComponents/PageMeta';
 
 /**
@@ -54,24 +54,26 @@ const HeadlessCmsPage = () => {
   const { isInitialLoading } = useCmsLoadingState(queryResult);
   const page = queryResult.data?.page;
 
-  if (!isInitialLoading && !page) {
-    return <NotFound />;
+  if (isInitialLoading || !page) {
+    return (
+      <MainLandmark>
+        {isInitialLoading ? <HeadlessCmsPageSkeleton /> : <NotFound />}
+      </MainLandmark>
+    );
   }
 
   // Ensure hero properties default to page metadata so the full-width summer
   // hero section and bottom koros wave render properly without duplicating title in body.
-  const enhancedPage: PageType | undefined = page
-    ? {
-        ...page,
-        hero: {
-          ...page.hero,
-          title: page.hero?.title || page.title || '',
-          description: page.hero?.description || page.lead || '',
-          background_color: page.hero?.background_color || 'summer',
-          wave_motif: page.hero?.wave_motif || 'basic',
-        },
-      }
-    : undefined;
+  const enhancedPage: PageType = {
+    ...page,
+    hero: {
+      ...page.hero,
+      title: page.hero?.title || page.title || '',
+      description: page.hero?.description || page.lead || '',
+      background_color: page.hero?.background_color || 'summer',
+      wave_motif: page.hero?.wave_motif || 'basic',
+    },
+  };
 
   // Only pass collections if the page actually contains collection modules.
   // An empty array in react-helsinki-headless-cms evaluates as truthy in JSX,
@@ -93,45 +95,37 @@ const HeadlessCmsPage = () => {
   });
 
   return (
-    <SkeletonLoader
-      isLoading={isInitialLoading}
-      skeleton={<HeadlessCmsPageSkeleton />}
-      as={null}
-    >
-      {() => (
-        <Page
-          className={styles.cmsPageContainer}
-          navigation={undefined}
-          footer={undefined}
-          content={
-            <>
-              <PageMeta
-                title={getCmsPageTitle(enhancedPage)}
-                description={getCmsPageDescription(enhancedPage)}
-                page={enhancedPage}
-              />
-              <Breadcrumb
-                contained
-                aria-label={t('common.breadcrumbNavigationLabel')}
-                list={breadcrumbs}
-              />
-              <PageContent
-                page={enhancedPage}
-                breadcrumbs={undefined}
-                collections={
-                  hasCollections
-                    ? undefined
-                    : (() =>
-                        null as unknown as React.ReactElement<
-                          typeof Collection
-                        >[])
-                }
-              />
-            </>
-          }
-        />
-      )}
-    </SkeletonLoader>
+    <Page
+      className={styles.cmsPageContainer}
+      navigation={undefined}
+      footer={undefined}
+      content={
+        <>
+          <PageMeta
+            title={getCmsPageTitle(enhancedPage)}
+            description={getCmsPageDescription(enhancedPage)}
+            page={enhancedPage}
+          />
+          <Breadcrumb
+            contained
+            aria-label={t('common.breadcrumbNavigationLabel')}
+            list={breadcrumbs}
+          />
+          <PageContent
+            page={enhancedPage}
+            breadcrumbs={undefined}
+            collections={
+              hasCollections
+                ? undefined
+                : (() =>
+                    null as unknown as React.ReactElement<
+                      typeof Collection
+                    >[])
+            }
+          />
+        </>
+      }
+    />
   );
 };
 

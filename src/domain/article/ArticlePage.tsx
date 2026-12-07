@@ -20,10 +20,7 @@ import useGetPathname from '../../common/route/utils/useGetPathname';
 import Breadcrumb from '../../common/components/breadcrumb/Breadcrumb';
 import { SUPPORT_LANGUAGES } from '../../common/translation/TranslationConstants';
 import { getCurrentLanguage } from '../../common/translation/TranslationUtils';
-import {
-  CmsPageSkeleton,
-  SkeletonLoader,
-} from '../../common/components/skeleton/CmsSkeleton';
+import { CmsPageSkeleton } from '../../common/components/skeleton/CmsSkeleton';
 import { useCmsLoadingState } from '../../hooks/useCmsLoadingState';
 import usePageByTemplateQuery from '../../hooks/usePageByTemplateQuery';
 import {
@@ -33,6 +30,7 @@ import {
   hasCmsCollections,
 } from '../../utils/cmsUtils';
 import AppConfig from '../app/AppConfig';
+import MainLandmark from '../app/layout/MainLandmark';
 import PageMeta from '../app/layout/utilityComponents/PageMeta';
 import NotFound from '../app/notFound/NotFound';
 import ErrorMessage from '../../common/components/error/Error';
@@ -102,12 +100,11 @@ const ArticlePage = () => {
 
   const hasCollections = hasCmsCollections(article);
 
+  let fallbackContent: React.ReactNode = null;
   if (!articleUri) {
-    return <ArticleArchivePage />;
-  }
-
-  if (articleError && !article) {
-    return (
+    fallbackContent = <ArticleArchivePage />;
+  } else if (articleError && !article) {
+    fallbackContent = (
       <ErrorMessage
         message={t(
           'article.error.failedToLoad',
@@ -115,10 +112,14 @@ const ArticlePage = () => {
         )}
       />
     );
+  } else if (isInitialLoading) {
+    fallbackContent = <CmsPageSkeleton data-testid="article-page-skeleton" />;
+  } else if (!article) {
+    fallbackContent = <NotFound />;
   }
 
-  if (!isInitialLoading && !article) {
-    return <NotFound />;
+  if (fallbackContent) {
+    return <MainLandmark>{fallbackContent}</MainLandmark>;
   }
 
   const handleArticlesSearch = async (tag: string) => {
@@ -172,46 +173,38 @@ const ArticlePage = () => {
   };
 
   return (
-    <SkeletonLoader
-      isLoading={isInitialLoading}
-      skeleton={<CmsPageSkeleton data-testid="article-page-skeleton" />}
-      as={null}
-    >
-      {() => (
-        <Page
-          className={styles.articlePageContainer}
-          navigation={undefined}
-          footer={undefined}
-          content={
-            <>
-              <PageMeta
-                title={getCmsPageTitle(article)}
-                description={getCmsPageDescription(article)}
-                page={article}
-              />
-              <Breadcrumb
-                contained
-                aria-label={t('common.breadcrumbNavigationLabel')}
-                list={breadcrumbs}
-              />
-              <PageContent
-                page={article}
-                breadcrumbs={undefined}
-                onArticlesSearch={handleArticlesSearch}
-                collections={
-                  hasCollections
-                    ? undefined
-                    : (() =>
-                        null as unknown as React.ReactElement<
-                          typeof Collection
-                        >[])
-                }
-              />
-            </>
-          }
-        />
-      )}
-    </SkeletonLoader>
+    <Page
+      className={styles.articlePageContainer}
+      navigation={undefined}
+      footer={undefined}
+      content={
+        <>
+          <PageMeta
+            title={getCmsPageTitle(article)}
+            description={getCmsPageDescription(article)}
+            page={article}
+          />
+          <Breadcrumb
+            contained
+            aria-label={t('common.breadcrumbNavigationLabel')}
+            list={breadcrumbs}
+          />
+          <PageContent
+            page={article}
+            breadcrumbs={undefined}
+            onArticlesSearch={handleArticlesSearch}
+            collections={
+              hasCollections
+                ? undefined
+                : (() =>
+                    null as unknown as React.ReactElement<
+                      typeof Collection
+                    >[])
+            }
+          />
+        </>
+      }
+    />
   );
 };
 
