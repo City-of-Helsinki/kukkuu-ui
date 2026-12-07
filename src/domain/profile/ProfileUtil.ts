@@ -8,7 +8,6 @@ import {
   InternalEnrolment,
   InternalOrTicketSystemEnrolment,
 } from '../child/types/ChildByIdQueryTypes';
-import { Project, MyProfileChildren } from './types/ProfileQueryTypes';
 
 export type ProfilePastEventItem = {
   id: string;
@@ -112,24 +111,4 @@ export const normalizeProfileChild = (
     },
     homeCity: defaultHomeCity,
   };
-};
-
-/**
- * @deprecated No longer used after `ProfileChildrenList` was redesigned with accordions.
- */
-export const getProjectsFromProfileQuery = (
-  children: MyProfileChildren
-): Project[] => {
-  const empty: Project = {
-    id: '',
-    name: '',
-    year: 0,
-  };
-
-  return children?.edges
-    ?.map((child) => child?.node?.project || empty)
-    .filter(
-      (project, i, arr) => arr.findIndex((t) => t.id === project.id) === i
-    )
-    .sort((a, b) => ((a.year || 0) > (b.year || 0) ? 1 : -1));
 };
