@@ -1,9 +1,7 @@
 import { useMemo } from 'react';
 
 import { useProfileContext } from '../../../profile/hooks/useProfileContext';
-import { useThemePathOptions } from '../hooks/useThemePathOptions';
-import { useAccessibilityOptions } from '../hooks/useAccessibilityOptions';
-import { useOccurrenceLanguageOptions } from '../hooks/useOccurrenceLanguageOptions';
+import { useEventSearchUrlContext } from './EventSearchUrlContext';
 import { useChildSelectOptions } from '../hooks/useChildSelectOptions';
 import { useFilterBadges } from '../hooks/useFilterBadges';
 import { useSearchDraftSync } from '../hooks/useSearchDraftSync';
@@ -50,10 +48,12 @@ export const EventSearchFormProvider: React.FC<EventSearchFormProviderProps> = (
     applyThemePathFilter,
   } = useSearchDraftSync();
 
-  // --- Option Hooks ---
-  const { options: themePathOptions } = useThemePathOptions();
-  const { options: accessibilityOptions } = useAccessibilityOptions();
-  const { options: languageOptions } = useOccurrenceLanguageOptions();
+  // --- Option Lists (loaded in EventSearchUrlProvider for URL validation) ---
+  const {
+    themePathOptions = [],
+    accessibilityOptions = [],
+    languageOptions = [],
+  } = useEventSearchUrlContext();
 
   const {
     childrenOptions,
