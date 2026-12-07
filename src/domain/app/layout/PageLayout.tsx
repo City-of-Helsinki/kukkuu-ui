@@ -12,7 +12,7 @@ import styles from './pageLayout.module.scss';
 import MainLandmark from './MainLandmark';
 import CookieConsent from '../../cookieConsent/CookieConsent';
 
-type PageLayoutProps = {
+type PageLayoutProps = Readonly<{
   children: React.ReactNode;
   /**
    * Set to `true` only on routes whose loaded page component renders its own
@@ -23,7 +23,7 @@ type PageLayoutProps = {
    * (loading skeleton, error, not-found) in `<main id={MAIN_CONTENT_ID} tabIndex={-1}>`.
    */
   hasOwnMainLandmark?: boolean;
-};
+}>;
 
 function PageLayout({
   children,
