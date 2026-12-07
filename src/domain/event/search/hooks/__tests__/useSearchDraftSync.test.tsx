@@ -213,4 +213,79 @@ describe('useSearchDraftSync', () => {
     expect(focusSpy).toHaveBeenCalledOnce();
     vi.useRealTimers();
   });
+
+  it('preserves unsubmitted draft edits when validOptions changes without URL navigation, while revalidating option arrays', () => {
+    let contextValue = createUrlContextValue({
+      searchParamsKey: 'child=child-1&themePath=rytmi&themePath=invalid',
+      validOptions: {
+        themePaths: undefined,
+        accessibility: undefined,
+        languages: undefined,
+      },
+      committedFilters: {
+        ...DEFAULT_SEARCH_FILTERS,
+        themePaths: ['rytmi', 'invalid'],
+      },
+    });
+
+    const { result, rerender } = renderHook(() => useSearchDraftSync(), {
+      wrapper: ({ children }) => (
+        <EventSearchUrlContext.Provider value={contextValue}>
+          {children}
+        </EventSearchUrlContext.Provider>
+      ),
+    });
+
+    // User makes unsubmitted edits before options finish loading
+    act(() => {
+      result.current.updateDraftFilter('availableOnly', true);
+      result.current.updateDraftFilter('startDate', '15.12.2026');
+    });
+
+    expect(result.current.draftFilters.availableOnly).toBe(true);
+    expect(result.current.draftFilters.startDate).toBe('15.12.2026');
+
+    // Options finish loading without a URL change: committedFilters updates, searchParamsKey stays the same
+    contextValue = createUrlContextValue({
+      searchParamsKey: 'child=child-1&themePath=rytmi&themePath=invalid',
+      validOptions: {
+        themePaths: ['rytmi'],
+        accessibility: [],
+        languages: [],
+      },
+      committedFilters: {
+        ...DEFAULT_SEARCH_FILTERS,
+        themePaths: ['rytmi'],
+      },
+    });
+    rerender();
+
+    // Unsubmitted edits are preserved, and invalid option value 'invalid' is filtered out
+    expect(result.current.draftFilters).toEqual({
+      ...DEFAULT_SEARCH_FILTERS,
+      themePaths: ['rytmi'],
+      availableOnly: true,
+      startDate: '15.12.2026',
+    });
+
+    // When URL navigation occurs (searchParamsKey changes), whole-draft sync runs
+    contextValue = createUrlContextValue({
+      searchParamsKey: 'child=child-1&language=sv',
+      validOptions: {
+        themePaths: ['rytmi'],
+        accessibility: [],
+        languages: ['sv'],
+      },
+      committedFilters: {
+        ...DEFAULT_SEARCH_FILTERS,
+        languages: ['sv'],
+      },
+    });
+    rerender();
+
+    expect(result.current.draftFilters).toEqual({
+      ...DEFAULT_SEARCH_FILTERS,
+      languages: ['sv'],
+    });
+  });
 });

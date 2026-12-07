@@ -60,7 +60,7 @@ export function useAccessibilityOptions(): FilterOptionsHookResult {
     [data?.accessibilities]
   );
 
-  return { options, loading };
+  return { options, loading, hasData: Boolean(data) };
 }
 
 export default useAccessibilityOptions;
