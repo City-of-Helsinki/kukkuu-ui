@@ -115,6 +115,10 @@
       "events": "Tapahtumat",
       "profile": "Kummilapset"
     },
+    "button": {
+      "next": "Seuraava",
+      "previous": "Edellinen"
+    },
     "closeButton": {
       "altText": "Sulje"
     },
@@ -203,6 +207,7 @@
     },
     "guardian": {
       "heading": "Lähiaikuinen",
+      "phoneNumber": "p. {{phoneNumber}}",
       "edit": {
         "buttonText": "Muokkaa tietoja",
         "ariaLabel": "Muokkaa tietoja: lähiaikuinen. Avaa valintaikkunan."
@@ -401,7 +406,8 @@
     "selectlocation": "Valitse tapahtumapaikka",
     "selectTime": "Valitse kellonaika",
     "showEventInfo": {
-      "buttonText": "Näytä tapahtuman tiedot"
+      "buttonText": "Näytä tapahtuman tiedot",
+      "occurrenceFull": "Tapahtuma-aika on täynnä."
     },
     "successToast": {
       "heading": "Tapahtumaan ilmoittautuminen onnistui!",
@@ -409,7 +415,8 @@
     },
     "cancellation": {
       "enabledDescription": "Jos ette pääse osallistumaan tapahtumaan, peru ilmoittautumisenne viimeistään {{unerolHoursBeforeOccurrence}} tuntia ennen tapahtumaa.",
-      "disabledDescription": "Tapahtuma alkaa alle {{unerolHoursBeforeOccurrence}} tunnin päästä, joten et valitettavasti voi enää perua ilmoittautumista."
+      "disabledDescription": "Tapahtuma alkaa alle {{unerolHoursBeforeOccurrence}} tunnin päästä, joten et valitettavasti voi enää perua ilmoittautumista.",
+      "successMessage": "Ilmoittautuminen peruttu onnistuneesti."
     }
   },
   "enrollPage": {
@@ -1027,6 +1034,7 @@
     "title": "Evästeasetukset"
   },
   "validation": {
+    "maxLength": "Kenttä on liian pitkä",
     "date": {
       "invalidFormat": "Virheellinen syntymävuosi",
       "unSupported": "Syntymävuosi ei ole kelvollinen ja ei voi olla tulevaisuudessa"
@@ -1070,7 +1078,11 @@
       "loadMoreButtonLabelText": "Lataa lisää",
       "noResultsTitle": "Valitsemillasi hakuehdoilla ei löytynyt ajankohtaisia aiheita",
       "noResultsText": "Voit koittaa muuttaa tai vähentää hakuehtoja.",
-      "buttonClearFilters": "Tyhjennä hakuehdot"
+      "buttonClearFilters": "Tyhjennä hakuehdot",
+      "error": "Artikkeleiden lataaminen epäonnistui"
+    },
+    "image": {
+      "photographer": "Kuva: {{photographer}}"
     }
   },
   "consent": {

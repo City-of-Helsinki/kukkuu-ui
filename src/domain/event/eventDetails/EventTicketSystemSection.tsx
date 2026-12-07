@@ -306,7 +306,7 @@ export const EventTicketSystemSection: React.FC<
                 'consent.texts.ui.notificationAriaLabel'
               )}
               label={t('common.error.title', 'Virhe')}
-              closeButtonLabelText={t('common.close', 'Sulje')}
+              closeButtonLabelText={t('common.closeButtonLabelText')}
               onClose={() => setAssignError(null)}
             >
               {assignError}

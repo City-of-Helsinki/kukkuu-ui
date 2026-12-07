@@ -89,8 +89,8 @@ export default function useRHHCConfig(): Config {
           noResultsTitle: t('cms.archiveSearch.noResultsTitle'),
           clearAll: t('cms.archiveSearch.buttonClearFilters'),
         },
-        next: t('common:button.next'),
-        previous: t('common:button.previous'),
+        next: t('common.button.next'),
+        previous: t('common.button.previous'),
       },
       utils: {
         ...rhhcDefaultConfig.utils,

@@ -38,7 +38,11 @@ const ProfileGuardianSection: React.FC<ProfileGuardianSectionProps> = ({
         />
         <h3 className={styles.name}>{guardianName}</h3>
         {profile.phoneNumber && (
-          <p className={styles.phone}>p. {profile.phoneNumber}</p>
+          <p className={styles.phone}>
+            {t('profile.guardian.phoneNumber', {
+              phoneNumber: profile.phoneNumber,
+            })}
+          </p>
         )}
         {profile.email && <p className={styles.email}>{profile.email}</p>}
         <EditDetailsButton

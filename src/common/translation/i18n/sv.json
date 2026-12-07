@@ -115,6 +115,10 @@
       "events": "Evenemang",
       "profile": "Fadderbarn"
     },
+    "button": {
+      "next": "Nästa",
+      "previous": "Föregående"
+    },
     "closeButton": {
       "altText": "Stäng"
     },
@@ -203,6 +207,7 @@
     },
     "guardian": {
       "heading": "Närstående vuxen",
+      "phoneNumber": "tfn {{phoneNumber}}",
       "edit": {
         "buttonText": "Redigera uppgifter",
         "ariaLabel": "Redigera uppgifter: närstående vuxen. Öppnar en dialogruta."
@@ -401,7 +406,8 @@
     "selectlocation": "Välj plats",
     "selectTime": "Välj klockslag",
     "showEventInfo": {
-      "buttonText": "Visa evenemangets information"
+      "buttonText": "Visa evenemangets information",
+      "occurrenceFull": "Evenemangstiden är fullbokad."
     },
     "successToast": {
       "heading": "Din anmälan till evenemanget lyckades!",
@@ -409,7 +415,8 @@
     },
     "cancellation": {
       "enabledDescription": "Om du inte kan delta i evenemanget, vänligen avboka din anmälan senast {{unerolHoursBeforeOccurrence}} timmar före evenemanget.",
-      "disabledDescription": "Evenemanget börjar om mindre än {{unerolHoursBeforeOccurrence}} timmar, så tyvärr kan du inte längre avboka din anmälan."
+      "disabledDescription": "Evenemanget börjar om mindre än {{unerolHoursBeforeOccurrence}} timmar, så tyvärr kan du inte längre avboka din anmälan.",
+      "successMessage": "Anmälan har avbokats."
     }
   },
   "enrollPage": {
@@ -1027,6 +1034,7 @@
     "title": "Cookie -inställningar"
   },
   "validation": {
+    "maxLength": "Fältet är för långt",
     "date": {
       "invalidFormat": "Fel format",
       "unSupported": "Födelseåret är inte giltigt och kan inte vara det i framtiden"
@@ -1070,7 +1078,11 @@
       "loadMoreButtonLabelText": "Ladda fler",
       "noResultsTitle": "Inga resultat",
       "noResultsText": "",
-      "buttonClearFilters": "Töm sökfilter"
+      "buttonClearFilters": "Töm sökfilter",
+      "error": "Det gick inte att ladda artiklarna"
+    },
+    "image": {
+      "photographer": "Foto: {{photographer}}"
     }
   },
   "consent": {
