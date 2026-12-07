@@ -1,12 +1,15 @@
 import { createContext, useContext } from 'react';
 
-import type { EventSearchFilters } from '../types/filterTypes';
+import type { EventSearchFilters, FilterOption } from '../types/filterTypes';
 
 export type EventSearchUrlContextType = {
   activeChildId: string | undefined;
   committedFilters: EventSearchFilters;
   hasChildren: boolean;
   commitSearchToUrl: (childId: string, filters: EventSearchFilters) => void;
+  themePathOptions?: FilterOption[];
+  accessibilityOptions?: FilterOption[];
+  languageOptions?: FilterOption[];
 };
 
 export const EventSearchUrlContext =

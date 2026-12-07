@@ -5,6 +5,7 @@ import {
   parseSearchFiltersFromUrl,
   writeSearchFiltersToUrlParams,
 } from '../eventSearchUtils';
+import type { FilterOptionsContext } from '../searchFilterUrlConfig';
 import type { EventSearchFilters } from '../types/filterTypes';
 
 export type UseSearchUrlParamsSyncResult = {
@@ -20,16 +21,19 @@ export type UseSearchUrlParamsSyncResult = {
  * Parses committed filters from the active URL query string,
  * and provides a callback to push updated filter parameters to the browser history.
  *
+ * @param validOptions - Optional known filter option values used to validate URL parameters.
  * @returns Parsed filter state, search params setter, and URL mutation callback.
  */
-export const useSearchUrlParamsSync = (): UseSearchUrlParamsSyncResult => {
+export const useSearchUrlParamsSync = (
+  validOptions?: FilterOptionsContext
+): UseSearchUrlParamsSyncResult => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const committedFilters = useMemo(
-    () => parseSearchFiltersFromUrl(searchParams),
-    [searchParams]
+    () => parseSearchFiltersFromUrl(searchParams, validOptions),
+    [searchParams, validOptions]
   );
 
   const commitSearchToUrl = useCallback(
