@@ -57,7 +57,7 @@ export function useThemePathOptions(
     [data?.themePaths, valueKey]
   );
 
-  return { options, loading };
+  return { options, loading, hasData: Boolean(data) };
 }
 
 export default useThemePathOptions;

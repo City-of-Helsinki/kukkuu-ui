@@ -57,7 +57,7 @@ export function useOccurrenceLanguageOptions(): FilterOptionsHookResult {
     [data?.languages]
   );
 
-  return { options, loading };
+  return { options, loading, hasData: Boolean(data) };
 }
 
 export default useOccurrenceLanguageOptions;
