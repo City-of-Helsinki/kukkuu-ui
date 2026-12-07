@@ -218,6 +218,38 @@ describe('<Navigation />', () => {
       );
     });
   });
+
+  it('preserves location.search query parameters when switching language', async () => {
+    const user = userEvent.setup();
+    const navigateMock = vi.fn();
+    vi.spyOn(ReactRouter, 'useNavigate').mockReturnValue(navigateMock);
+
+    window.history.pushState(
+      {},
+      '',
+      '/fi/search?child=123&themePath=music'
+    );
+
+    customRender(<Navigation />, [headerMenuMock, languagesMock]);
+
+    await waitFor(() => {
+      expect(screen.getByText('Ajankohtaista')).toBeInTheDocument();
+    });
+
+    const languageToggle = screen.getByRole('button', {
+      name: /suomi/i,
+    });
+    await user.click(languageToggle);
+
+    const swedishOption = screen.getAllByText('Svenska')[0];
+    await user.click(swedishOption);
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith(
+        '/sv/search?child=123&themePath=music'
+      );
+    });
+  });
 });
 
 describe('scheduleIdle', () => {
