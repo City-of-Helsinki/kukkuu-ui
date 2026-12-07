@@ -291,6 +291,7 @@ export const getAppRoutes = (): RouteObject[] => [
         })(),
         Component: HeadlessCmsPage,
         loader: cmsPageLoader,
+        handle: { hasOwnMainLandmark: true },
       },
       ...getLegacyCmsPageRedirectRoutes(),
       {
@@ -304,6 +305,7 @@ export const getAppRoutes = (): RouteObject[] => [
             path: '*',
             Component: ArticlePage,
             loader: cmsArticleLoader,
+            handle: { hasOwnMainLandmark: true },
           },
         ],
       },

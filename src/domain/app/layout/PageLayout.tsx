@@ -9,12 +9,26 @@ import Navigation from '../navigation/Navigation';
 import Notification from '../notification/Notification';
 import Footer from '../footer/Footer';
 import styles from './pageLayout.module.scss';
-import { MAIN_CONTENT_ID } from '../../constants';
+import MainLandmark from './MainLandmark';
 import CookieConsent from '../../cookieConsent/CookieConsent';
 
-type PageLayoutProps = { children: React.ReactNode };
+type PageLayoutProps = {
+  children: React.ReactNode;
+  /**
+   * Set to `true` only on routes whose loaded page component renders its own
+   * `<main id={MAIN_CONTENT_ID}>` landmark (e.g. RHHC `PageContent`), so
+   * `PageLayout` renders a `<div>` instead of nesting `<main>` elements.
+   *
+   * Routes enabling this must still wrap any non-`PageContent` states
+   * (loading skeleton, error, not-found) in `<main id={MAIN_CONTENT_ID} tabIndex={-1}>`.
+   */
+  hasOwnMainLandmark?: boolean;
+};
 
-function PageLayout({ children }: PageLayoutProps) {
+function PageLayout({
+  children,
+  hasOwnMainLandmark = false,
+}: PageLayoutProps) {
   const { t } = useTranslation();
   useCmsCacheRevalidation();
   const { pathname } = useLocation();
@@ -31,9 +45,11 @@ function PageLayout({ children }: PageLayoutProps) {
           <Notification />
         </div>
 
-        <main className={styles.pageBody} id={MAIN_CONTENT_ID} tabIndex={-1}>
-          {children}
-        </main>
+        {hasOwnMainLandmark ? (
+          <div className={styles.pageBody}>{children}</div>
+        ) : (
+          <MainLandmark className={styles.pageBody}>{children}</MainLandmark>
+        )}
 
         {!isCookieConsentPage && <CookieConsent appName={t('appName')} />}
         <Footer />
