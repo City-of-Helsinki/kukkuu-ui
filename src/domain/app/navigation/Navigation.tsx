@@ -45,14 +45,14 @@ function Navigation() {
         (option) => option.isCurrentPage && option.uri
       );
       if (!isCmsPage) {
-        return `/${language.toLowerCase()}${strippedPathname}`;
+        return `/${language.toLowerCase()}${strippedPathname}${location.search}`;
       }
 
       return `/${language.toLowerCase()}${
         strippedPathname ? stripLocaleFromUri(nav?.uri ?? '') : ''
-      }`;
+      }${location.search}`;
     },
-    [cmsLanguageOptions, location.pathname]
+    [cmsLanguageOptions, location.pathname, location.search]
   );
 
   const getPathnameForLanguage = (language: Language): string => {
