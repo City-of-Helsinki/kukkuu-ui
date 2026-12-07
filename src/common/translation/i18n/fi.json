@@ -1,16 +1,10 @@
 {
   "requiredLabelSuffix": "tarkoittaa pakollista kenttää",
-  "accessibilityStatement": {
-    "title": "Saavutettavuusseloste"
-  },
   "api": {
     "errorMessage": "Tapahtui virhe. Yritä myöhemmin uudestaan"
   },
   "appName": "Kulttuurin kummilapset",
   "article": {
-    "archive": {
-      "title": "Artikkelit"
-    },
     "error": {
       "failedToLoad": "Artikkelin lataaminen epäonnistui"
     }
@@ -25,14 +19,7 @@
     }
   },
   "authentication": {
-    "deviceTimeError": {
-      "message": "Usko tai älä usko mutta et voi kirjautua sisään koska laitteesi kello on yli 5 minuuttia väärässä. Säädä kelloa ja kokeile uudestaan.",
-      "shortMessage": "Virhe kirjautuessa. Tarkista laitteesi kello ja kokeile uudestaan."
-    },
     "errorMessage": "Tapahtui virhe. Yritä uudestaan",
-    "loadUserError": {
-      "message": "Tapahtui virhe. Yritä kirjautua uudelleen."
-    },
     "login": {
       "text": "Kirjaudu sisään",
       "shortText": "Kirjaudu"
@@ -40,19 +27,8 @@
     "logout": {
       "text": "Kirjaudu ulos"
     },
-    "networkError": {
-      "message": "Virhe kirjautumisessa: Tarkista verkkoyhteytesi ja yritä uudestaan"
-    },
-    "permRequestDenied": {
-      "message": "Sinun täytyy hyväksyä pyytämämme oikeudet Tunnistamossa käyttääksesi tätä palvelua. Ole hyvä ja yritä kirjautua uudelleen.",
-      "shortMessage": "Kirjautumisvirhe: Tunnistautumispyyntö hylättiin"
-    },
-    "redirect": {
-      "text": "Ohjataan tunnistautumiseen..."
-    },
     "session": {
       "expired": {
-        "agree": "Jatka",
         "label": "Istuntosi on vanhentunut",
         "message": "Istuntosi on vanhentunut. Ole hyvä ja kirjaudu sisään uudelleen"
       }
@@ -72,35 +48,21 @@
       "modal": {
         "add": {
           "ariaLabel": "Lisää lapsi. Avaa valintaikkunan.",
-          "label": "Lisää lapsi",
-          "text": "Lisää kummilapsi"
+          "label": "Lisää lapsi"
         },
         "delete": {
           "label": "Poista"
         },
         "edit": {
-          "label": "Muokkaa lapsen tietoja",
-          "text": "Muokkaa"
+          "label": "Muokkaa lapsen tietoja"
         },
         "notEligible": {
           "return": {
             "text": "Palaa profiilin luomiseen"
           }
-        },
-        "return": {
-          "text": "Palaa profiilin luomiseen"
         }
       }
-    },
-    "message": {
-      "eventVisitsThisYear": "Ilmoittautumisesi tapahtumiin tänä vuonna"
     }
-  },
-  "combobox": {
-    "clearButtonAriaLabel": "Tyhjennä kaikki valinnat",
-    "selectedItemRemoveButtonAriaLabel": "Poista kohde {value}",
-    "selectedItemSrLabel": "Valittu kohde {value}",
-    "toggleButtonAriaLabel": "Avaa valikko"
   },
   "common": {
     "backButton": {
@@ -112,8 +74,7 @@
     "breadcrumbs": {
       "home": "Etusivu",
       "articles": "Artikkelit",
-      "events": "Tapahtumat",
-      "profile": "Kummilapset"
+      "events": "Tapahtumat"
     },
     "button": {
       "next": "Seuraava",
@@ -137,9 +98,6 @@
         }
       }
     },
-    "goBack": {
-      "text": "Palaa profiilin luomiseen"
-    },
     "language": {
       "en": "English",
       "eng": "English",
@@ -151,10 +109,6 @@
       "zxx": "Sanaton"
     },
     "loading": "Lataa",
-    "menu": {
-      "closeMenuText": "Sulje valikko",
-      "openMenuText": "Avaa valikko"
-    },
     "menuButtonLabel": "Valikko",
     "menuToggleAriaLabel": "Valikko",
     "modal": {
@@ -162,10 +116,6 @@
         "text": "Peruuta"
       },
       "save": {
-        "text": "Tallenna",
-        "textWithSubject": "Tallenna {{subject}}"
-      },
-      "submit": {
         "text": "Tallenna",
         "textWithSubject": "Tallenna {{subject}}"
       }
@@ -178,18 +128,11 @@
       }
     },
     "select": {
-      "all": {
-        "text": "Näytä kaikki"
-      },
       "default": {
         "text": "Valitse"
       }
     },
     "skipToContentLabel": "Siirry suoraan sisältöön",
-    "button": {
-      "next": "Seuraava",
-      "previous": "Edellinen"
-    },
     "dateTimeSeparator": "klo",
     "dateTimeSeparatorCapitalized": "Klo"
   },
@@ -227,17 +170,7 @@
           "text": "Kummilapsi"
         }
       },
-      "browseEventsButton": "Selaa tapahtumia",
       "detail": {
-        "availableEvent": {
-          "readMoreAndEnrolButton": "Lue lisää ja ilmoittaudu",
-          "readMoreButton": "Lue lisää"
-        },
-        "availableEventGroup": {
-          "readMoreButton": "Selaa tapahtumia"
-        },
-        "browseEventsButton": "Selaa tapahtumia",
-        "birthyear": "Lapsen syntymävuosi",
         "delete": {
           "prompt": {
             "heading": "Haluatko varmasti poistaa lapsen tiedot?",
@@ -245,21 +178,7 @@
           },
           "ariaLabel": "Poista lapsen tiedot. Avaa valintaikkunan.",
           "text": "Poista lapsen tiedot"
-        },
-        "edit": {
-          "text": "Päivitä lapsen tiedot"
-        },
-        "guardiansName": "Lähiaikuisen nimi",
-        "page": {
-          "title": "Kummilapsen tiedot"
-        },
-        "phoneNumber": "Puhelinnumero"
-      },
-      "invitationLabel": {
-        "text": "Uusi kutsu!"
-      },
-      "navigateToDetail": {
-        "buttonLabel": "Näytä Kummilapsen tiedot"
+        }
       },
       "edit": {
         "buttonText": "Muokkaa tietoja",
@@ -276,19 +195,6 @@
       "emptyState": {
         "title": "Ei kummilapsia",
         "text": "Et ole vielä rekisteröinyt kulttuurilapsia palveluun. Voit rekisteröidä uuden lapsen aloittaaksesi kulttuurielämykset!"
-      },
-      "noChild": {
-        "text": "Ei kummilapsia"
-      },
-      "edit": {
-        "button": {
-          "text": "Muokkaa lapsen tietoja"
-        }
-      }
-    },
-    "edit": {
-      "button": {
-        "text": "Muokkaa tietojasi"
       }
     },
     "events": {
@@ -305,12 +211,6 @@
       "cancelDisabledTooltip": "Ilmoittautumista ei voi enää perua verkossa, koska tapahtuman alkuun on liian vähän aikaa.",
       "readMoreButton": "Lue lisää",
       "readMoreButtonAriaLabel": "Lue lisää: {{eventName}}",
-      "enrolled": {
-        "heading": "Tulevat tapahtumasi"
-      },
-      "invitations": {
-        "heading": "Tapahtumakutsut"
-      },
       "invitationLetter": {
         "readButton": "Lue kutsukirje",
         "readButtonAriaLabel": "Lue kutsukirje: {{eventGroupName}}. Avaa valintaikkunan.",
@@ -327,30 +227,7 @@
         "empty": "Ei menneitä tapahtumia"
       }
     },
-    "childNotes": {
-      "heading": "Päiväkirjamerkintäni tapahtumista",
-      "edit": "Muokkaa",
-      "save": "Tallenna",
-      "noNotes": "Älä kirjoita tähän henkilötietoja kuten nimiä, terveystietoja tai muita arkaluonteisia tietoja.",
-      "titlegroup": "Otsikko",
-      "titleAction": "Lisää otsikko",
-      "errorMessage": "Tapahtui virhe tietojen tallennuksessa. Yritä myöhemmin uudestaan."
-    },
-    "heading": "Kummilapset",
-    "message": {
-      "allSignupsSpent": "Onnittelut, olet osallistunut jo kahteen tapahtumaan tänä vuonna. Ensi vuonna nähdään!",
-      "enrollToEvent": "Sinulla on voimassaoleva tapahtumakutsu. Ilmoittaudu mukaan!",
-      "greetings": "Hei {{firstName}}",
-      "projectDescription_one": "{{projectYear}} • Kummi: {{projectName}}",
-      "projectDescription_other": "{{projectYear}} • Kummit: {{projectName}}",
-      "youAreEnrolled": "Olet ilmoittautunut tapahtumaan:"
-    },
-    "noupcomingevents": {
-      "hero": {
-        "heading": "Tapahtumakutsut"
-      },
-      "text": "Tänne saapuvat sinulle lähetetyt tapahtumakutsut. Pääset myös ilmoittautumaan tapahtumiin ja perumaan ilmoittautumisen, jos et jostain syystä pääsekään osallistumaan tapahtumaan."
-    }
+    "heading": "Kummilapset"
   },
   "dataProtection": {
     "title": "Tietosuoja",
@@ -360,53 +237,20 @@
     "title": "Rekisteriseloste",
     "url": "https://www.hel.fi/static/liitteet-2019/Kaupunginkanslia/Rekisteriselosteet/Kuva/Kulttuurin-kummilapset-kummiperherekisteri.pdf"
   },
-  "email": {
-    "title": "Tervetuloa Kulttuurin kummilapsiin!"
-  },
   "enrollment": {
-    "button": {
-      "cancelNotificationSubscription": "Peru ilmoituksen tilaus",
-      "occurrenceFullSubscribeToNotifications": "Täynnä - Tilaa ilmoitus",
-      "queue": "Jonoon",
-      "selectOccurence": "Valitse",
-      "subscribeToNotifications": "Tilaa ilmoitus"
-    },
-    "confirmationPage": {
-      "cancel": {
-        "button": "Takaisin tapahtuman valintaan"
-      },
-      "confirm": {
-        "button": "Ilmoittaudu tapahtumaan"
-      },
-      "description": {
-        "full": "Valitettavasti tämä tapahtuma on täynnä. Tilaa ilmoitus vapautuvista paikoista.",
-        "text": "Tarkista, että alla olevat tiedot vastaavat tapahtumaa, johon haluat osallistua.\n Jos ette pääse osallistumaan tapahtumaan, peru ilmoittautumisenne viimeistään {{unerolHoursBeforeOccurrence}} tuntia ennen tapahtumaa."
-      },
-      "heading": {
-        "full": "Ilmottautumien tapahtumaan {{eventName}} epäonnistui",
-        "text": "Ilmoittaudu tapahtumaan"
-      }
-    },
     "enroll": {
-      "buttonText": "Ilmoittaudu tapahtumaan",
       "error": {
         "capacityHasChanged": "Tapahtuman vapaa kapasiteetti on muuttunut. Ole hyvä ja päivitä tämä sivu.",
         "childAlreadyJoined": "Lapsi on jo ilmoittautunut tapahtumaan."
       }
     },
-    "heading": "Ilmoittaudu",
     "notificationSubscriptionModal": {
       "cancel": "Peruuta",
       "description": "Saat ilmoituksen sähköpostiisi, kun tapahtumaan <b>{{eventName}} {{date}} klo {{time}}</b> vapautuu paikkoja. Vapautuvat paikat menevät niihin ensiksi ilmoittautuneelle.",
       "subscribe": "Tilaa ilmoitus",
       "title": "Tilaa ilmoitus vapautuvista paikoista"
     },
-    "selectDate": "Valitse päivämäärä",
-    "selectLanguage": "Valitse tapahtuman kieli",
-    "selectlocation": "Valitse tapahtumapaikka",
-    "selectTime": "Valitse kellonaika",
     "showEventInfo": {
-      "buttonText": "Näytä tapahtuman tiedot",
       "occurrenceFull": "Tapahtuma-aika on täynnä."
     },
     "successToast": {
@@ -414,14 +258,11 @@
       "paragraph": "Lähetimme varmistusviestin sähköpostiisi, löydät sieltä tapahtuman lisätiedot"
     },
     "cancellation": {
-      "enabledDescription": "Jos ette pääse osallistumaan tapahtumaan, peru ilmoittautumisenne viimeistään {{unerolHoursBeforeOccurrence}} tuntia ennen tapahtumaa.",
       "disabledDescription": "Tapahtuma alkaa alle {{unerolHoursBeforeOccurrence}} tunnin päästä, joten et valitettavasti voi enää perua ilmoittautumista.",
       "successMessage": "Ilmoittautuminen peruttu onnistuneesti."
     }
   },
   "enrollPage": {
-    "enrol": "Ilmoittaudu tapahtumaan",
-    "enrolShort": "Ilmoittaudu",
     "message": {
       "cantEnrollNotice": "Huomioithan, että et voi ilmoittautua tähän tapahtumaan.",
       "registrationNotOpen": "Ilmoittautuminen ei ole vielä alkanut",
@@ -430,61 +271,18 @@
   },
   "event": {
     "cancellation": {
-      "buttonText": "Peru ilmoittautuminen",
       "modal": {
         "title": "Peruuta ilmoittautuminen",
         "prompt": "Oletko varma, että haluat peruuttaa ilmoittautumisesi tapahtumaan?",
         "keepButton": "Säilytä ilmoittautuminen",
         "confirmButton": "Peruuta ilmoittautuminen",
         "viewDetailsLink": "Katso tapahtuma-ajan tiedot",
-        "enrolledBadge": "Ilmoittautunut: {{name}}",
-        "childWithCount": "{{name}} + {{count}} lisälasta",
-        "childWithCount_one": "{{name}} + {{count}} lisälapsi",
-        "childWithCount_other": "{{name}} + {{count}} lisälasta",
-        "guardianWithCount": "{{name}} + {{count}} lisäaikuinen",
-        "guardianWithCount_one": "{{name}} + {{count}} lisäaikuinen",
-        "guardianWithCount_other": "{{name}} + {{count}} lisäaikuista"
-      },
-      "confirmationModal": {
-        "cancel": {
-          "buttonText": "Palaa tapahtuman sivulle"
-        },
-        "confirm": {
-          "buttonText": "Peru ilmoittautuminen"
-        },
-        "heading": "Haluatko varmasti perua tapahtumaan ilmoittautumisen?"
-      },
-      "heading": "Ilmoittautumisen peruminen",
-      "paragraph": "Mikäli et pysty osallistumaan tapahtumaan, muistathan perua sen, jotta joku muu pääsee halutessaan osallistumaan tapahtumaan. Kiitos :)"
+        "enrolledBadge": "Ilmoittautunut: {{name}}"
+      }
     },
     "participantsPerInviteEnum": {
       "CHILD_AND_GUARDIAN": "1 lapsi + 1 aikuinen",
       "FAMILY": "Perhe"
-    },
-    "participantsPerInviteEnumLong": {
-      "CHILD_AND_GUARDIAN": "Tällä ilmoittautumisella tapahtumaan voi kummilapsen lisäksi osallistua 1 aikuinen",
-      "FAMILY": "Tällä ilmoittautumisella tapahtumaan voi kummilapsen lisäksi osallistua koko perhe"
-    },
-    "register": {
-      "form": {
-        "header": "Ilmoittaudu"
-      },
-      "occurrenceTableBody": {
-        "full": "TÄYNNÄ"
-      },
-      "occurrenceTableHeader": {
-        "buttonText": "Ilmoittaudu",
-        "date": "Päivämäärä",
-        "eventInformation": "Tapahtuman tiedot",
-        "freePlaces": "Vapaat paikat",
-        "time": "Kellonaika",
-        "venue": "Tapahtumapaikka"
-      },
-      "participants": "Osallistujat"
-    },
-    "externalTicketSystemButtons": {
-      "back": "Takaisin",
-      "continue": "Jatka ilmoittautumaan"
     },
     "ticketSystem": {
       "ticketmaster": "Ticketmaster",
@@ -494,12 +292,7 @@
     "description": {
       "title": "Kuvaus"
     },
-    "venueInfo": {
-      "title": "Tietoa tapahtumapaikasta"
-    },
     "hero": {
-      "backButtonAriaLabel": "Palaa takaisin",
-      "enrolButton": "Ilmoittaudu",
       "viewOccurrencesButton": "Katso tapahtuma-ajat ja ilmoittaudu",
       "claimPasswordButton": "Lunasta salasana",
       "viewPasswordButton": "Katso salasana",
@@ -546,13 +339,11 @@
       "remainingCount": "{{count}} paikkaa",
       "remainingCount_one": "{{count}} paikka",
       "remainingCount_other": "{{count}} paikkaa",
-      "remainingSpotsCount": "(paikkoja jäljellä: {{count}})",
       "unlimited": "Ei rajoitusta",
       "full": "Tapahtuma täynnä",
       "fullBadge": "Täynnä",
       "enrolledBadge": "Ilmoittautunut",
       "timeLabel": "Aika",
-      "languageLabel": "Kieli",
       "languagesLabel": "Kielet",
       "venueLabel": "Paikka",
       "addressLabel": "Osoite",
@@ -568,7 +359,6 @@
       "enrolExternalButtonAriaLabel": "Ilmoittaudu, {{dateTime}}",
       "showEnrolmentButton": "Katso tiedot",
       "showEnrolmentButtonAriaLabel": "Katso tiedot, {{dateTime}}. Avaa valintaikkunan.",
-      "cancelButton": "Peruuta",
       "alreadyEnrolledOther": "Ilmoittautunut toiseen aikaan",
       "alreadyEnrolledOtherAriaLabel": "Ilmoittaudu, {{dateTime}} – ilmoittautunut toiseen aikaan",
       "alreadyEnrolledOtherAriaLabelNoDate": "Ilmoittaudu – ilmoittautunut toiseen aikaan",
@@ -597,21 +387,13 @@
       "accessibility": "Esteettömyystiedot",
       "arrivalInstructions": "Saapumisohjeet",
       "wcAndFacilities": "WC- ja muut tilat",
-      "openMap": "Avaa kartta",
       "close": "Sulje"
     },
     "enrolModal": {
       "title": "Vahvista ilmoittautuminen",
-      "forWhom": "Kenelle",
-      "freeSpots": "Vapaata tilaa: {{count}} paikkaa",
-      "freeSpots_one": "Vapaata tilaa: 1 paikka",
-      "freeSpots_other": "Vapaata tilaa: {{count}} paikkaa",
-      "freeSpots_zero": "Ei vapaita paikkoja",
       "participantsTitle": "Osallistujat",
       "cultureKidLabel": "Kulttuurilapsi",
-      "cultureKidsLabel": "Kulttuurilapsi",
       "guardianLabel": "Lähiaikuinen",
-      "guardianYou": "{{name}} (sinä)",
       "defaultGuardian": "Lähiaikuinen",
       "bindingNotice": "Ilmoittautuminen on sitova. Jos este tulee, peru paikka viimeistään vuorokautta ennen tapahtumaa, jotta se vapautuu toiselle perheelle.",
       "noticePreRegisteredOnly": "Huomioithan, että tilojen rajallisuuden ja osallistujamäärien vuoksi tapahtumaan voivat osallistua vain etukäteen ilmoitetut osallistujat.",
@@ -645,21 +427,16 @@
     }
   },
   "eventRedirectPage": {
-    "back": "Takaisin",
     "continue": "Kyllä, lunastan salasanan!",
     "copyPassword": "Kopioi salasana",
     "description": "Tapahtumaan ilmoittaudutaan kummilapsipalvelun ulkoisessa (Ticketmaster, Lippupiste tai Tixly) lipunmyyntipalvelussa, jonne voit luoda ilmaisen tilin, ellei sellainen löydy entuudestaan. Lipunmyyntipalvelussa voit selata kaikkia tarjolla olevia kummitapahtumia. Voit ilmoittautua niistä mihin tahansa, kunhan paikkoja on vielä vapaana.",
-    "metaTitle": "Ilmoittaudu tapahtumaan",
     "passwordAcquireHeading": "Henkilökohtainen salasana",
     "passwordAcquireDescription": "Seuraavassa vaiheessa saat henkilökohtaisen salasanan, jolla pääset varaamaan liput ulkoisesta lipunmyyntipalvelusta. Huomioi, että nämä tapahtumat ovat saatavilla ainoastaan alla olevaa linkkiä käyttäen.",
     "passwordCopyDescription": "Kopioi salasana ja jatka sitten kummilapsipalvelun ulkoiseen (Ticketmaster, Lippupiste tai Tixly) lipunmyyntipalveluun.",
-    "passwordCopySuccess": "Salasana kopioitiin onnistuneesti",
     "passwordLabel": "Henkilökohtainen salasanasi:",
     "title": "Ilmoittaudu tapahtumaan",
     "unexpectedError": "Odottamaton virhe",
-    "noFreeTicketSystemPasswordsLeftLabel": "Valitettavasti salasanoja ei ole enää jäljellä",
-    "noFreeTicketSystemPasswordsErrorTitle": "Voi ei!",
-    "noFreeTicketSystemPasswordsErrorDescription": "Valitettavasti tämän tapahtumat salasanat ovat jo loppuneet.<br/><br/>Palaa takaisin ja valitse toinen tapahtuma."
+    "noFreeTicketSystemPasswordsLeftLabel": "Valitettavasti salasanoja ei ole enää jäljellä"
   },
   "feedback": {
     "giveFeedback": {
@@ -719,84 +496,16 @@
         "url": "/fi/pages/tietoa-eri-kielilla"
       }
     },
-    "moreInfo": {
-      "description": {
-        "text": "Lataa lisätietoa Kulttuurin kummilapset -palvelusta omalla kielelläsi."
-      },
-      "heading": {
-        "text": "Lisätietoa palvelusta eri kielillä"
-      },
-      "links": {
-        "ar": "arabia",
-        "ckb": "kurdi",
-        "en": "englanti",
-        "es": "espanja",
-        "et": "viro",
-        "fas": "persia",
-        "fi": "suomi",
-        "fr": "ranska",
-        "npi": "nepali",
-        "ru": "venäjä",
-        "sme": "pohjoissaame",
-        "som": "somali",
-        "sv": "ruotsi",
-        "tur": "turkki",
-        "ukr": "ukraina",
-        "vi": "vietnam",
-        "zh": "kiina"
-      }
-    },
-    "partners": {
-      "heading": {
-        "text": "Yhteistyökumppanit"
-      },
-      "partner": {
-        "amosrex": "Amos Rex",
-        "cirko": "Cirko – Uuden sirkuksen keskus",
-        "designmuseum": "Designmuseo",
-        "dot": "DOT ry",
-        "hamhelsinki": "Helsingin taidemuseo HAM",
-        "helsinginkaupunginmuseo": "Helsingin kaupunginmuseo",
-        "helsinginkaupunginorkesteri": "Helsingin kaupunginorkesteri",
-        "hkt": "Helsingin Kaupunginteatteri",
-        "hotellijaravintolamuseo": "Hotelli- ja ravintolamuseo",
-        "hurjaruuth": "Tanssiteatteri Hurjaruuth",
-        "jaes": "Jane ja Aatos Erkon säätiö",
-        "kansallismuseo": "Kansallismuseo",
-        "kansallisteatteri": "Kansallisteatteri",
-        "kavi": "Kansallinen audiovisuaalinen instituutti",
-        "kulttuuriperintokasvatus": "Suomen Kulttuuriperintökasvatuksen seura",
-        "mfa": "Arkkitehtuurimuseo",
-        "nukketeatterisampo": "Nukketeatteri Sampo",
-        "oodihelsinki": "Helsingin keskustakirjasto Oodi",
-        "oopperabaletti": "Suomen kansallisooppera ja -baletti",
-        "qteatteri": "Q-teatteri",
-        "svenskateatern": "Svenska Teatern",
-        "tanssintalo": "Tanssin talo",
-        "teatteriilmio": "Teatteri ILMI Ö",
-        "teatterimuseo": "Teatterimuseo",
-        "tiedemuseoliekki": "Tiedemuseo Liekki",
-        "valokuvataiteenmuseo": "Suomen valokuvataiteen museo"
-      }
-    },
     "registration": {
       "title": "Rekisteröi lapsi",
       "text": "Aloita syöttämällä toimintaan osallistuvan lapsen kotipaikkakunta ja syntymävuosi. Tämän jälkeen pääset kirjautumaan palveluun ja antamaan muut tarvittavat tiedot. Tähän menee muutama minuutti.",
       "submitButton": "Rekisteröi lapsi"
-    },
-    "video": {
-      "youtubeId": "jYteckzo1uA"
     }
   },
   "homePage": {
     "hero": {
       "buttonText": "Ilmoittaudu mukaan",
-      "descriptionText": "Kaikki vuodesta 2020 eteenpäin syntyvät helsinkiläiset lapset kutsutaan kulttuurin kummilapsiksi. Kummilapset saavat kutsun vuosittain kahteen tapahtumaan, kunnes lapsi aloittaa koulun. Tapahtumat ovat maksuttomia.",
-      "heading": "Kulttuurin kummilapset",
-      "underConstruction": {
-        "heading": "Ilmoittautuminen alkaa 31.1.2020",
-        "text": "Tervetuloa Kulttuurin kummilapset -palveluun! Ilmoittautuminen ei valitettavasti ole vielä auki. Voit ilmoittaa lapsen mukaan 31.1.2020 alkaen."
-      }
+      "descriptionText": "Kaikki vuodesta 2020 eteenpäin syntyvät helsinkiläiset lapset kutsutaan kulttuurin kummilapsiksi. Kummilapset saavat kutsun vuosittain kahteen tapahtumaan, kunnes lapsi aloittaa koulun. Tapahtumat ovat maksuttomia."
     },
     "preliminaryForm": {
       "childBirthyear": {
@@ -815,25 +524,16 @@
       },
       "verifyInformation": {
         "checkbox": {
-          "label": "Vakuutan antamani tiedot oikeaksi",
-          "required": {
-            "label": "Tämä ruutu on pakollinen"
-          }
+          "label": "Vakuutan antamani tiedot oikeaksi"
         }
       }
     }
   },
   "navbar": {
     "primaryNavigationLabel": "Päänavigaatio",
-    "menuButton": {
-      "label": "Valikko"
-    },
     "profileDropdown": {
       "icon": {
         "label": "Profiilivalikko"
-      },
-      "openCityProfile": {
-        "text": "Open user profile on omaHelsinki"
       },
       "profile": {
         "text": "Kulttuurilapset-profiili"
@@ -841,9 +541,6 @@
       "helsinkiProfile": {
         "text": "Helsinki-profiili"
       }
-    },
-    "smallScreenMenu": {
-      "homepageLinkText": "Etusivu"
     }
   },
   "notFound": {
@@ -859,32 +556,17 @@
     "text": "Jokin meni pieleen. Yritä myöhemmin uudelleen.",
     "title": "Virhe tapahtui"
   },
-  "partners": {
-    "2020": "2020 syntyneet"
-  },
-  "profileEventList": {
-    "message": {
-      "alreadyEnrolledEvent": "Huomioithan, että et voi ilmoittautua tähän tapahtumaan.",
-      "alreadyEnrolledEventGroup": "Huomioithan, että et voi ilmoittautua tämän ryhmän tapahtumiin.",
-      "noEnrollEvent_one": "Olet jo ilmoittautunut toiseen tapahtumaan.",
-      "noEnrollEvent_other": "Olet jo ilmoittautunut {{count}} tapahtumaan.",
-      "noEnrollEventGroup_one": "Huomioithan, että olet jo ilmoittautunut yhteen tapahtumaan.",
-      "noEnrollEventGroup_other": "Huomioithan, että olet jo ilmoittautunut {{count}} tapahtumaan."
-    }
-  },
   "registration": {
     "form": {
       "agree": {
         "input": {
-          "label": "Olen tutustunut <0>tämän palvelun rekisteriselosteeseen</0> ja <1>kaupungin tietosuojakäytäntöön</1>. Minuun voidaan olla yhteydessä antamieni tietojen avulla.",
-          "placeholder": "Hyväksy jatkaaksesi"
+          "label": "Olen tutustunut <0>tämän palvelun rekisteriselosteeseen</0> ja <1>kaupungin tietosuojakäytäntöön</1>. Minuun voidaan olla yhteydessä antamieni tietojen avulla."
         }
       },
       "child": {
         "birthyear": {
           "input": {
-            "label": "Lapsen syntymävuosi",
-            "placeholder": "Lisää lapsen syntymävuosi"
+            "label": "Lapsen syntymävuosi"
           }
         },
         "name": {
@@ -895,8 +577,7 @@
         },
         "homeCity": {
           "input": {
-            "label": "Lapsen kotipaikkakunta",
-            "placeholder": "Lisää lapsen kotipaikkakunta"
+            "label": "Lapsen kotipaikkakunta"
           }
         },
         "info": {
@@ -919,8 +600,7 @@
         },
         "relationship": {
           "input": {
-            "label": "Ilmoittajan suhde lapseen",
-            "placeholder": "Lisää ilmoittajan suhde lapseen"
+            "label": "Ilmoittajan suhde lapseen"
           }
         }
       },
@@ -934,7 +614,6 @@
           },
           "verificationToken": {
             "input": {
-              "error": "Tarkistuskoodi on virheellinen",
               "label": "Tarkistuskoodi",
               "placeholder": "Lisää tarkistuskoodi",
               "helper": "Klikkaa 'pyydä koodi' ja odota sähköpostilla toimitettavaa tarkistuskoodia ja lisää koodi tähän kenttään."
@@ -960,13 +639,6 @@
           "input": {
             "label": "Etunimi",
             "placeholder": "Lisää etunimi"
-          }
-        },
-        "homeLanguage": {
-          "input": {
-            "assistiveText": "Voit halutessasi lisätä tiedon mitä kieliä kotonasi puhutaan. Käytämme tietoa palvelun parantamiseen.",
-            "label": "Kotona puhutut kielet",
-            "placeholder": "Lisää kieli"
           }
         },
         "info": {
@@ -995,11 +667,6 @@
             "label": "Haluan viestejä uusista kummitapahtumista"
           }
         }
-      },
-      "verifyInformation": {
-        "input": {
-          "label": "Hyväksy jatkaaksesi"
-        }
       }
     },
     "heading": "Tule mukaan",
@@ -1019,16 +686,10 @@
       }
     }
   },
-  "sanityCheck": "kukkuu.fi",
   "externalTicketSystemEvent": {
     "continueButton": "Jatka ulkoiseen lipunmyyntipalveluun",
-    "description": "Jos et ole vielä varannut lippujasi, tee se mahdollisimman pian.",
     "extraInfo": "Mikäli et varaa paikkoja nyt, löydät salasanasi myöhempää käyttöä varten lapsen tulevista tapahtumista.",
-    "participantsPerInviteText": "Paikkojen määrä per salasana: {{participantsPerInvite}}.",
-    "passwordLabel": "Henkilökohtainen salasanasi:"
-  },
-  "termsOfService": {
-    "title": "Käyttöehdot"
+    "participantsPerInviteText": "Paikkojen määrä per salasana: {{participantsPerInvite}}."
   },
   "cookieConsent": {
     "title": "Evästeasetukset"
@@ -1036,7 +697,6 @@
   "validation": {
     "maxLength": "Kenttä on liian pitkä",
     "date": {
-      "invalidFormat": "Virheellinen syntymävuosi",
       "unSupported": "Syntymävuosi ei ole kelvollinen ja ei voi olla tulevaisuudessa"
     },
     "general": {
@@ -1050,23 +710,6 @@
       "invalidFormat": "Väärä formaatti"
     }
   },
-  "venue": {
-    "features": {
-      "accessibility": {
-        "heading": "Esteettömyys"
-      },
-      "additionalInformation": {
-        "heading": "Lisätietoa"
-      },
-      "arrival": {
-        "heading": "Saapuminen"
-      },
-      "wcAndFacilities": {
-        "heading": "WC-tilat ja lastenhoitohuone"
-      }
-    }
-  },
-  "": "Jatka",
   "cms": {
     "error": {
       "failedToLoadContent": "Sisällön lataaminen epäonnistui."
@@ -1117,13 +760,6 @@
         "notificationAriaLabel": "Ilmoitus"
       }
     },
-    "required": {
-      "title": "Välttämättömät evästeet",
-      "text": "Välttämättömien evästeiden käyttöä ei voi kieltää. Ne mahdollistavat sivuston toiminnan ja vaikuttavat käytettävyyteen."
-    },
-    "optional": {
-      "title": "Valinnaiset evästeet"
-    },
     "groups": {
       "essential": {
         "title": "Perustoimintoihin liittyvät evästeet",
@@ -1153,10 +789,7 @@
     "expiration": {
       "session": "Istunto-eväste tuhotaan, kun käyttäjä poistuu sivulta",
       "year": "1 vuosi",
-      "hour": "1 tunti",
       "day": "1 päivä",
-      "years": "{{ days }} vuotta",
-      "hours": "{{ hours }} tuntia",
       "days": "{{ days }} päivää"
     }
   },
@@ -1192,7 +825,6 @@
     "childNotFoundNotification": "Valittua lasta ei löytynyt profiilistasi. Näytetään ensimmäisen lapsen tapahtumat.",
     "hero": {
       "title": "Etsi tapahtumia",
-      "greeting": "Hei {{name}}!",
       "description": "Hienoa että olet mukana Kulttuurin kummilapset -toiminnassa! Täällä voit tarkastella tapahtumakutsuja ja ilmoittautua tapahtumiin. Kummilapsi voi osallistua vuosittain kahteen tapahtumaan, yhteen tapahtumaan keväällä ja yhteen tapahtumaan syksyllä. Joskus tapahtumia voi olla tarjolla enemmän, silloin ilmoitamme siitä erikseen. Nähdään kulttuurin parissa!",
       "selectChild": "Lapsi",
       "selectChildRequired": "Lapsi",
@@ -1249,14 +881,10 @@
       "announcement": "Hakutulokset päivitetty. Löytyi {{count}} hakutulosta kulttuurilapselle {{name}}."
     },
     "card": {
-      "enrolButton": "Ilmoittaudu",
       "readMoreButton": "Lue lisää",
       "readMoreButtonAriaLabel": "Lue lisää: {{eventName}}",
-      "readMoreAndEnrolButton": "Lue lisää ja ilmoittaudu",
       "languages": "Kielet: {{languages}}",
       "dateRangeWithCount": "{{dateRange}} ({{count}} tapahtuma-aikaa)",
-      "badgeExample1": "Esimerkkimerkki 1",
-      "badgeExample2": "Esimerkkimerkki 2",
       "enrolledBadge": "Ilmoittautunut",
       "alreadyEnrolledSeasonBadge": "Kauden tapahtuma valittu",
       "familyEventBadge": "Perhetapahtuma",
