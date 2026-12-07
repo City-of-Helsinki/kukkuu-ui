@@ -54,4 +54,37 @@ describe('useSearchUrlParamsSync', () => {
     expect(currentLocation.search).toContain('availableOnly=true');
     expect(currentLocation.search).toContain('familyOnly=true');
   });
+
+  it('filters out unknown URL filter values when validOptions are provided', () => {
+    const validOptions = {
+      themePaths: ['rytmi'],
+      accessibility: ['sensory'],
+      languages: ['fi'],
+    };
+
+    const { result } = renderHook(
+      () => useSearchUrlParamsSync(validOptions),
+      {
+        wrapper: createWrapper([
+          '/events?child=child-1&themePath=rytmi,unknown-theme&accessibility=sensory,bogus&language=fi,xx',
+        ]),
+      }
+    );
+
+    expect(result.current.committedFilters.themePaths).toEqual(['rytmi']);
+    expect(result.current.committedFilters.accessibility).toEqual(['sensory']);
+    expect(result.current.committedFilters.languages).toEqual(['fi']);
+  });
+
+  it('preserves URL filter values when validOptions lists are undefined (not yet loaded)', () => {
+    const { result } = renderHook(() => useSearchUrlParamsSync({}), {
+      wrapper: createWrapper([
+        '/events?child=child-1&themePath=rytmi&accessibility=sensory&language=fi',
+      ]),
+    });
+
+    expect(result.current.committedFilters.themePaths).toEqual(['rytmi']);
+    expect(result.current.committedFilters.accessibility).toEqual(['sensory']);
+    expect(result.current.committedFilters.languages).toEqual(['fi']);
+  });
 });
