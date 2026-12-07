@@ -115,6 +115,10 @@
       "events": "Events",
       "profile": "Culture Kids"
     },
+    "button": {
+      "next": "Next",
+      "previous": "Previous"
+    },
     "closeButton": {
       "altText": "Close"
     },
@@ -203,6 +207,7 @@
     },
     "guardian": {
       "heading": "Guardian",
+      "phoneNumber": "tel. {{phoneNumber}}",
       "edit": {
         "buttonText": "Edit details",
         "ariaLabel": "Edit details: guardian. Opens a dialog."
@@ -401,7 +406,8 @@
     "selectlocation": "Choose event location",
     "selectTime": "Choose time",
     "showEventInfo": {
-      "buttonText": "Show event details"
+      "buttonText": "Show event details",
+      "occurrenceFull": "This event time is full."
     },
     "successToast": {
       "heading": "Registration for event successful",
@@ -409,7 +415,8 @@
     },
     "cancellation": {
       "enabledDescription": "If you cannot attend the event, please cancel your registration at least {{unerolHoursBeforeOccurrence}} hours before the event.",
-      "disabledDescription": "The event starts in less than {{unerolHoursBeforeOccurrence}} hours, unfortunately you can no longer cancel your registration."
+      "disabledDescription": "The event starts in less than {{unerolHoursBeforeOccurrence}} hours, unfortunately you can no longer cancel your registration.",
+      "successMessage": "Enrolment cancelled successfully."
     }
   },
   "enrollPage": {
@@ -1029,6 +1036,7 @@
     "title": "Cookie settings"
   },
   "validation": {
+    "maxLength": "Field is too long",
     "date": {
       "invalidFormat": "Invalid year input",
       "unSupported": "The year of birth is unsupported and cannot be in future"
@@ -1072,7 +1080,11 @@
       "loadMoreButtonLabelText": "Load more",
       "noResultsTitle": "No search results",
       "noResultsText": "",
-      "buttonClearFilters": "Clear filters"
+      "buttonClearFilters": "Clear filters",
+      "error": "Failed to load articles"
+    },
+    "image": {
+      "photographer": "Photo: {{photographer}}"
     }
   },
   "consent": {

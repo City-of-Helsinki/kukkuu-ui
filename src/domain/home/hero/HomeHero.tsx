@@ -150,7 +150,7 @@ const HomeHero = ({
             />
             {photographerName && (
               <div className={styles.photographerCredit}>
-                {t('cms:image.photographer', {
+                {t('cms.image.photographer', {
                   photographer: photographerName,
                   defaultValue: `Photo: ${photographerName}`,
                 })}
