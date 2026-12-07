@@ -103,6 +103,7 @@ sequenceDiagram
 2. **Never write to the URL directly from form inputs**: Form controls only update form draft state (`draftFilters`). They flush to the URL only on form submission.
 3. **Badges reflect committed URL state**: The badges list is derived from `committedFilters`, not `draftFilters`. However, dismissing a badge updates the URL immediately.
 4. **URL query parameters are canonical**: External URL navigation (browser back/forward, bookmarks, external links) automatically resets the form draft state to match the URL.
+5. **Invalid URL filter values are ignored, not rewritten on load**: While option queries are pending (`validOptions` fields are `undefined`), URL filter values are preserved. Once `validOptions` loads, unknown `themePath`, `accessibility`, and `language` values are excluded from `committedFilters` and `draftFilters` (never sent to GraphQL or shown as badges), while remaining in the browser URL until the next `commitSearchToUrl` call. (By contrast, invalid or foreign `child` IDs are actively cleaned from the URL by `useInvalidChildUrlCleanup`.)
 
 ---
 
