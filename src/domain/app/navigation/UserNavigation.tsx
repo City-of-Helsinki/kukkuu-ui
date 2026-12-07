@@ -21,6 +21,7 @@ import {
   getUserDisplayInfo,
   type OidcProfileLike,
 } from './navigationUtils';
+import { useDeferredMobileMenuClose } from './useDeferredMobileMenuClose';
 
 export type UserNavigationProps = Readonly<{
   fixedRightPosition?: boolean;
@@ -40,22 +41,12 @@ function UserNavigation({
   const getPathname = useGetPathname();
   const { profile } = useProfileContext();
   const { trackEvent } = useMatomo();
+  const scheduleMobileMenuClose = useDeferredMobileMenuClose();
 
   const closeMenus = () => {
     const wasDropdownOpen = closeUserDropdown();
     if (wasDropdownOpen) {
-      // HDS ActionBarItem registers a capture-phase `document` click listener while open
-      // that calls `stopImmediatePropagation()` on clicks outside itself. If `closeMobileMenu()`
-      // clicked `#Menu` synchronously right after `closeUserDropdown()`, that listener would
-      // still be attached and swallow the `#Menu` click. Defer until after React commits the
-      // dropdown close and flushes `useEffect` cleanups (`rAF` + macrotask).
-      if (typeof globalThis.requestAnimationFrame === 'function') {
-        globalThis.requestAnimationFrame(() => {
-          setTimeout(closeMobileMenu, 0);
-        });
-      } else {
-        setTimeout(closeMobileMenu, 0);
-      }
+      scheduleMobileMenuClose();
     } else {
       closeMobileMenu();
     }
