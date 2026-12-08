@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import * as Sentry from '@sentry/browser';
 
 import { customRender as render } from '../../../../../common/test/customRender';
 import { fakeThemePath } from '../../../../../utils/eventMockDataUtils';
@@ -11,6 +12,10 @@ import {
   EnrolmentDeniedReason,
   EventParticipantsPerInvite,
 } from '../../../../api/generatedTypes/graphql';
+
+vi.mock('@sentry/browser', () => ({
+  captureException: vi.fn(),
+}));
 
 vi.mock('@apollo/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@apollo/client')>();
@@ -1255,5 +1260,40 @@ describe('ProfileChildAccordionItem', () => {
     await waitFor(() => {
       expect(screen.getByText('Teemapolku: –')).toBeInTheDocument();
     });
+  });
+
+  it('renders an error state with retry when childByIdQuery fails and recovers on retry', async () => {
+    vi.mocked(Sentry.captureException).mockClear();
+    const user = userEvent.setup();
+    const childErrorMock = {
+      request: {
+        query: childByIdQuery,
+        variables: { id: 'child-1' },
+      },
+      error: new Error('Failed to fetch child details'),
+    };
+
+    render(
+      <ProfileChildAccordionItem child={mockChild} initiallyOpen={true} />,
+      [childErrorMock, childByIdMock]
+    );
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Tapahtui virhe');
+    expect(
+      screen.queryByText('Ilmoittautuminen tapahtumiin alkaa myöhemmin.')
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /muokkaa tietoja/i })
+    ).not.toBeInTheDocument();
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'Yritä uudelleen' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Teemapolku: Tarina')).toBeInTheDocument();
+      expect(screen.getByTestId('enrolled-card-enrol-1')).toBeInTheDocument();
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

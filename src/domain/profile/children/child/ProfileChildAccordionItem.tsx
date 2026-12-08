@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useQuery, useMutation } from '@apollo/client';
@@ -16,6 +16,7 @@ import { toast } from 'react-toastify';
 import * as Sentry from '@sentry/browser';
 
 import EditDetailsButton from '../../components/EditDetailsButton';
+import Button from '../../../../common/components/button/Button';
 import LinkButton from '../../../../common/components/button/LinkButton';
 import Icon from '../../../../common/components/icon/Icon';
 import { publicSvgIconPaths } from '../../../../public_files';
@@ -74,13 +75,26 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
   const [invitationLetterEventGroup, setInvitationLetterEventGroup] =
     useState<InvitationLetterEventGroup | null>(null);
 
-  const { data, loading: isChildLoading } = useQuery<ChildByIdQuery>(
-    childByIdQuery,
-    {
-      variables: { id: child.id },
-      skip: !child.id,
+  const {
+    data,
+    loading: isChildLoading,
+    error: childError,
+    refetch: refetchChild,
+  } = useQuery<ChildByIdQuery>(childByIdQuery, {
+    variables: { id: child.id },
+    skip: !child.id,
+    notifyOnNetworkStatusChange: true,
+  });
+
+  useEffect(() => {
+    if (childError) {
+      Sentry.captureException(childError);
     }
-  );
+  }, [childError]);
+
+  const handleRetryChild = () => {
+    void refetchChild().catch(() => {});
+  };
 
   const [editChild] = useMutation<UpdateChildMutationPayloadFieldsFragment>(
     editChildMutation,
@@ -291,6 +305,26 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
     >
       {isChildLoading && !childDetail ? (
         <ProfileChildSkeleton />
+      ) : childError && !childDetail ? (
+        <div role="alert" className={styles.errorContainer}>
+          <Notification
+            type="error"
+            headingLevel={4}
+            notificationAriaLabel={t('consent.texts.ui.notificationAriaLabel')}
+            label={t('common.error.title')}
+          >
+            <p>{t('api.errorMessage')}</p>
+            <div className={styles.errorActions}>
+              <Button
+                variant="secondary"
+                theme={ButtonPresetTheme.Black}
+                onClick={handleRetryChild}
+              >
+                {t('search.error.retryButton')}
+              </Button>
+            </div>
+          </Notification>
+        </div>
       ) : (
         <div className={styles.childCardContent}>
           {/* Left Column: Identity */}
