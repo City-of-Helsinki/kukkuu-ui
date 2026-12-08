@@ -6,11 +6,17 @@ import { BrowserRouter } from 'react-router';
 import { Provider } from 'react-redux';
 import { GraphQLError } from 'graphql';
 import { toast } from 'react-toastify';
+import * as Sentry from '@sentry/browser';
 
 import { store } from '../../../app/state/AppStore';
 import { useEnrolOccurrenceMutation } from '../useEnrolOccurrenceMutation';
 import getEventOrEventGroupOccurrenceRefetchQueries from '../../getEventOrEventGroupOccurrenceRefetchQueries';
 import enrolOccurrenceMutation from '../../mutations/enrolOccurrenceMutation';
+import eventQuery from '../../queries/eventQuery';
+
+vi.mock('@sentry/browser', () => ({
+  captureException: vi.fn(),
+}));
 
 vi.mock('react-toastify', () => ({
   toast: {
@@ -287,5 +293,161 @@ describe('useEnrolOccurrenceMutation', () => {
         'Ilmoittautuminen ei ole vielä alkanut'
       );
     });
+  });
+
+  it.each([
+    [
+      'INELIGIBLE_OCCURRENCE_ENROLMENT',
+      'Lapsi ei voi ilmoittautua tähän tapahtumaan.',
+    ],
+    [
+      'PAST_OCCURRENCE_ERROR',
+      'Tapahtuma-aika on jo mennyt, eikä siihen voi enää ilmoittautua.',
+    ],
+    [
+      'EVENT_NOT_PUBLISHED_ERROR',
+      'Tapahtuma ei ole enää julkaistu, eikä siihen voi ilmoittautua.',
+    ],
+  ])(
+    'handles %s with translated warning toast, eventQuery refetch, and no Sentry capture',
+    async (errorCode, expectedMessage) => {
+      vi.mocked(Sentry.captureException).mockClear();
+      const onClose = vi.fn();
+      const eventQueryResult = vi.fn(() => ({ data: { event: null } }));
+
+      const errorMock = {
+        request: {
+          query: enrolOccurrenceMutation,
+          variables: {
+            input: {
+              occurrenceId,
+              childId,
+            },
+          },
+        },
+        result: {
+          errors: [
+            new GraphQLError('Business rule error', {
+              extensions: { code: errorCode },
+            }),
+          ],
+        },
+      };
+
+      const refetchEventMock = {
+        request: {
+          query: eventQuery,
+          variables: {
+            id: eventId,
+            childId,
+          },
+        },
+        result: eventQueryResult,
+      };
+
+      const wrapper = ({ children }: { children: React.ReactNode }) => (
+        <Provider store={store}>
+          <BrowserRouter>
+            <MockedProvider
+              mocks={[errorMock, refetchEventMock]}
+              addTypename={false}
+            >
+              {children}
+            </MockedProvider>
+          </BrowserRouter>
+        </Provider>
+      );
+
+      const { result } = renderHook(
+        () =>
+          useEnrolOccurrenceMutation({
+            childId,
+            eventId,
+            onClose,
+          }),
+        { wrapper }
+      );
+
+      const [enrolOccurrence] = result.current;
+
+      await act(async () => {
+        try {
+          await enrolOccurrence(occurrenceId);
+        } catch {
+          // Handled in onError
+        }
+      });
+
+      await waitFor(() => {
+        expect(onClose).toHaveBeenCalled();
+        expect(toast.warning).toHaveBeenCalledWith(expectedMessage);
+        expect(eventQueryResult).toHaveBeenCalled();
+      });
+      expect(Sentry.captureException).not.toHaveBeenCalled();
+    }
+  );
+
+  it('captures unknown errors to Sentry and shows generic error toast', async () => {
+    vi.mocked(Sentry.captureException).mockClear();
+    const onClose = vi.fn();
+    const consoleErrorSpy = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    const errorMock = {
+      request: {
+        query: enrolOccurrenceMutation,
+        variables: {
+          input: {
+            occurrenceId,
+            childId,
+          },
+        },
+      },
+      result: {
+        errors: [
+          new GraphQLError('Unexpected server failure', {
+            extensions: { code: 'UNKNOWN_ERROR' },
+          }),
+        ],
+      },
+    };
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <Provider store={store}>
+        <BrowserRouter>
+          <MockedProvider mocks={[errorMock]} addTypename={false}>
+            {children}
+          </MockedProvider>
+        </BrowserRouter>
+      </Provider>
+    );
+
+    const { result } = renderHook(
+      () =>
+        useEnrolOccurrenceMutation({
+          childId,
+          eventId,
+          onClose,
+        }),
+      { wrapper }
+    );
+
+    const [enrolOccurrence] = result.current;
+
+    await act(async () => {
+      try {
+        await enrolOccurrence(occurrenceId);
+      } catch {
+        // Handled in onError
+      }
+    });
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalled();
+      expect(Sentry.captureException).toHaveBeenCalled();
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    consoleErrorSpy.mockRestore();
   });
 });

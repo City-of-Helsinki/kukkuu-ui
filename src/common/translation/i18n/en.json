@@ -241,7 +241,10 @@
     "enroll": {
       "error": {
         "capacityHasChanged": "The available capacity of the event has changed. Please refresh your browser.",
-        "childAlreadyJoined": "This child has already been enrolled in this event."
+        "childAlreadyJoined": "This child has already been enrolled in this event.",
+        "ineligible": "This child cannot be enrolled in this event.",
+        "pastOccurrence": "This event time has already passed and can no longer be enrolled in.",
+        "eventNotPublished": "This event is no longer published and cannot be enrolled in."
       }
     },
     "notificationSubscriptionModal": {

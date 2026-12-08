@@ -241,7 +241,10 @@
     "enroll": {
       "error": {
         "capacityHasChanged": "Tapahtuman vapaa kapasiteetti on muuttunut. Ole hyvä ja päivitä tämä sivu.",
-        "childAlreadyJoined": "Lapsi on jo ilmoittautunut tapahtumaan."
+        "childAlreadyJoined": "Lapsi on jo ilmoittautunut tapahtumaan.",
+        "ineligible": "Lapsi ei voi ilmoittautua tähän tapahtumaan.",
+        "pastOccurrence": "Tapahtuma-aika on jo mennyt, eikä siihen voi enää ilmoittautua.",
+        "eventNotPublished": "Tapahtuma ei ole enää julkaistu, eikä siihen voi ilmoittautua."
       }
     },
     "notificationSubscriptionModal": {
