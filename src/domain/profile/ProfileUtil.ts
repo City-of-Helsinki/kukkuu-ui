@@ -1,7 +1,13 @@
 import capitalize from 'lodash/capitalize';
+import type { TFunction } from 'i18next';
 
 import { isOccurrenceEnded } from '../../common/time/occurrenceTime';
+import { EnrolmentDeniedReason } from '../api/generatedTypes/graphql';
 import { Child } from '../child/types/ChildInputTypes';
+import {
+  getEarliestRegistrationOpensAt,
+  getEnrolmentDeniedNotice,
+} from '../event/EventUtils';
 import { getEligibleCities } from '../registration/notEligible/NotEligibleUtils';
 import {
   ChildByIdResponse,
@@ -110,5 +116,45 @@ export const normalizeProfileChild = (
       type: relationships.edges[0]?.node?.type,
     },
     homeCity: defaultHomeCity,
+  };
+};
+
+/**
+ * Computes whether any standalone upcoming event is open for enrolment and
+ * returns the appropriate prompt or enrolment-denied notice.
+ */
+export const getStandaloneEventsPromptState = (
+  events: ReadonlyArray<{
+    enrolmentDeniedReason?: EnrolmentDeniedReason | null;
+    registrationOpensAt?: string | null;
+  }>,
+  t: TFunction
+): { isEnrollable: boolean; promptText: string } => {
+  const isEnrollable = events.some((event) => !event.enrolmentDeniedReason);
+  if (isEnrollable) {
+    return {
+      isEnrollable: true,
+      promptText: t('profile.events.searchPrompt'),
+    };
+  }
+
+  const registrationNotOpenEvents = events.filter(
+    (event) =>
+      event.enrolmentDeniedReason === EnrolmentDeniedReason.RegistrationNotOpen
+  );
+  const deniedReason =
+    registrationNotOpenEvents[0]?.enrolmentDeniedReason ??
+    events.find((event) => Boolean(event.enrolmentDeniedReason))
+      ?.enrolmentDeniedReason;
+
+  return {
+    isEnrollable: false,
+    promptText: getEnrolmentDeniedNotice({
+      t,
+      enrolmentDeniedReason: deniedReason,
+      registrationOpensAt: getEarliestRegistrationOpensAt(
+        registrationNotOpenEvents
+      ),
+    }),
   };
 };

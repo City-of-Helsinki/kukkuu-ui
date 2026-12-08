@@ -332,7 +332,7 @@ describe('ProfileChildAccordionItem', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('renders registration opening time in search prompt when event group registration is not open yet', async () => {
+  it('renders registration opening time and hides search button when event group registration is not open yet', async () => {
     const registrationNotOpenGroupMock = {
       request: {
         query: childByIdQuery,
@@ -401,13 +401,9 @@ describe('ProfileChildAccordionItem', () => {
       ).toBeInTheDocument();
     });
 
-    const searchLink = screen.getByRole('link', {
-      name: 'Etsi tapahtumia: Elias',
-    });
-    expect(searchLink).toHaveAttribute(
-      'href',
-      '/events?child=child-1'
-    );
+    expect(
+      screen.queryByRole('link', { name: /etsi tapahtumia/i })
+    ).not.toBeInTheDocument();
   });
 
   it('shows "Etsi tapahtumia" button when there are standalone published events without any event group', async () => {
@@ -471,7 +467,7 @@ describe('ProfileChildAccordionItem', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows "Etsi tapahtumia" button with registration opening notice when standalone events registration is not open yet', async () => {
+  it('shows registration opening notice and hides search button when standalone events registration is not open yet', async () => {
     const standaloneNotOpenMock = {
       request: {
         query: childByIdQuery,
@@ -518,13 +514,63 @@ describe('ProfileChildAccordionItem', () => {
       ).toBeInTheDocument();
     });
 
-    const searchLink = screen.getByRole('link', { name: /etsi tapahtumia/i });
-    expect(searchLink).toHaveAttribute(
-      'href',
-      '/events?child=child-1'
-    );
+    expect(
+      screen.queryByRole('link', { name: /etsi tapahtumia/i })
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByText('Ilmoittautuminen tapahtumiin alkaa myöhemmin.')
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows yearly limit notice and hides search button when all standalone events are denied by yearly limit', async () => {
+    const standaloneYearlyLimitMock = {
+      request: {
+        query: childByIdQuery,
+        variables: { id: 'child-1' },
+      },
+      result: {
+        data: {
+          child: {
+            ...mockChildByIdData,
+            activeInternalAndTicketSystemEnrolments: { edges: [] },
+            upcomingEventsAndEventGroups: {
+              __typename: 'EventOrEventGroupConnection' as const,
+              edges: [
+                {
+                  __typename: 'EventOrEventGroupEdge' as const,
+                  node: {
+                    __typename: 'EventNode' as const,
+                    id: 'upcoming-ev-limit',
+                    name: 'Syksyn tanssi',
+                    shortDescription: 'Tanssityöpaja',
+                    image: '',
+                    imageAltText: null,
+                    participantsPerInvite: EventParticipantsPerInvite.Family,
+                    enrolmentDeniedReason:
+                      EnrolmentDeniedReason.YearlyEnrolmentLimitReached,
+                    registrationOpensAt: null,
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+
+    render(
+      <ProfileChildAccordionItem child={mockChild} initiallyOpen={true} />,
+      [standaloneYearlyLimitMock]
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('Vuosittainen ilmoittautumiskiintiö on täynnä.')
+      ).toBeInTheDocument();
+    });
+
+    expect(
+      screen.queryByRole('link', { name: /etsi tapahtumia/i })
     ).not.toBeInTheDocument();
   });
 

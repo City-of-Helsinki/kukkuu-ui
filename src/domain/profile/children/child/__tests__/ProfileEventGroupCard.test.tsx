@@ -2,7 +2,10 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { customRender as render } from '../../../../../common/test/customRender';
-import { EventParticipantsPerInvite } from '../../../../api/generatedTypes/graphql';
+import {
+  EnrolmentDeniedReason,
+  EventParticipantsPerInvite,
+} from '../../../../api/generatedTypes/graphql';
 import type {
   InternalOrTicketSystemEnrolment,
   UpcomingEventGroup,
@@ -42,7 +45,10 @@ const mockEnrolment: InternalOrTicketSystemEnrolment = {
   },
 };
 
-const createEventGroup = (name: string | null): UpcomingEventGroup => ({
+const createEventGroup = (
+  name: string | null,
+  enrolmentDeniedReason: EnrolmentDeniedReason | null = null
+): UpcomingEventGroup => ({
   __typename: 'EventGroupNode',
   id: 'group-1',
   name,
@@ -51,7 +57,7 @@ const createEventGroup = (name: string | null): UpcomingEventGroup => ({
   imageAltText: null,
   publishedAt: null,
   invitationMessage: null,
-  enrolmentDeniedReason: null,
+  enrolmentDeniedReason,
   events: { edges: [] },
 });
 
@@ -111,4 +117,38 @@ describe('ProfileEventGroupCard', () => {
       screen.getByRole('link', { name: 'Etsi tapahtumia: Arthur' })
     ).toHaveAttribute('href', '/events?child=child-1');
   });
+
+  it.each([
+    [
+      EnrolmentDeniedReason.YearlyEnrolmentLimitReached,
+      'Vuosittainen ilmoittautumiskiintiö on täynnä.',
+    ],
+    [
+      EnrolmentDeniedReason.AlreadyJoinedEventGroup,
+      'Olet jo ilmoittautunut toiseen tämän kauden tapahtumaan.',
+    ],
+    [
+      EnrolmentDeniedReason.RegistrationNotOpen,
+      'Ilmoittautuminen ei ole vielä alkanut',
+    ],
+  ])(
+    'shows denied notice and hides search events link when enrolmentDeniedReason is %s',
+    (reason, expectedText) => {
+      render(
+        <ProfileEventGroupCard
+          childId="child-1"
+          childName="Arthur"
+          eventGroup={createEventGroup('Kevään tapahtumat', reason)}
+          groupEnrolments={[]}
+          publishedEvents={[]}
+          onReadInvitationLetter={vi.fn()}
+        />
+      );
+
+      expect(screen.getByText(expectedText)).toBeInTheDocument();
+      expect(
+        screen.queryByRole('link', { name: /etsi tapahtumia/i })
+      ).not.toBeInTheDocument();
+    }
+  );
 });

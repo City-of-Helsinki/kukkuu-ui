@@ -30,15 +30,10 @@ import {
 } from '../../../child/mutation/ChildMutation';
 import {
   ChildByIdQuery,
-  EnrolmentDeniedReason,
   UpdateChildMutationPayloadFieldsFragment,
   DeleteChildMutationPayloadFieldsFragment,
   ProfileQueryDocument,
 } from '../../../api/generatedTypes/graphql';
-import {
-  getEarliestRegistrationOpensAt,
-  getEnrolmentDeniedNotice,
-} from '../../../event/EventUtils';
 import {
   EnrolmentEventGroup,
   UpcomingEvent,
@@ -47,6 +42,7 @@ import {
 } from '../../../child/types/ChildByIdQueryTypes';
 import { MyProfileChild } from '../../types/ProfileQueryTypes';
 import {
+  getStandaloneEventsPromptState,
   mergePastEventsWithEndedEnrolments,
   partitionProfileEnrolments,
 } from '../../ProfileUtil';
@@ -238,19 +234,10 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
     return !enrolledEventIds.has(event.id);
   });
 
-  const isAnyStandaloneRegistrationOpen = availableStandaloneEvents.some(
-    (event) =>
-      event.enrolmentDeniedReason !== EnrolmentDeniedReason.RegistrationNotOpen
-  );
-
-  const standalonePromptText = isAnyStandaloneRegistrationOpen
-    ? t('profile.events.searchPrompt')
-    : getEnrolmentDeniedNotice({
-        t,
-        enrolmentDeniedReason: EnrolmentDeniedReason.RegistrationNotOpen,
-        registrationOpensAt:
-          getEarliestRegistrationOpensAt(availableStandaloneEvents),
-      });
+  const {
+    isEnrollable: isAnyStandaloneEnrollable,
+    promptText: standalonePromptText,
+  } = getStandaloneEventsPromptState(availableStandaloneEvents, t);
 
   const apiPastEvents =
     childDetail?.pastEvents?.edges
@@ -373,17 +360,19 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
                     <p className={styles.searchPromptText}>
                       {standalonePromptText}
                     </p>
-                    <LinkButton
-                      to={`${getPathname('/events')}?child=${encodeURIComponent(child.id)}`}
-                      variant="primary"
-                      theme={ButtonPresetTheme.Black}
-                      iconStart={<IconSearch aria-hidden="true" />}
-                      aria-label={t('profile.events.searchButtonAriaLabel', {
-                        name: childName,
-                      })}
-                    >
-                      {t('profile.events.searchButton')}
-                    </LinkButton>
+                    {isAnyStandaloneEnrollable && (
+                      <LinkButton
+                        to={`${getPathname('/events')}?child=${encodeURIComponent(child.id)}`}
+                        variant="primary"
+                        theme={ButtonPresetTheme.Black}
+                        iconStart={<IconSearch aria-hidden="true" />}
+                        aria-label={t('profile.events.searchButtonAriaLabel', {
+                          name: childName,
+                        })}
+                      >
+                        {t('profile.events.searchButton')}
+                      </LinkButton>
+                    )}
                   </div>
                 </div>
               )}

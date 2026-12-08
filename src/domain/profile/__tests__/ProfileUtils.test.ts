@@ -1,13 +1,16 @@
 import {
+  getStandaloneEventsPromptState,
   mergePastEventsWithEndedEnrolments,
   normalizeProfileChild,
   partitionProfileEnrolments,
 } from '../ProfileUtil';
 import {
+  EnrolmentDeniedReason,
   RelationshipTypeEnum,
   ChildByIdQuery,
   EventParticipantsPerInvite,
 } from '../../api/generatedTypes/graphql';
+import i18n from '../../../common/translation/i18n/i18nInit';
 import { fakeThemePath } from '../../../utils/eventMockDataUtils';
 import type { InternalOrTicketSystemEnrolment } from '../../child/types/ChildByIdQueryTypes';
 
@@ -239,6 +242,64 @@ describe('ProfileUtils', () => {
       expect(merged[0].occurrences?.edges?.[0]?.node?.time).toBe(
         '2026-10-04T09:00:00Z'
       );
+    });
+  });
+
+  describe('getStandaloneEventsPromptState', () => {
+    test('returns enrollable prompt when at least one event has no denial reason', () => {
+      const result = getStandaloneEventsPromptState(
+        [
+          {
+            enrolmentDeniedReason: EnrolmentDeniedReason.RegistrationNotOpen,
+            registrationOpensAt: '2099-06-01T07:00:00.000Z',
+          },
+          {
+            enrolmentDeniedReason: null,
+            registrationOpensAt: null,
+          },
+        ],
+        i18n.t
+      );
+
+      expect(result).toEqual({
+        isEnrollable: true,
+        promptText: 'Ilmoittautuminen kauden tapahtumiin on alkanut!',
+      });
+    });
+
+    test('returns registration opening notice when all events are RegistrationNotOpen', () => {
+      const result = getStandaloneEventsPromptState(
+        [
+          {
+            enrolmentDeniedReason: EnrolmentDeniedReason.RegistrationNotOpen,
+            registrationOpensAt: '2099-06-01T07:00:00.000Z',
+          },
+        ],
+        i18n.t
+      );
+
+      expect(result).toEqual({
+        isEnrollable: false,
+        promptText: 'Ilmoittautuminen alkaa 1.6.2099 klo 10:00',
+      });
+    });
+
+    test('returns yearly limit notice when all events are denied by yearly limit', () => {
+      const result = getStandaloneEventsPromptState(
+        [
+          {
+            enrolmentDeniedReason:
+              EnrolmentDeniedReason.YearlyEnrolmentLimitReached,
+            registrationOpensAt: null,
+          },
+        ],
+        i18n.t
+      );
+
+      expect(result).toEqual({
+        isEnrollable: false,
+        promptText: 'Vuosittainen ilmoittautumiskiintiö on täynnä.',
+      });
     });
   });
 });
