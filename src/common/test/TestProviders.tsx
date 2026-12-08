@@ -102,7 +102,7 @@ const TestProviders = (props: Props) => {
         <KukkuuHDSLoginProvider>
           <IdleTimer>
             <ProfileProvider>
-              <RHHCConfigProviderWithMockedApolloClient {...props}>
+              <RHHCConfigProviderWithMockedApolloClient>
                 <HelmetProvider>{content}</HelmetProvider>
               </RHHCConfigProviderWithMockedApolloClient>
             </ProfileProvider>
@@ -113,7 +113,9 @@ const TestProviders = (props: Props) => {
   );
 };
 
-function RHHCConfigProviderWithMockedApolloClient({ children }: Props) {
+function RHHCConfigProviderWithMockedApolloClient({
+  children,
+}: Readonly<{ children: ReactElement | ReactNode }>) {
   const cmsApolloClient = useApolloClient();
   return (
     <RHHCConfigProvider config={getRHHCConfig(cmsApolloClient)}>

@@ -28,13 +28,15 @@ export const getFilteredBreadcrumbs = (
   breadcrumbs: BreadcrumbListItem[],
   excludedPaths: string[] = getExcludedBreadcrumbPaths()
 ): BreadcrumbListItem[] => {
-  const normalizedExcluded = excludedPaths.map((p) => p.replace(/\/$/, ''));
+  const normalizedExcluded = new Set(
+    excludedPaths.map((p) => p.replace(/\/$/, ''))
+  );
   return breadcrumbs.filter((breadcrumb) => {
     if (!breadcrumb.path) {
       return true;
     }
     const cleanPath = breadcrumb.path.replace(/\/$/, '');
-    return !normalizedExcluded.includes(cleanPath);
+    return !normalizedExcluded.has(cleanPath);
   });
 };
 
@@ -90,7 +92,7 @@ export const getCmsBreadcrumbs = (
   const pageUriNorm = removeSurroundingSlashes(
     stripLocaleFromUri(page.uri ?? '')
   );
-  const lastBreadcrumb = filtered[filtered.length - 1];
+  const lastBreadcrumb = filtered.at(-1);
   const lastPathNorm = removeSurroundingSlashes(
     stripLocaleFromUri(lastBreadcrumb?.path ?? '')
   );
@@ -109,14 +111,16 @@ export const getCmsBreadcrumbs = (
   }
 
   if (middleBreadcrumbs && middleBreadcrumbs.length > 0) {
-    const existingPaths = items.map((i) =>
-      i.path ? removeSurroundingSlashes(stripLocaleFromUri(i.path)) : ''
+    const existingPaths = new Set(
+      items.map((i) =>
+        i.path ? removeSurroundingSlashes(stripLocaleFromUri(i.path)) : ''
+      )
     );
     const missingMiddle = middleBreadcrumbs.filter((m) => {
       const norm = m.path
         ? removeSurroundingSlashes(stripLocaleFromUri(m.path))
         : '';
-      return norm && !existingPaths.includes(norm);
+      return norm && !existingPaths.has(norm);
     });
     if (missingMiddle.length > 0 && items.length > 0) {
       items.splice(1, 0, ...missingMiddle);

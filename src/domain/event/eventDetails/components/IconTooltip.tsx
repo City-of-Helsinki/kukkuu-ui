@@ -103,10 +103,7 @@ export const IconTooltip: React.FC<IconTooltipProps> = ({
         onBlur={(e) => {
           isPointerDownRef.current = false;
           // If relatedTarget is within the wrapper (e.g. tooltip content), keep open
-          if (
-            wrapperRef.current &&
-            wrapperRef.current.contains(e.relatedTarget as Node)
-          ) {
+          if (wrapperRef.current?.contains(e.relatedTarget as Node)) {
             return;
           }
           openedByPointerRef.current = false;
