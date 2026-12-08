@@ -14,7 +14,7 @@ Without structured caching and loading states:
 - Heading and hero texts would abruptly swap from translation fallbacks to CMS content during reading.
 - Screen readers could encounter unannounced content mutations, violating WCAG 2.2 accessibility guidelines.
 
-Our architecture ensures **zero layout shifts, 0ms initial paints for repeat visits, motion-safe accessible skeleton states, and silent background cache revalidation**.
+Our architecture ensures **zero layout shifts, 0ms initial paints within the cache TTL, motion-safe accessible skeleton states on cold or expired loads, and fresh CMS content after TTL expiry**.
 
 ---
 
@@ -23,11 +23,8 @@ Our architecture ensures **zero layout shifts, 0ms initial paints for repeat vis
 ```mermaid
 flowchart TD
     A[App Startup] --> B{PersistedCacheState}
-    B -- Missing --> C[Cold Start: Empty Cache]
-    B -- Fresh <= 10m --> D[restoreSync: Instant Content in 0ms]
-    B -- Stale > 10m --> E[restoreSync: Instant Content in 0ms]
-    E --> F[Background Refetch Active Queries]
-    F -- Fresh CMS Data --> G[Immediate In-Place Re-render]
+    B -- "Missing or Expired (> 10m)" --> C[Purge localStorage & Reset Timestamp]
+    B -- "Fresh (<= 10m)" --> D[restoreSync: Instant Content in 0ms]
 
     C --> H[Queries in Flight: Accessible Skeletons with aria-busy]
     H --> I{CMS Result}
@@ -38,7 +35,7 @@ flowchart TD
 
 ---
 
-## 3. Persistent Cache & Stale-While-Revalidate (SWR)
+## 3. Persistent Cache & TTL Expiry
 
 ### Synchronous Cache Restoration (`restoreSync`)
 
@@ -46,23 +43,16 @@ Apollo Client's `InMemoryCache` is persisted to `localStorage` using `TimedApoll
 
 When the application boots:
 
-- `restoreSync()` reads and populates Apollo's cache **synchronously** before React mounts.
-- Returning visitors see complete, cached content on the very first paint (0ms), completely eliminating flashes and layout shifts.
+- If a fresh cache exists (within the 10-minute TTL), `restoreSync()` reads and populates Apollo's cache **synchronously** before React mounts so returning visitors see complete, cached content on the very first paint (0ms).
+- If the cache is missing or has expired (> 10 minutes), `localStorage` is cleared and the timestamp is reset so fresh CMS content is fetched using the accessible skeleton states.
 
 ### Cache States (`PersistedCacheState`)
 
 Cache freshness is evaluated via `getPersistedCacheState()`:
 
-1. **`PersistedCacheState.Missing`**: No cache or timestamp exists. The client performs a cold start.
-2. **`PersistedCacheState.Fresh`**: Cache age is within TTL (default: 10 minutes). Restored synchronously; no immediate refetch needed.
-3. **`PersistedCacheState.Stale`**: Cache age exceeds TTL. Restored synchronously in 0ms (no artificial purge, zero blinking), and scheduled for silent background revalidation.
-
-### Background Revalidation (`useCmsCacheRevalidation`)
-
-When a client is marked as `Stale`, `useCmsCacheRevalidation` (hooked in `PageLayout.tsx`) calls `revalidateStaleCmsCache(client)`.
-
-- Active queries are refetched over the network in the background.
-- When updated content arrives, Apollo updates its cache and React components update in place without re-triggering skeleton states.
+1. **`PersistedCacheState.Missing`**: No cache or timestamp exists. The client clears storage, writes a fresh timestamp, and performs a cold start.
+2. **`PersistedCacheState.Fresh`**: Cache age is within TTL (default: 10 minutes). Restored synchronously in 0ms; no immediate refetch needed.
+3. **`PersistedCacheState.Stale`**: Cache age exceeds TTL. Purged on boot with a fresh timestamp so returning visitors always receive updated CMS pages.
 
 ---
 

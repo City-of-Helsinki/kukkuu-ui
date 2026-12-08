@@ -73,6 +73,7 @@ export class TimedApolloCachePersistor {
   persistorLocalStorageKey: string;
   timePersistedLocalStorageKey: string;
   persistedCacheTimeToLiveMs: number;
+  readonly hasRestorableCache: boolean;
   persistor: SynchronousCachePersistor<NormalizedCacheObject>;
   private readonly logger: TimedApolloCachePersistorLogger;
 
@@ -114,16 +115,21 @@ export class TimedApolloCachePersistor {
     this.timePersistedLocalStorageKey =
       AppConfig.cmsApolloCachePersistedAtLocalStorageKey;
     this.persistedCacheTimeToLiveMs = persistedCacheTimeToLiveMs;
-    this.persistor = this.createApolloCachePersistor(cache);
+    const hasExpired = this.hasPersistedCacheExpired();
+    this.hasRestorableCache = !hasExpired;
+    this.persistor = this.createApolloCachePersistor(cache, hasExpired);
   }
 
   /**
    * @private
    * Creates and configures the Apollo CachePersistor instance.
-   * This method initializes storage timestamp if not present.
+   * Purges expired or missing localStorage cache and writes a fresh timestamp.
    */
-  private createApolloCachePersistor(cache: InMemoryCache) {
-    if (this.getPersistedCacheState() === PersistedCacheState.Missing) {
+  private createApolloCachePersistor(
+    cache: InMemoryCache,
+    hasExpired: boolean
+  ) {
+    if (hasExpired) {
       try {
         this.clearLocalStorage();
       } catch (e: unknown) {

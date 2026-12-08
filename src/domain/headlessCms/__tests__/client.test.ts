@@ -15,7 +15,6 @@ import AppConfig from '../../app/AppConfig';
 import {
   clearCmsClientCache,
   createCmsApolloClient,
-  revalidateStaleCmsCache,
   setupCmsLanguageChangeListener,
 } from '../client';
 import {
@@ -127,7 +126,7 @@ describe('Headless CMS Client', () => {
       expect(clearLocalStorageSpy).not.toHaveBeenCalled();
     });
 
-    it('does not clear the local storage when the persisted cache is stale (SWR preservation)', async () => {
+    it('clears the local storage on initialization when the persisted cache is expired (stale)', async () => {
       const getPersistedCacheStateSpy = vi
         .spyOn(TimedApolloCachePersistor.prototype, 'getPersistedCacheState')
         .mockReturnValue(PersistedCacheState.Stale);
@@ -142,11 +141,12 @@ describe('Headless CMS Client', () => {
           persistedCacheTimeToLiveMs: 10000,
         }
       );
-      expect(cachePersistor.getPersistedCacheState()).toBe(
-        PersistedCacheState.Stale
-      );
+      expect(cachePersistor.hasRestorableCache).toBe(false);
       expect(getPersistedCacheStateSpy).toHaveBeenCalled();
-      expect(clearLocalStorageSpy).not.toHaveBeenCalled();
+      expect(clearLocalStorageSpy).toHaveBeenCalledTimes(1);
+      expect(
+        localStorage.getItem(cachePersistor.timePersistedLocalStorageKey)
+      ).not.toBeNull();
     });
 
     it('persists the cache to localStorage', async () => {
@@ -276,24 +276,61 @@ describe('Headless CMS Client', () => {
       }
     );
 
-    it('revalidates stale CMS cache in background exactly once', async () => {
-      // Simulate stale cache by setting timestamp older than TTL
+    it('purges expired persisted CMS cache on boot and does not restore stale pages', async () => {
+      await client.query({
+        query: PageDocument,
+        variables: {
+          id: page!.id,
+          language: 'EN',
+        },
+        fetchPolicy: 'network-only',
+      });
+
+      const cachePersistor = new TimedApolloCachePersistor(
+        client.cache as InMemoryCache,
+        {
+          logLevel: LogLevel.WARN,
+          persistedCacheTimeToLiveMs: AppConfig.apolloPersistedCacheTimeToLiveMs,
+        }
+      );
+      await cachePersistor.persist();
+
+      // Simulate an expired persisted cache (older than TTL)
+      const expiredTimestamp = (
+        Date.now() -
+        AppConfig.apolloPersistedCacheTimeToLiveMs -
+        60_000
+      ).toString();
       localStorage.setItem(
         AppConfig.cmsApolloCachePersistedAtLocalStorageKey,
-        (Date.now() - 1000 * 60 * 20).toString()
+        expiredTimestamp
       );
-      const staleClient = createCmsApolloClient();
-      const refetchSpy = vi
-        .spyOn(staleClient, 'refetchQueries')
-        .mockResolvedValue([]);
 
-      revalidateStaleCmsCache(staleClient);
-      expect(refetchSpy).toHaveBeenCalledWith({ include: 'active' });
+      const freshClient = createCmsApolloClient();
 
-      // Second call should be a no-op
-      refetchSpy.mockClear();
-      revalidateStaleCmsCache(staleClient);
-      expect(refetchSpy).not.toHaveBeenCalled();
+      // Stale persisted payload was purged and timestamp was reset to now
+      expect(
+        localStorage.getItem(AppConfig.cmsApolloCacheLocalStorageKey)
+      ).toBeNull();
+      const updatedTimestamp = Number.parseInt(
+        localStorage.getItem(
+          AppConfig.cmsApolloCachePersistedAtLocalStorageKey
+        ) ?? '',
+        10
+      );
+      expect(updatedTimestamp).toBeGreaterThan(Number(expiredTimestamp));
+
+      // Cache does not contain the expired page
+      await expect(
+        freshClient.query({
+          query: PageDocument,
+          variables: {
+            id: page!.id,
+            language: 'EN',
+          },
+          fetchPolicy: 'cache-only',
+        })
+      ).resolves.toMatchObject({ data: {} });
     });
 
     it('triggers a deduplicated toast error when CMS query fails', async () => {
