@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@apollo/client';
 import { Notification, ButtonPresetTheme } from 'hds-react';
 import { ContentContainer } from '@city-of-helsinki/react-helsinki-headless-cms';
+import * as Sentry from '@sentry/browser';
 
 import Button from '../../../common/components/button/Button';
 import AnchorButton from '../../../common/components/button/AnchorButton';
@@ -72,6 +73,12 @@ export const EventTicketSystemSection: React.FC<
     fetchPolicy: 'network-only',
   });
 
+  useEffect(() => {
+    if (freePasswordsError) {
+      Sentry.captureException(freePasswordsError);
+    }
+  }, [freePasswordsError]);
+
   const [
     assignTicketSystemPassword,
     { loading: isAssigning, client: mutationClient },
@@ -98,12 +105,12 @@ export const EventTicketSystemSection: React.FC<
           )
         );
       } else {
+        Sentry.captureException(err);
         setAssignError(
-          err.message ||
-            t(
-              'eventRedirectPage.unexpectedError',
-              'Odottamaton virhe salasanan lunastamisessa.'
-            )
+          t(
+            'eventRedirectPage.unexpectedError',
+            'Odottamaton virhe salasanan lunastamisessa.'
+          )
         );
       }
     },
@@ -138,12 +145,6 @@ export const EventTicketSystemSection: React.FC<
       freePasswordsTicketSystem.hasAnyFreePasswords
   );
 
-  const registrationNotOpenText = getEnrolmentDeniedNotice({
-    t,
-    enrolmentDeniedReason: EnrolmentDeniedReason.RegistrationNotOpen,
-    registrationOpensAt: event.registrationOpensAt,
-  });
-
   const participantsText = event.participantsPerInvite
     ? t('externalTicketSystemEvent.participantsPerInviteText', {
         participantsPerInvite: t(
@@ -155,6 +156,10 @@ export const EventTicketSystemSection: React.FC<
   const renderPasswordAcquireActions = () => {
     if (isCheckingFreePasswords) {
       return <LoadingSpinner isLoading={true} />;
+    }
+
+    if (freePasswordsError) {
+      return null;
     }
 
     if (hasFreePasswords) {
@@ -204,8 +209,8 @@ export const EventTicketSystemSection: React.FC<
             <p className={styles.participantsText}>{participantsText}</p>
           )}
 
-          <div className={styles.actionsRow}>
-            {ticketSystemUrl ? (
+          {ticketSystemUrl && (
+            <div className={styles.actionsRow}>
               <AnchorButton
                 href={ticketSystemUrl}
                 variant="primary"
@@ -218,12 +223,8 @@ export const EventTicketSystemSection: React.FC<
                   'Jatka ulkoiseen lipunmyyntipalveluun'
                 )}
               </AnchorButton>
-            ) : (
-              <p className={styles.cardDescription}>
-                {registrationNotOpenText}
-              </p>
-            )}
-          </div>
+            </div>
+          )}
 
           <p className={styles.extraInfo}>
             {t(
@@ -324,7 +325,7 @@ export const EventTicketSystemSection: React.FC<
               )}
               label={t('common.error.title', 'Virhe')}
             >
-              {freePasswordsError.message}
+              {t('eventRedirectPage.unexpectedError')}
             </Notification>
           </div>
         )}
