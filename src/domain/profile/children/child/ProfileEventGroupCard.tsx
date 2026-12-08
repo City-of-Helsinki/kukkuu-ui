@@ -9,7 +9,6 @@ import {
 
 import LinkButton from '../../../../common/components/button/LinkButton';
 import useGetPathname from '../../../../common/route/utils/useGetPathname';
-import { EnrolmentDeniedReason } from '../../../api/generatedTypes/graphql';
 import {
   InternalOrTicketSystemEnrolment,
   UpcomingEventGroup,
@@ -45,15 +44,14 @@ const ProfileEventGroupCard: React.FC<ProfileEventGroupCardProps> = ({
   const hasGroupName = Boolean(eventGroup.name?.trim());
   const hasInvitationMessage = Boolean(eventGroup.invitationMessage?.trim());
 
-  const promptText =
-    eventGroup.enrolmentDeniedReason ===
-    EnrolmentDeniedReason.RegistrationNotOpen
-      ? getEnrolmentDeniedNotice({
-          t,
-          enrolmentDeniedReason: eventGroup.enrolmentDeniedReason,
-          registrationOpensAt: getEarliestRegistrationOpensAt(publishedEvents),
-        })
-      : t('profile.events.searchPrompt');
+  const isEnrolmentDenied = Boolean(eventGroup.enrolmentDeniedReason);
+  const promptText = eventGroup.enrolmentDeniedReason
+    ? getEnrolmentDeniedNotice({
+        t,
+        enrolmentDeniedReason: eventGroup.enrolmentDeniedReason,
+        registrationOpensAt: getEarliestRegistrationOpensAt(publishedEvents),
+      })
+    : t('profile.events.searchPrompt');
 
   return (
     <div
@@ -88,19 +86,23 @@ const ProfileEventGroupCard: React.FC<ProfileEventGroupCardProps> = ({
             <IconCalendarEvent size={IconSize.Large} />
           </div>
           <p className={styles.searchPromptText}>{promptText}</p>
-          <LinkButton
-            to={`${getPathname('/events')}?child=${encodeURIComponent(childId)}`}
-            variant="primary"
-            theme={ButtonPresetTheme.Black}
-            iconStart={<IconSearch aria-hidden="true" />}
-            aria-label={
-              childName
-                ? t('profile.events.searchButtonAriaLabel', { name: childName })
-                : undefined
-            }
-          >
-            {t('profile.events.searchButton')}
-          </LinkButton>
+          {!isEnrolmentDenied && (
+            <LinkButton
+              to={`${getPathname('/events')}?child=${encodeURIComponent(childId)}`}
+              variant="primary"
+              theme={ButtonPresetTheme.Black}
+              iconStart={<IconSearch aria-hidden="true" />}
+              aria-label={
+                childName
+                  ? t('profile.events.searchButtonAriaLabel', {
+                      name: childName,
+                    })
+                  : undefined
+              }
+            >
+              {t('profile.events.searchButton')}
+            </LinkButton>
+          )}
         </div>
       )}
     </div>
