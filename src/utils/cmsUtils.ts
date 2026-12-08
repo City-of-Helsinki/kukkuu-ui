@@ -252,11 +252,13 @@ export const getRoutedInternalHref = (
   }
   let uri = link;
   const origins = getInternalHrefOrigins();
-  for (const origin of origins) {
-    if (uri.includes(origin)) {
-      uri = uri.replace(origin, '');
-      break;
+  try {
+    const parsedUrl = new URL(uri);
+    if (origins.includes(parsedUrl.origin)) {
+      uri = `${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
     }
+  } catch {
+    // Relative URI — keep as-is
   }
   if (!uri.startsWith('/')) {
     return uri;
