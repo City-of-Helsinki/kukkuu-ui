@@ -1,12 +1,11 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 
 import { useChildThemePathNotice } from '../useChildThemePathNotice';
-import {
-  EventSearchUrlContext,
-  type EventSearchUrlContextType,
-} from '../../context/EventSearchUrlContext';
+import { EventSearchUrlContext } from '../../context/EventSearchUrlContext';
+import { DEFAULT_SEARCH_FILTERS } from '../../eventSearchUtils';
+import { createUrlContextValue } from './testUtils';
 
 describe('useChildThemePathNotice', () => {
   const themePath = { slug: 'rytmi', name: 'Rytmi' };
@@ -14,14 +13,14 @@ describe('useChildThemePathNotice', () => {
   const createWrapper = (activeChildId?: string, themePaths: string[] = []) => {
     return ({ children }: { children: React.ReactNode }) => (
       <EventSearchUrlContext.Provider
-        value={
-          {
-            activeChildId,
-            committedFilters: { themePaths },
-            hasChildren: Boolean(activeChildId),
-            commitSearchToUrl: vi.fn(),
-          } as unknown as EventSearchUrlContextType
-        }
+        value={createUrlContextValue({
+          activeChildId,
+          committedFilters: {
+            ...DEFAULT_SEARCH_FILTERS,
+            themePaths,
+          },
+          hasChildren: Boolean(activeChildId),
+        })}
       >
         {children}
       </EventSearchUrlContext.Provider>

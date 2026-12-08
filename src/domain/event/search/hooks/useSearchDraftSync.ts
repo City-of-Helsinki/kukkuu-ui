@@ -40,7 +40,7 @@ export type UseSearchDraftSyncResult = {
     value: EventSearchFilters[K]
   ) => void;
   commitDirectFilterChange: (nextFilters: EventSearchFilters) => void;
-  submitSearch: (e?: FormEvent) => void;
+  submitSearch: (e?: Pick<FormEvent, 'preventDefault'>) => void;
   clearAllFilters: () => void;
   applyThemePathFilter: (slug: string) => void;
 };
@@ -163,7 +163,7 @@ export const useSearchDraftSync = (): UseSearchDraftSyncResult => {
    * and updating the active filter badges.
    */
   const submitSearch = useCallback(
-    (e?: FormEvent) => {
+    (e?: Pick<FormEvent, 'preventDefault'>) => {
       e?.preventDefault();
       const targetChildId = draftChildId || activeChildId || '';
       commitSearchToUrl(draftChildId, draftFilters);
