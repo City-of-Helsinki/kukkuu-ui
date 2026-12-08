@@ -281,6 +281,7 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
       },
       refetchQueries: getEventOrEventGroupOccurrenceRefetchQueries({
         childId,
+        eventId: resolvedEventId || undefined,
         eventGroupId: resolvedEventGroupId,
       }),
       awaitRefetchQueries: true,

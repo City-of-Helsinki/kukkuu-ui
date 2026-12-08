@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 
 import { customRender as render } from '../../../../common/test/customRender';
 import UnenrolModal from '../UnenrolModal';
+import getEventOrEventGroupOccurrenceRefetchQueries from '../../getEventOrEventGroupOccurrenceRefetchQueries';
 import unenrolOccurrenceMutation from '../../mutations/unenrolOccurrenceMutation';
 import { testChildId } from '../../__mocks__/eventMocks';
 import { testOccurrenceId } from '../../__mocks__/occurrenceMocks';
@@ -25,7 +26,7 @@ vi.mock('../../api/client', () => ({ default: undefined }));
 vi.mock('../../../api/client', () => ({ default: undefined }));
 
 vi.mock('../../getEventOrEventGroupOccurrenceRefetchQueries', () => ({
-  default: () => [],
+  default: vi.fn(() => []),
 }));
 
 const mockRefetchProfile = vi.fn().mockResolvedValue(undefined);
@@ -143,6 +144,11 @@ describe('UnenrolModal', () => {
     expect(
       screen.getByRole('button', { name: 'Säilytä ilmoittautuminen' })
     ).toBeInTheDocument();
+    expect(getEventOrEventGroupOccurrenceRefetchQueries).toHaveBeenCalledWith({
+      childId: testChildId,
+      eventId: 'event-1',
+      eventGroupId: undefined,
+    });
   });
 
   it('renders extra children and extra adults when provided via props', () => {
