@@ -258,3 +258,12 @@
   font-size: var(--fontsize-body-m);
   margin: 0;
 }
+
+.errorContainer {
+  border-top: 1px solid var(--color-black-20);
+  padding: var(--spacing-l);
+}
+
+.errorActions {
+  margin-top: var(--spacing-m);
+}
