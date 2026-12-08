@@ -18,6 +18,7 @@ import {
   extractMenuItems,
   getIsMenuItemActive,
   getUserDisplayInfo,
+  type MenuItemWithChildren,
   prefetchCmsMenuItems,
   scheduleIdle,
 } from '../navigationUtils';
@@ -319,7 +320,7 @@ describe('extractMenuItems', () => {
   });
 
   it('extracts flat and nested menu items recursively with children and childItems.nodes', () => {
-    const items = [
+    const items: MenuItemWithChildren[] = [
       { id: '1', path: '/page-1' },
       {
         id: '2',
@@ -333,7 +334,7 @@ describe('extractMenuItems', () => {
           nodes: [{ id: '3-1', path: '/page-3-1' }],
         },
       },
-    ] as unknown as MenuItem[];
+    ];
 
     const extracted = extractMenuItems(items);
     expect(extracted.map((i) => i.id)).toEqual(['1', '2', '2-1', '3', '3-1']);
@@ -346,7 +347,7 @@ describe('prefetchCmsMenuItems', () => {
       query: vi.fn().mockResolvedValue({ data: null }),
     };
 
-    const items = [
+    const items: MenuItem[] = [
       { id: '1', path: '/pages/ajankohtaista/' },
       { id: '2', path: '/articles/uusin-juttu' },
       { id: '3', path: '/events' }, // App route, skip
@@ -358,7 +359,7 @@ describe('prefetchCmsMenuItems', () => {
       { id: '9', path: '/articles' }, // Article archive root, skip
       { id: '10', path: '/articles-info' }, // Top-level non-pages slug, skip
       { id: '11', path: '/pages/tietoa-meista' }, // Valid CMS page
-    ] as unknown as MenuItem[];
+    ];
 
     prefetchCmsMenuItems(items, 'fi', mockClient as never);
 
@@ -385,7 +386,7 @@ describe('prefetchCmsMenuItems', () => {
       query: vi.fn().mockRejectedValue(new Error('Network error')),
     };
 
-    const items = [{ id: '1', path: '/pages/ajankohtaista/' }] as unknown as MenuItem[];
+    const items: MenuItem[] = [{ id: '1', path: '/pages/ajankohtaista/' }];
 
     expect(() => {
       prefetchCmsMenuItems(items, 'fi', mockClient as never);

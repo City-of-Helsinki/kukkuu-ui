@@ -126,10 +126,7 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
     `/profile/child/${childId}/event/${event.id}`
   );
 
-  // Event group ID if available
-  const eventGroupId = event && 'eventGroup' in event
-    ? (event as unknown as { eventGroup?: { id: string } }).eventGroup?.id
-    : undefined;
+  const eventGroupId = event.eventGroup?.id;
 
   return (
     <Card

@@ -11,6 +11,10 @@ import { SUPPORT_LANGUAGES } from '../../../common/translation/TranslationConsta
 
 const supportedLocales = Object.values(SUPPORT_LANGUAGES) as string[];
 
+export type CmsLoaderArgs = {
+  request: Pick<LoaderFunctionArgs['request'], 'url'>;
+};
+
 /**
  * Route loader for headless CMS pages.
  *
@@ -19,7 +23,7 @@ const supportedLocales = Object.values(SUPPORT_LANGUAGES) as string[];
  * break client-side navigation.
  */
 export const cmsPageLoader = async (
-  { request }: LoaderFunctionArgs,
+  { request }: CmsLoaderArgs,
   _handlerCtx?: unknown,
   client: ApolloClient<NormalizedCacheObject> = defaultHeadlessCmsClient
 ) => {
@@ -46,7 +50,7 @@ export const cmsPageLoader = async (
  * when ArticlePage mounts. Catches any errors so prefetch failures never break client-side navigation.
  */
 export const cmsArticleLoader = async (
-  { request }: LoaderFunctionArgs,
+  { request }: CmsLoaderArgs,
   _handlerCtx?: unknown,
   client: ApolloClient<NormalizedCacheObject> = defaultHeadlessCmsClient
 ) => {

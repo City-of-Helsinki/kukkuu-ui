@@ -124,7 +124,7 @@ describe('useSearchDraftSync', () => {
     act(() => {
       result.current.submitSearch({
         preventDefault,
-      } as unknown as React.FormEvent);
+      });
     });
 
     expect(preventDefault).toHaveBeenCalledOnce();

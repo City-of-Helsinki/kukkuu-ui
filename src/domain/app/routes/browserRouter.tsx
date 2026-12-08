@@ -53,7 +53,7 @@ const supportedLocales = Object.values(SUPPORT_LANGUAGES) as string[];
 export const localeRedirectLoader = ({
   params,
   request,
-}: LoaderFunctionArgs) => {
+}: Pick<LoaderFunctionArgs, 'params' | 'request'>) => {
   const locale = params.locale;
   if (locale && supportedLocales.includes(locale)) {
     return null;
