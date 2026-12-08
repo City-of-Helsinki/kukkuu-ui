@@ -166,7 +166,7 @@ export const getIsMenuItemActive = (
   currentPathname: string,
   language = 'fi'
 ): boolean => {
-  if (!menuItem.path || !menuItem.path.trim()) {
+  if (!menuItem.path?.trim()) {
     return false;
   }
 

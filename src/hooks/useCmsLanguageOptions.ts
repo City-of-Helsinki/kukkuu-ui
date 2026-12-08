@@ -20,7 +20,7 @@ const mapCmsUriToAppUri = (uri?: string | null): string | null | undefined => {
   if (stripped === AppConfig.cmsSearchContextPath) {
     const escapedSearchPath = escapeRegExp(AppConfig.cmsSearchContextPath);
     return uri.replace(
-      new RegExp(`${escapedSearchPath}\\/?$`),
+      new RegExp(String.raw`${escapedSearchPath}\/?$`),
       '/events'
     );
   }
