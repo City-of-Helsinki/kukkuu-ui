@@ -2,7 +2,6 @@ import { HelmetProvider } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 
-import useCmsCacheRevalidation from '../../headlessCms/hooks/useCmsCacheRevalidation';
 import { stripLocaleFromUri } from '../../../utils/cmsUtils';
 import ResetFocus from '../../../common/components/resetFocus/ResetFocus';
 import Navigation from '../navigation/Navigation';
@@ -30,7 +29,6 @@ function PageLayout({
   hasOwnMainLandmark = false,
 }: PageLayoutProps) {
   const { t } = useTranslation();
-  useCmsCacheRevalidation();
   const { pathname } = useLocation();
 
   const isCookieConsentPage =

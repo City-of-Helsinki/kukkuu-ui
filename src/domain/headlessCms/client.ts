@@ -17,13 +17,7 @@ import {
   isConfiguredQueryPolicy,
   queryPolicies,
 } from './cache';
-import {
-  LogLevel,
-  PersistedCacheState,
-  TimedApolloCachePersistor,
-} from './persistor';
-
-const staleClients = new WeakSet<ApolloClient<NormalizedCacheObject>>();
+import { LogLevel, TimedApolloCachePersistor } from './persistor';
 
 const notifyCmsFailure = () => {
   toast.error(i18n.t('cms.error.failedToLoadContent'), {
@@ -66,11 +60,7 @@ export function createCmsApolloClient() {
     persistedCacheTimeToLiveMs: AppConfig.apolloPersistedCacheTimeToLiveMs,
   });
 
-  const cacheState = kukkuuApolloCachePersistor.getPersistedCacheState();
-  if (
-    cacheState === PersistedCacheState.Fresh ||
-    cacheState === PersistedCacheState.Stale
-  ) {
+  if (kukkuuApolloCachePersistor.hasRestorableCache) {
     kukkuuApolloCachePersistor.restoreSync();
   }
 
@@ -112,10 +102,6 @@ export function createCmsApolloClient() {
       },
     },
   });
-
-  if (cacheState === PersistedCacheState.Stale) {
-    staleClients.add(client);
-  }
 
   clientPersistors.set(client, kukkuuApolloCachePersistor);
 
@@ -197,21 +183,5 @@ export function setupCmsLanguageChangeListener(
 }
 
 setupCmsLanguageChangeListener(client);
-
-/**
- * Revalidates active CMS queries in the background if the client holds stale persisted cache.
- * Executes once per stale client instance, updating cache in-place without triggering skeletons.
- */
-export function revalidateStaleCmsCache(
-  targetClient: ApolloClient<NormalizedCacheObject> = client
-) {
-  if (staleClients.delete(targetClient)) {
-    if (!AppConfig.isAppInProductionMode) {
-      // eslint-disable-next-line no-console
-      console.info('Revalidating stale CMS cache in background.');
-    }
-    void targetClient.refetchQueries({ include: 'active' }).catch(() => {});
-  }
-}
 
 export default client;
