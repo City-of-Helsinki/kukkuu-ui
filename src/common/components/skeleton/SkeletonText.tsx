@@ -38,26 +38,29 @@ export const SkeletonText: React.FC<SkeletonTextProps> = ({
   lineHeight = '1.5rem',
   className,
   style,
-}) => (
-  <div
-    className={classNames(styles.skeletonText, className)}
-    style={style}
-    data-testid="skeleton-text"
-  >
-    <SkeletonLine
-      width={titleWidth}
-      height={titleHeight}
-      className={classNames(styles.skeletonTextTitle, titleClassName)}
-      style={titleStyle}
-    />
-    {Array.from({ length: lines }).map((_, index) => (
+}) => {
+  const descriptionLines = Array.from({ length: lines }, (_, idx) => ({
+    id: `skeleton-line-${idx + 1}`,
+    width: lineWidths[idx] ?? '100%',
+  }));
+
+  return (
+    <div
+      className={classNames(styles.skeletonText, className)}
+      style={style}
+      data-testid="skeleton-text"
+    >
       <SkeletonLine
-        key={index}
-        width={lineWidths[index] ?? '100%'}
-        height={lineHeight}
+        width={titleWidth}
+        height={titleHeight}
+        className={classNames(styles.skeletonTextTitle, titleClassName)}
+        style={titleStyle}
       />
-    ))}
-  </div>
-);
+      {descriptionLines.map((line) => (
+        <SkeletonLine key={line.id} width={line.width} height={lineHeight} />
+      ))}
+    </div>
+  );
+};
 
 export default SkeletonText;
