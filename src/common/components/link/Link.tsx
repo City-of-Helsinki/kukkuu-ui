@@ -23,20 +23,19 @@ export type LinkProps = Omit<
  * @param to - React Router location object.
  * @returns Combined destination string.
  */
+const ensurePrefix = (value: string | undefined, prefix: string): string => {
+  if (!value) {
+    return '';
+  }
+  return value.startsWith(prefix) ? value : `${prefix}${value}`;
+};
+
 const formatToTarget = (
   to: Exclude<RouterLinkProps['to'], string>
 ): string => {
   const pathname = to.pathname ?? '';
-  const search = to.search
-    ? to.search.startsWith('?')
-      ? to.search
-      : `?${to.search}`
-    : '';
-  const hash = to.hash
-    ? to.hash.startsWith('#')
-      ? to.hash
-      : `#${to.hash}`
-    : '';
+  const search = ensurePrefix(to.search, '?');
+  const hash = ensurePrefix(to.hash, '#');
   return `${pathname}${search}${hash}`;
 };
 

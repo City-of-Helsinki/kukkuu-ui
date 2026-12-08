@@ -40,6 +40,22 @@ export const OccurrenceAccordionHeading: React.FC<
   const { t } = useTranslation();
   const timeSeparator = t('common.dateTimeSeparator');
 
+  let upcomingStatusContent: React.ReactNode = null;
+  if (
+    status === OccurrenceStatus.Enrolled ||
+    status === OccurrenceStatus.Full
+  ) {
+    upcomingStatusContent = <OccurrenceStatusBadge status={status} />;
+  } else if (typeof remainingCapacity === 'number') {
+    upcomingStatusContent = (
+      <span className={styles.spotsText}>
+        {t('event.occurrencesTable.remainingSpotsLabel', {
+          count: remainingCapacity,
+        })}
+      </span>
+    );
+  }
+
   return (
     <span
       className={classNames(
@@ -71,16 +87,7 @@ export const OccurrenceAccordionHeading: React.FC<
         </>
       ) : (
         <span className={styles.statusLine}>
-          {status === OccurrenceStatus.Enrolled ||
-          status === OccurrenceStatus.Full ? (
-            <OccurrenceStatusBadge status={status} />
-          ) : typeof remainingCapacity === 'number' ? (
-            <span className={styles.spotsText}>
-              {t('event.occurrencesTable.remainingSpotsLabel', {
-                count: remainingCapacity,
-              })}
-            </span>
-          ) : null}
+          {upcomingStatusContent}
 
           <OccurrenceSpecialIcons
             accessibilities={accessibilities}

@@ -228,15 +228,17 @@ export const ChildEventsSearchView: React.FC<ChildEventsSearchViewProps> = ({
     (page && 'hero' in page && page.hero?.description?.trim()) ||
     page?.lead?.trim() ||
     '';
-  const searchDescription =
-    description !== undefined
-      ? description
-      : page !== null && page !== undefined
-        ? rawHeroDescription
-        : t(
-            'search.hero.description',
-            t('profile.common.message.serviceDescription')
-          );
+  let searchDescription: string;
+  if (description !== undefined) {
+    searchDescription = description;
+  } else if (page != null) {
+    searchDescription = rawHeroDescription;
+  } else {
+    searchDescription = t(
+      'search.hero.description',
+      t('profile.common.message.serviceDescription')
+    );
+  }
   const metaDescription = searchDescription
     ? getTextFromHtml(searchDescription).trim()
     : '';

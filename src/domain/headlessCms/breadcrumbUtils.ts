@@ -125,14 +125,13 @@ export const getCmsBreadcrumbs = (
 
   return items.map((item, index) => {
     const isLast = index === items.length - 1;
+    let resolvedPath: string | null = null;
+    if (!(isLast && disableLastLink) && item.path) {
+      resolvedPath = mapCmsBreadcrumbPath(item.path, locale);
+    }
     return {
       title: item.title ?? '',
-      path:
-        isLast && disableLastLink
-          ? null
-          : item.path
-            ? mapCmsBreadcrumbPath(item.path, locale)
-            : null,
+      path: resolvedPath,
     };
   });
 };
