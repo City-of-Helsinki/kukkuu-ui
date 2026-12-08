@@ -123,6 +123,22 @@ export function useEnrolOccurrenceMutation({
       onSuccess?.(data);
     },
     onError: (error) => {
+      const refetchEventQuery = () => {
+        mutationResult.client.refetchQueries({
+          include: [
+            {
+              query: eventQuery,
+              variables: {
+                id: eventId,
+                childId,
+              },
+            },
+          ] as unknown as Parameters<
+            typeof mutationResult.client.refetchQueries
+          >[0]['include'],
+        });
+      };
+
       if (
         containsError(
           error.graphQLErrors,
@@ -137,19 +153,7 @@ export function useEnrolOccurrenceMutation({
       } else if (
         containsError(error.graphQLErrors, GQLErrors.OCCURRENCE_IS_FULL_ERROR)
       ) {
-        mutationResult.client.refetchQueries({
-          include: [
-            {
-              query: eventQuery,
-              variables: {
-                id: eventId,
-                childId,
-              },
-            },
-          ] as unknown as Parameters<
-            typeof mutationResult.client.refetchQueries
-          >[0]['include'],
-        });
+        refetchEventQuery();
         onClose?.();
         toast.error(
           t(
@@ -171,6 +175,27 @@ export function useEnrolOccurrenceMutation({
             registrationOpensAt,
           })
         );
+      } else if (
+        containsError(
+          error.graphQLErrors,
+          GQLErrors.INELIGIBLE_OCCURRENCE_ENROLMENT
+        )
+      ) {
+        refetchEventQuery();
+        onClose?.();
+        toast.warning(t('enrollment.enroll.error.ineligible'));
+      } else if (
+        containsError(error.graphQLErrors, GQLErrors.PAST_OCCURRENCE_ERROR)
+      ) {
+        refetchEventQuery();
+        onClose?.();
+        toast.warning(t('enrollment.enroll.error.pastOccurrence'));
+      } else if (
+        containsError(error.graphQLErrors, GQLErrors.EVENT_NOT_PUBLISHED_ERROR)
+      ) {
+        refetchEventQuery();
+        onClose?.();
+        toast.warning(t('enrollment.enroll.error.eventNotPublished'));
       } else {
         // eslint-disable-next-line no-console
         console.error(error);

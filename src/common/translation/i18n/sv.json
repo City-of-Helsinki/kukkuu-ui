@@ -241,7 +241,10 @@
     "enroll": {
       "error": {
         "capacityHasChanged": "Eventens tillgängliga kapacitet har ändrats. Uppdatera din webbläsare.",
-        "childAlreadyJoined": "Detta barn har redan anmält sig till detta evenemang."
+        "childAlreadyJoined": "Detta barn har redan anmält sig till detta evenemang.",
+        "ineligible": "Barnet kan inte anmälas till detta evenemang.",
+        "pastOccurrence": "Evenemangstiden har redan passerat och det går inte längre att anmäla sig.",
+        "eventNotPublished": "Evenemanget är inte längre publicerat och det går inte att anmäla sig."
       }
     },
     "notificationSubscriptionModal": {
