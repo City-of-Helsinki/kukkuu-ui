@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
+import { ApolloClient, InMemoryCache } from '@apollo/client';
+import { MockLink } from '@apollo/client/testing';
 import {
+  ConfigProvider as RHHCConfigProvider,
   LanguageCodeFilterEnum,
   TemplateEnum,
+  useConfig,
 } from '@city-of-helsinki/react-helsinki-headless-cms';
 import {
   ArticleDocument,
@@ -303,6 +307,138 @@ describe('<ArticlePage />', () => {
 
     await waitFor(() => {
       expect(window.location.search).toContain('tags=999');
+    });
+  });
+
+  it('queries categories using RHHC useConfig().apolloClient instead of the outer ApolloProvider client', async () => {
+    window.history.pushState({}, '', '/fi/articles/artikkeli-erillisella-cms');
+
+    const article = fakeArticle({
+      id: 'post-tag-cms',
+      title: 'Artikkeli erillisellä CMS-clientilla',
+      slug: 'artikkeli-erillisella-cms',
+      uri: '/fi/artikkeli-erillisella-cms/',
+      categories: {
+        __typename: 'PostToCategoryConnection',
+        edges: [
+          {
+            __typename: 'PostToCategoryConnectionEdge',
+            node: {
+              id: 'cat-cms-only',
+              name: 'CMS-kategoria',
+              __typename: 'Category',
+            },
+          },
+        ],
+      },
+    });
+
+    const cmsClient = new ApolloClient({
+      cache: new InMemoryCache(),
+      link: new MockLink([
+        {
+          request: {
+            query: ArticleDocument,
+            variables: { id: '/fi/artikkeli-erillisella-cms' },
+          },
+          result: { data: { post: article } },
+        },
+        {
+          request: {
+            query: PageByTemplateDocument,
+            variables: { template: TemplateEnum.PostsPage, language: 'fi' },
+          },
+          result: { data: { pageByTemplate: null } },
+        },
+        {
+          request: {
+            query: CategoriesDocument,
+            variables: { first: 20, language: LanguageCodeFilterEnum.Fi },
+          },
+          result: {
+            data: {
+              categories: {
+                __typename: 'RootQueryToCategoryConnection',
+                nodes: [],
+              },
+            },
+          },
+        },
+        {
+          request: {
+            query: CategoriesDocument,
+            variables: {
+              first: 100,
+              search: 'cat-cms-only',
+              language: LanguageCodeFilterEnum.Fi,
+            },
+          },
+          result: {
+            data: {
+              categories: {
+                __typename: 'RootQueryToCategoryConnection',
+                nodes: [
+                  {
+                    id: 'cat-cms-only',
+                    databaseId: 777,
+                    name: 'CMS-kategoria',
+                    slug: 'cms-kategoria',
+                    uri: '/fi/kategoriat/cms-kategoria',
+                    translations: [],
+                    __typename: 'Category',
+                  },
+                ],
+              },
+            },
+          },
+        },
+        {
+          request: {
+            query: PostsDocument,
+            variables: {
+              first: 10,
+              search: '',
+              language: LanguageCodeFilterEnum.Fi,
+              categories: ['777'],
+            },
+          },
+          result: { data: { posts: fakePostsConnection([]) } },
+        },
+      ]),
+    });
+
+    const cmsQuerySpy = vi.spyOn(cmsClient, 'query');
+
+    const WithSeparateCmsClient = () => {
+      const baseConfig = useConfig();
+      return (
+        <RHHCConfigProvider config={{ ...baseConfig, apolloClient: cmsClient }}>
+          <ArticlePage />
+        </RHHCConfigProvider>
+      );
+    };
+
+    // Outer MockedProvider (Kukkuu API client) has NO CategoriesDocument mocks
+    render(<WithSeparateCmsClient />, []);
+
+    await waitFor(() => {
+      expect(screen.getByText('CMS-kategoria')).toBeInTheDocument();
+    });
+
+    screen.getByRole('button', { name: 'CMS-kategoria' }).click();
+
+    await waitFor(() => {
+      expect(cmsQuerySpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          query: CategoriesDocument,
+          variables: {
+            first: 100,
+            search: 'cat-cms-only',
+            language: LanguageCodeFilterEnum.Fi,
+          },
+        })
+      );
+      expect(window.location.search).toContain('tags=777');
     });
   });
 

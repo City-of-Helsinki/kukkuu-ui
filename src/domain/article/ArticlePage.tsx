@@ -1,10 +1,10 @@
-import { useApolloClient } from '@apollo/client';
 import {
   Collection,
   LanguageCodeFilterEnum,
   Page,
   PageContent,
   TemplateEnum,
+  useConfig,
 } from '@city-of-helsinki/react-helsinki-headless-cms';
 import {
   CategoriesDocument,
@@ -53,7 +53,7 @@ const languageToFilterEnumMap: Record<string, LanguageCodeFilterEnum> = {
  * SEO page metadata, and handles loading and error states.
  */
 const ArticlePage = () => {
-  const client = useApolloClient();
+  const { apolloClient: cmsClient } = useConfig();
   const location = useLocation();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
@@ -127,9 +127,9 @@ const ArticlePage = () => {
       (c) => c?.id?.toString() === tag || c?.name === tag
     );
 
-    if (!category) {
+    if (!category && cmsClient) {
       try {
-        const result = await client.query<
+        const result = await cmsClient.query<
           CategoriesQuery,
           CategoriesQueryVariables
         >({
