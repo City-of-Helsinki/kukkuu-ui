@@ -33,11 +33,14 @@ export const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({
   'data-testid': testId,
   ...restProps
 }) => {
-  const content = isLoading
-    ? skeleton
-    : typeof children === 'function'
-      ? children()
-      : children;
+  let content: React.ReactNode;
+  if (isLoading) {
+    content = skeleton;
+  } else if (typeof children === 'function') {
+    content = children();
+  } else {
+    content = children;
+  }
 
   if (!Component || Component === React.Fragment) {
     return <>{content}</>;
