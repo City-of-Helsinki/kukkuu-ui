@@ -510,7 +510,11 @@ function normalizeContextPath(path: string): string {
     return '/';
   }
   const withLeading = path.startsWith('/') ? path : `/${path}`;
-  const withoutTrailing = withLeading.replace(/\/+$/, '');
+  let end = withLeading.length;
+  while (end > 0 && withLeading[end - 1] === '/') {
+    end -= 1;
+  }
+  const withoutTrailing = withLeading.slice(0, end);
   return withoutTrailing === '' ? '/' : withoutTrailing;
 }
 
