@@ -58,7 +58,7 @@ const HomeCmsContent: React.FC<HomeCmsContentProps> = ({
   const {
     htmlSanitizer: { allowedUnsafeTags, trustedOrigins },
   } = useConfig();
-  const hasContent = Boolean(content && content.trim());
+  const hasContent = Boolean(content?.trim());
 
   if (!isLoading && !hasContent) {
     return null;

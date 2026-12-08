@@ -25,7 +25,7 @@ export const cmsPageLoader = async (
 ) => {
   try {
     const url = new URL(request.url);
-    const firstSegment = url.pathname.split('/').filter(Boolean)[0];
+    const firstSegment = url.pathname.split('/').find(Boolean);
     if (!firstSegment || !supportedLocales.includes(firstSegment)) {
       return null;
     }

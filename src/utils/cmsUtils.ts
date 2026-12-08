@@ -7,6 +7,8 @@ import {
 
 import AppConfig from '../domain/app/AppConfig';
 
+export type CmsPageOrArticle = PageType | ArticleType | null;
+
 /**
  * Strips language locale prefix (/fi, /sv, /en) from the beginning of a URI.
  *
@@ -97,7 +99,7 @@ export const unescapeDash = (str?: string | null): string => {
   if (!str) {
     return str ?? '';
   }
-  return str.replace(/&#x2d;/g, '-');
+  return str.replaceAll('&#x2d;', '-');
 };
 
 /**
@@ -107,7 +109,7 @@ export const unescapeDash = (str?: string | null): string => {
  * @returns Trimmed title string or empty string.
  */
 export const getCmsPageTitle = (
-  page?: PageType | ArticleType | null
+  page?: CmsPageOrArticle
 ): string => {
   if (!page) {
     return '';
@@ -126,7 +128,7 @@ export const getCmsPageTitle = (
  * @returns Plain-text description or empty string.
  */
 export const getCmsPageDescription = (
-  page?: PageType | ArticleType | null
+  page?: CmsPageOrArticle
 ): string => {
   if (!page) {
     return '';
@@ -151,7 +153,7 @@ export const getCmsPageDescription = (
  * @returns True if at least one collection module is present.
  */
 export const hasCmsCollections = (
-  page?: PageType | ArticleType | null
+  page?: CmsPageOrArticle
 ): boolean => {
   return Boolean(
     page?.modules?.some((m) =>
@@ -178,7 +180,7 @@ export const hasCmsCollections = (
  * @returns Image URL, alt text, and photographer name.
  */
 export const getCmsPageImage = (
-  page?: PageType | ArticleType | null
+  page?: CmsPageOrArticle
 ): {
   url: string;
   altText: string;
@@ -214,7 +216,7 @@ export const withCmsPagesContextPath = (uri: string): string => {
   if (isPrefixed) {
     return uri;
   }
-  const localeMatch = uri.match(/^\/(en|sv|fi)(?![a-z0-9])/i);
+  const localeMatch = /^\/(en|sv|fi)(?![a-z0-9])/i.exec(uri);
   const localePrefix = localeMatch ? localeMatch[0] : '';
   const normalizedSlug = stripped.startsWith('/') ? stripped : `/${stripped}`;
   return `${localePrefix}${contextPath}${normalizedSlug}`;

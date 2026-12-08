@@ -49,10 +49,7 @@ const HomeHero = ({
   const { login } = useOidcClient();
 
   const heroTitle = title || t('appName');
-  const heroDescription =
-    description !== undefined
-      ? description
-      : t('homePage.hero.descriptionText');
+  const heroDescription = description ?? t('homePage.hero.descriptionText');
   const imageUrl = image?.url || '/images/Culture_kids@2x.jpg';
   const imageAlt = image?.altText || '';
   const photographerName = image?.photographerName;
