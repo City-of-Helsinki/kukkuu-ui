@@ -124,18 +124,15 @@ export function useEnrolOccurrenceMutation({
     },
     onError: (error) => {
       const refetchEventQuery = () => {
-        mutationResult.client.refetchQueries({
-          include: [
-            {
-              query: eventQuery,
-              variables: {
-                id: eventId,
-                childId,
-              },
-            },
-          ] as unknown as Parameters<
-            typeof mutationResult.client.refetchQueries
-          >[0]['include'],
+        // Refetch with explicit variables so the cache is refreshed even when
+        // the event query is not currently mounted.
+        void mutationResult.client.query({
+          query: eventQuery,
+          variables: {
+            id: eventId,
+            childId,
+          },
+          fetchPolicy: 'network-only',
         });
       };
 
