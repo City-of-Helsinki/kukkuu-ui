@@ -37,26 +37,25 @@ loadErrorMessages();
 // but you can opt-out by setting `ariaHideApp={false}`."
 Modal.setAppElement(document.createElement('div'));
 
-class ResizeObserverMock {
+class ResizeObserverMock implements ResizeObserver {
   observe = vi.fn();
   unobserve = vi.fn();
   disconnect = vi.fn();
 }
 
-global.ResizeObserver = ResizeObserverMock as unknown as typeof ResizeObserver;
+global.ResizeObserver = ResizeObserverMock;
 
-class IntersectionObserverMock {
-  root = null;
-  rootMargin = '';
-  thresholds = [];
+class IntersectionObserverMock implements IntersectionObserver {
+  readonly root = null;
+  readonly rootMargin = '';
+  readonly thresholds: readonly number[] = [];
   observe = vi.fn();
   unobserve = vi.fn();
   disconnect = vi.fn();
-  takeRecords = vi.fn(() => []);
+  takeRecords = vi.fn((): IntersectionObserverEntry[] => []);
 }
 
-global.IntersectionObserver =
-  IntersectionObserverMock as unknown as typeof IntersectionObserver;
+global.IntersectionObserver = IntersectionObserverMock;
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const mockScrollTo = vi.fn((x?: number | ScrollToOptions, y?: number) => {});

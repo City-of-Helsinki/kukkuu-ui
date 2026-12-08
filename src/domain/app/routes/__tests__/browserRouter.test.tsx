@@ -1,4 +1,4 @@
-import { type LoaderFunctionArgs, matchRoutes } from 'react-router';
+import { matchRoutes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ArticleDocument,
@@ -37,7 +37,7 @@ describe('browserRouter loaders', () => {
       const request = new Request('https://kukkuu.fi/fi/pages/tietoa-meista');
       const result = await cmsPageLoader({
         request,
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(querySpy).toHaveBeenCalledTimes(1);
       expect(querySpy).toHaveBeenCalledWith({
@@ -56,7 +56,7 @@ describe('browserRouter loaders', () => {
       const request = new Request('https://kukkuu.fi/fi/pages/nonexistent');
       const result = await cmsPageLoader({
         request,
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(result).toBeNull();
     });
@@ -64,7 +64,7 @@ describe('browserRouter loaders', () => {
     it('returns null and does not throw when request.url is invalid', async () => {
       const result = await cmsPageLoader({
         request: { url: 'not-a-valid-url' },
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(result).toBeNull();
     });
@@ -77,7 +77,7 @@ describe('browserRouter loaders', () => {
       );
       const result = await cmsPageLoader({
         request,
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(querySpy).not.toHaveBeenCalled();
       expect(result).toBeNull();
@@ -89,7 +89,7 @@ describe('browserRouter loaders', () => {
       const response = localeRedirectLoader({
         params: { locale: 'events' },
         request: new Request('https://kukkuu.fi/events?child=child-1'),
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(response).toBeInstanceOf(Response);
       expect((response as Response).status).toBe(302);
@@ -102,7 +102,7 @@ describe('browserRouter loaders', () => {
       const response = localeRedirectLoader({
         params: { locale: 'fi' },
         request: new Request('https://kukkuu.fi/fi/events?child=child-1'),
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(response).toBeNull();
     });
@@ -113,7 +113,7 @@ describe('browserRouter loaders', () => {
         const response = localeRedirectLoader({
           params: {},
           request: new Request('https://kukkuu.fi/?child=child-1'),
-        } as unknown as LoaderFunctionArgs);
+        });
 
         expect(response).toBeInstanceOf(Response);
         expect((response as Response).status).toBe(302);
@@ -134,7 +134,7 @@ describe('browserRouter loaders', () => {
         const response = localeRedirectLoader({
           params: {},
           request: new Request('https://kukkuu.fi/'),
-        } as unknown as LoaderFunctionArgs);
+        });
 
         expect(response).toBeInstanceOf(Response);
         expect((response as Response).headers.get('X-Remix-Replace')).toBeNull();
@@ -150,7 +150,7 @@ describe('browserRouter loaders', () => {
         const initialLoadResponse = localeRedirectLoader({
           params: { locale: 'events' },
           request: new Request('https://kukkuu.fi/events?child=child-1'),
-        } as unknown as LoaderFunctionArgs);
+        });
 
         expect(initialLoadResponse).toBeInstanceOf(Response);
         expect(
@@ -163,7 +163,7 @@ describe('browserRouter loaders', () => {
         const inAppNavResponse = localeRedirectLoader({
           params: { locale: 'profile' },
           request: new Request('https://kukkuu.fi/profile/child/1'),
-        } as unknown as LoaderFunctionArgs);
+        });
 
         expect(inAppNavResponse).toBeInstanceOf(Response);
         expect(
@@ -211,7 +211,7 @@ describe('browserRouter loaders', () => {
       const request = new Request('https://kukkuu.fi/fi/articles/uusi-artikkeli');
       const result = await cmsArticleLoader({
         request,
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(querySpy).toHaveBeenCalledTimes(1);
       expect(querySpy).toHaveBeenCalledWith({
@@ -231,7 +231,7 @@ describe('browserRouter loaders', () => {
       const request = new Request('https://kukkuu.fi/fi/articles/uusi-artikkeli/');
       const result = await cmsArticleLoader({
         request,
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(querySpy).toHaveBeenCalledWith({
         query: ArticleDocument,
@@ -244,7 +244,7 @@ describe('browserRouter loaders', () => {
     it('returns null and does not throw when request.url is invalid', async () => {
       const result = await cmsArticleLoader({
         request: { url: 'not-a-valid-url' },
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(result).toBeNull();
     });
@@ -255,7 +255,7 @@ describe('browserRouter loaders', () => {
       const request = new Request('https://kukkuu.fi/fi/articles');
       const result = await cmsArticleLoader({
         request,
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(result).toBeNull();
       expect(querySpy).not.toHaveBeenCalled();
@@ -269,7 +269,7 @@ describe('browserRouter loaders', () => {
       const request = new Request('https://kukkuu.fi/fi/articles/virheellinen');
       const result = await cmsArticleLoader({
         request,
-      } as unknown as LoaderFunctionArgs);
+      });
 
       expect(result).toBeNull();
     });

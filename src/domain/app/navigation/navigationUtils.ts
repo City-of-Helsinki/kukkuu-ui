@@ -1,6 +1,5 @@
 import type { ApolloClient, NormalizedCacheObject } from '@apollo/client';
 import { Header, type LanguageOption } from 'hds-react';
-import { type LoaderFunctionArgs } from 'react-router';
 import {
   isNonEmptyLanguage,
   languageSorter,
@@ -223,44 +222,30 @@ export const scheduleIdle = (callback: () => void): (() => void) => {
   return () => clearTimeout(timeoutId);
 };
 
+export type MenuItemWithChildren = MenuItem & {
+  children?: (MenuItemWithChildren | null | undefined)[];
+  childItems?: {
+    nodes?: (MenuItemWithChildren | null | undefined)[];
+  } | null;
+};
+
 export const extractMenuItems = (
-  items?: (MenuItem | null | undefined)[]
-): MenuItem[] => {
+  items?: (MenuItemWithChildren | null | undefined)[]
+): MenuItemWithChildren[] => {
   if (!items) {
     return [];
   }
-  const result: MenuItem[] = [];
+  const result: MenuItemWithChildren[] = [];
   for (const item of items) {
     if (!item) {
       continue;
     }
     result.push(item);
-    const itemWithChildren = item as {
-      children?: unknown;
-      childItems?: { nodes?: unknown };
-    };
-    if (
-      'children' in itemWithChildren &&
-      Array.isArray(itemWithChildren.children)
-    ) {
-      result.push(
-        ...extractMenuItems(
-          itemWithChildren.children as (MenuItem | null | undefined)[]
-        )
-      );
+    if (Array.isArray(item.children)) {
+      result.push(...extractMenuItems(item.children));
     }
-    if (
-      'childItems' in itemWithChildren &&
-      itemWithChildren.childItems &&
-      typeof itemWithChildren.childItems === 'object' &&
-      'nodes' in itemWithChildren.childItems &&
-      Array.isArray(itemWithChildren.childItems.nodes)
-    ) {
-      result.push(
-        ...extractMenuItems(
-          itemWithChildren.childItems.nodes as (MenuItem | null | undefined)[]
-        )
-      );
+    if (Array.isArray(item.childItems?.nodes)) {
+      result.push(...extractMenuItems(item.childItems.nodes));
     }
   }
   return result;
@@ -271,7 +256,7 @@ export const extractMenuItems = (
  * Skips non-CMS routes and legacy top-level redirect slugs outside `/pages` and `/articles`.
  */
 export const prefetchCmsMenuItems = (
-  menuItems: (MenuItem | null | undefined)[],
+  menuItems: (MenuItemWithChildren | null | undefined)[],
   language: string,
   client?: ApolloClient<NormalizedCacheObject>
 ) => {
@@ -308,9 +293,7 @@ export const prefetchCmsMenuItems = (
 
     const loaderArgs = {
       request: new Request(new URL(routedPath, AppConfig.origin)),
-      params: {},
-      context: undefined,
-    } as unknown as LoaderFunctionArgs;
+    };
 
     if (isCmsArticlePath(routedPath)) {
       void cmsArticleLoader(loaderArgs, undefined, client);

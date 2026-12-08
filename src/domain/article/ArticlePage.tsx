@@ -1,5 +1,4 @@
 import {
-  Collection,
   LanguageCodeFilterEnum,
   Page,
   PageContent,
@@ -193,14 +192,7 @@ const ArticlePage = () => {
             page={article}
             breadcrumbs={undefined}
             onArticlesSearch={handleArticlesSearch}
-            collections={
-              hasCollections
-                ? undefined
-                : (() =>
-                    null as unknown as React.ReactElement<
-                      typeof Collection
-                    >[])
-            }
+            collections={hasCollections ? undefined : () => null}
           />
         </>
       }

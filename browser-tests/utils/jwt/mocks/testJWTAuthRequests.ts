@@ -13,6 +13,22 @@ import { generateTestJwt } from '../jwt';
 import { route as profileRoute } from '../../../pages/godchildrenProfilePage';
 import BrowserTestJWTConfig from '../config';
 
+const isOIDCOpenIdConfigurationResponse = (
+  data: unknown
+): data is OIDCOpenIdConfigurationResponseType => {
+  if (typeof data !== 'object' || data === null) {
+    return false;
+  }
+  const record = data as Record<string, unknown>;
+  return (
+    typeof record.issuer === 'string' &&
+    typeof record.authorization_endpoint === 'string' &&
+    typeof record.token_endpoint === 'string' &&
+    typeof record.userinfo_endpoint === 'string' &&
+    typeof record.end_session_endpoint === 'string'
+  );
+};
+
 export class AuthServiceRequestInterceptor extends RequestHook {
   user: OIDCUserProfileType;
   oidcConfigurationPromise: Promise<OIDCOpenIdConfigurationResponseType>;
@@ -57,16 +73,23 @@ export class AuthServiceRequestInterceptor extends RequestHook {
    * Fetch OIDC endpoints configuration from the `/.well-known/openid-configuration`.
    * @returns a promise of the OIDC endpoints configuration for auth, token and user info.
    */
-  async fetchOIDCEndpointsConfiguration() {
+  async fetchOIDCEndpointsConfiguration(): Promise<OIDCOpenIdConfigurationResponseType> {
     // eslint-disable-next-line no-console
     console.info(
       'Fetching fetchOIDCEndpointsConfiguration from ',
       BrowserTestJWTConfig.oidcConfigurationEndpoint
     );
-    return fetch(BrowserTestJWTConfig.oidcConfigurationEndpoint).then(
-      (response) =>
-        response.json() as unknown as OIDCOpenIdConfigurationResponseType
+    const response = await fetch(
+      BrowserTestJWTConfig.oidcConfigurationEndpoint
     );
+    const data: unknown = await response.json();
+    if (!isOIDCOpenIdConfigurationResponse(data)) {
+      throw new Error(
+        'Invalid OIDC discovery document received from ' +
+          BrowserTestJWTConfig.oidcConfigurationEndpoint
+      );
+    }
+    return data;
   }
 
   async onRequest(requestEvent): Promise<void> {
