@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GraphQLError } from 'graphql';
+import * as Sentry from '@sentry/browser';
 
 import { customRender as render } from '../../../../common/test/customRender';
 import EventTicketSystemSection from '../EventTicketSystemSection';
@@ -12,6 +13,10 @@ import {
 } from '../../../api/generatedTypes/graphql';
 import { eventExternalTicketSystemHasAnyFreePasswordsQuery } from '../../queries/eventQuery';
 import assignTicketSystemPasswordMutation from '../../mutations/assignTicketSystemPasswordMutation';
+
+vi.mock('@sentry/browser', () => ({
+  captureException: vi.fn(),
+}));
 
 vi.mock('../../getTicketSystemPasswordRefetchQueries', () => ({
   default: vi.fn(() => []),
@@ -197,6 +202,9 @@ describe('EventTicketSystemSection', () => {
         name: /Jatka ulkoiseen lipunmyyntipalveluun/i,
       })
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Ilmoittautuminen ei ole vielä alkanut/i)
+    ).not.toBeInTheDocument();
   });
 
   it('renders alert notification when enrolmentDeniedReason is set', () => {
@@ -258,5 +266,63 @@ describe('EventTicketSystemSection', () => {
       screen.getByRole('heading', { level: 3, name: 'Tapahtui virhe' })
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sulje' })).toBeInTheDocument();
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
+  it('shows translated unexpected error and captures to Sentry when claiming password fails unexpectedly', async () => {
+    vi.mocked(Sentry.captureException).mockClear();
+    const user = userEvent.setup();
+    const unexpectedErrorMock = {
+      request: {
+        query: assignTicketSystemPasswordMutation,
+        variables: {
+          input: {
+            eventId: 'event-1',
+            childId: 'child-1',
+            clientMutationId: null,
+          },
+        },
+      },
+      error: new Error('Response not successful: Received status code 500'),
+    };
+
+    render(
+      <EventTicketSystemSection event={mockEvent} childId="child-1" />,
+      [freePasswordsMock(true), unexpectedErrorMock]
+    );
+
+    const claimButton = await screen.findByRole('button', {
+      name: 'Kyllä, lunastan salasanan!',
+    });
+    await user.click(claimButton);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Odottamaton virhe');
+    expect(alert).not.toHaveTextContent('Received status code 500');
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows translated unexpected error, captures to Sentry, and hides no-passwords notice when freePasswords query fails', async () => {
+    vi.mocked(Sentry.captureException).mockClear();
+    const freePasswordsErrorMock = {
+      request: {
+        query: eventExternalTicketSystemHasAnyFreePasswordsQuery,
+        variables: { id: 'event-1' },
+      },
+      error: new Error('Response not successful: Received status code 500'),
+    };
+
+    render(
+      <EventTicketSystemSection event={mockEvent} childId="child-1" />,
+      [freePasswordsErrorMock]
+    );
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Odottamaton virhe');
+    expect(alert).not.toHaveTextContent('Received status code 500');
+    expect(
+      screen.queryByText('Valitettavasti salasanoja ei ole enää jäljellä')
+    ).not.toBeInTheDocument();
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
   });
 });
