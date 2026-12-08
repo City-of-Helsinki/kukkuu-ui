@@ -1,5 +1,9 @@
+import { ModuleItemTypeEnum } from '@city-of-helsinki/react-helsinki-headless-cms';
+
+import AppConfig from '../../domain/app/AppConfig';
 import {
   getArticleUriFromPathname,
+  getRoutedInternalHref,
   hasCmsCollections,
   isCmsArticlePath,
   isCmsPagePath,
@@ -156,5 +160,48 @@ describe('withCmsPagesContextPath', () => {
     );
     expect(withCmsPagesContextPath('/sv/om-oss')).toBe('/sv/pages/om-oss');
     expect(withCmsPagesContextPath('/about')).toBe('/pages/about');
+  });
+});
+
+describe('getRoutedInternalHref', () => {
+  const internalOrigin = new URL(AppConfig.origin).origin;
+  const cmsOrigin = new URL(AppConfig.cmsUri).origin;
+
+  it('returns # for empty or nullish links', () => {
+    expect(getRoutedInternalHref(null)).toBe('#');
+    expect(getRoutedInternalHref(undefined)).toBe('#');
+    expect(getRoutedInternalHref('')).toBe('#');
+  });
+
+  it('preserves external links that contain an internal origin in query params', () => {
+    const shareUrl = `https://www.facebook.com/sharer?u=${internalOrigin}/fi/tapahtuma`;
+    expect(getRoutedInternalHref(shareUrl)).toBe(shareUrl);
+  });
+
+  it('preserves look-alike external domains and non-http schemes', () => {
+    const evilUrl = `${internalOrigin}.evil.com/fi/tietoa-meista`;
+    expect(getRoutedInternalHref(evilUrl)).toBe(evilUrl);
+    expect(getRoutedInternalHref('mailto:test@hel.fi')).toBe('mailto:test@hel.fi');
+  });
+
+  it('strips matching internal origins while preserving path, query, and hash', () => {
+    expect(
+      getRoutedInternalHref(`${internalOrigin}/fi/tietoa-meista?foo=bar#top`)
+    ).toBe('/fi/tietoa-meista?foo=bar#top');
+    expect(getRoutedInternalHref(`${cmsOrigin}/sv/search`)).toBe('/sv/events');
+    expect(getRoutedInternalHref(`${cmsOrigin}/en/profile`)).toBe('/en/profile');
+    expect(
+      getRoutedInternalHref(
+        `${cmsOrigin}/fi/uutinen`,
+        ModuleItemTypeEnum.Article
+      )
+    ).toBe('/fi/articles/uutinen');
+  });
+
+  it('routes relative URIs accurately', () => {
+    expect(getRoutedInternalHref('/tietoa-meista', undefined, 'sv')).toBe(
+      '/sv/tietoa-meista'
+    );
+    expect(getRoutedInternalHref('/fi/events')).toBe('/fi/events');
   });
 });
