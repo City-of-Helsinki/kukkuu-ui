@@ -292,7 +292,7 @@ export const getRoutedInternalHref = (
     const rawSlug = strippedUri.startsWith(`${articlesPrefix}/`)
       ? strippedUri.slice(articlesPrefix.length)
       : strippedUri;
-    const articleSlug = rawSlug.replace(/^\/+|\/+$/g, '');
+    const articleSlug = trimSlashes(rawSlug);
     return articleSlug
       ? `/${targetLocale}${articlesPrefix}/${articleSlug}`
       : `/${targetLocale}${articlesPrefix}`;
@@ -345,9 +345,7 @@ export const getArticleUriFromPathname = (pathname: string): string => {
     (strippedLocale === articlesPrefix ||
       strippedLocale.startsWith(`${articlesPrefix}/`))
   ) {
-    const slug = strippedLocale
-      .slice(articlesPrefix.length)
-      .replace(/^\/+|\/+$/g, '');
+    const slug = trimSlashes(strippedLocale.slice(articlesPrefix.length));
     if (!slug) {
       return '';
     }

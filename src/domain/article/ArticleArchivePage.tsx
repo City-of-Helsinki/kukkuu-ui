@@ -189,7 +189,7 @@ const ArticleArchivePage = () => {
             createCard={ArticleCard}
             hasMore={hasMoreToLoad}
             onLoadMore={() => {
-              fetchMoreArticles();
+              void fetchMoreArticles();
             }}
             onSearch={(freeSearch, tags) => {
               const nextParams = new URLSearchParams();
