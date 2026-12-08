@@ -78,8 +78,8 @@ export const OccurrenceSpecialIcons: React.FC<OccurrenceSpecialIconsProps> = ({
           icon={<IconUniversalAccess size={iconSize} />}
         >
           <ul className={styles.accessibilityList}>
-            {accessibilities.map((item, index) => (
-              <li key={index}>{item}</li>
+            {accessibilities.map((item) => (
+              <li key={item}>{item}</li>
             ))}
           </ul>
         </IconTooltip>
