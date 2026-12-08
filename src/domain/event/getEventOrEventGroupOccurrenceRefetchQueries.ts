@@ -1,10 +1,14 @@
+import type { InternalRefetchQueriesInclude } from '@apollo/client';
+
 import profileQuery from '../profile/queries/ProfileQuery';
 import { childByIdQuery } from '../child/queries/ChildQueries';
+import eventQuery from './queries/eventQuery';
 import eventGroupQuery from '../eventGroup/queries/eventGroupQuery';
 import { ChildEnrolmentCountDocument } from '../api/generatedTypes/graphql';
 
 type Config = {
   childId: string;
+  eventId?: string;
   eventGroupId?: string;
 };
 
@@ -14,9 +18,10 @@ type Config = {
  */
 export default function getEventOrEventGroupOccurrenceRefetchQueries({
   childId,
+  eventId,
   eventGroupId,
-}: Config) {
-  const sharedQueries = [
+}: Config): InternalRefetchQueriesInclude {
+  const queries: InternalRefetchQueriesInclude = [
     { query: profileQuery },
     {
       query: childByIdQuery,
@@ -28,18 +33,25 @@ export default function getEventOrEventGroupOccurrenceRefetchQueries({
     'eventsSearchQuery',
   ];
 
-  if (!eventGroupId) {
-    return sharedQueries;
+  if (eventId) {
+    queries.push({
+      query: eventQuery,
+      variables: {
+        id: eventId,
+        childId,
+      },
+    });
   }
 
-  return [
-    ...sharedQueries,
-    {
+  if (eventGroupId) {
+    queries.push({
       query: eventGroupQuery,
       variables: {
         id: eventGroupId,
-        childId: childId,
+        childId,
       },
-    },
-  ];
+    });
+  }
+
+  return queries;
 }
