@@ -19,6 +19,11 @@ export type InvitationLetterModalProps = {
   eventGroup: InvitationLetterEventGroup | null;
 };
 
+type KeyedInvitationLine = {
+  key: string;
+  text: string;
+};
+
 type ParsedInvitationContent =
   | {
       heading: null;
@@ -28,8 +33,17 @@ type ParsedInvitationContent =
   | {
       heading: string | null;
       bodyHtml: null;
-      bodyLines: string[];
+      bodyLines: KeyedInvitationLine[];
     };
+
+const toKeyedLines = (lines: string[]): KeyedInvitationLine[] => {
+  const counts = new Map<string, number>();
+  return lines.map((text) => {
+    const nextCount = (counts.get(text) ?? 0) + 1;
+    counts.set(text, nextCount);
+    return { key: `${text}-${nextCount}`, text };
+  });
+};
 
 const parseInvitationContent = (
   rawMessage: string
@@ -47,7 +61,7 @@ const parseInvitationContent = (
     return {
       heading: null,
       bodyHtml: null,
-      bodyLines: lines,
+      bodyLines: toKeyedLines(lines),
     };
   }
 
@@ -55,7 +69,7 @@ const parseInvitationContent = (
   return {
     heading: firstLine,
     bodyHtml: null,
-    bodyLines: restLines,
+    bodyLines: toKeyedLines(restLines),
   };
 };
 
@@ -104,7 +118,7 @@ const InvitationLetterModal: React.FC<InvitationLetterModalProps> = ({
             {bodyHtml !== null ? (
               <HtmlToReact>{bodyHtml}</HtmlToReact>
             ) : (
-              bodyLines.map((line, index) => <p key={index}>{line}</p>)
+              bodyLines.map((line) => <p key={line.key}>{line.text}</p>)
             )}
           </article>
         </div>
