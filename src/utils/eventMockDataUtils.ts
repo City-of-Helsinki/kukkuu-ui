@@ -254,76 +254,68 @@ export const fakeAvailableEvent = (
 export const fakeOccurrenceNode = (
   overrides?: Partial<OccurrenceNode>
 ): OccurrenceNode => {
-  return mergeWith(
-    {
-      __typename: 'OccurrenceNode',
+  const defaultOccurrence: OccurrenceNode = {
+    __typename: 'OccurrenceNode',
+    id: faker.string.uuid(),
+    time: faker.date.future().toISOString(),
+    remainingCapacity: faker.number.int({ min: 1, max: 20 }),
+    languages: [
+      { __typename: 'LanguageNode', alpha3Code: 'fin', name: 'suomi' },
+    ],
+    accessibilities: [],
+    ticketSystem: null,
+    childHasFreeSpotNotificationSubscription: false,
+    event: {
+      __typename: 'EventNode',
       id: faker.string.uuid(),
-      time: faker.date.future().toISOString(),
-      remainingCapacity: faker.number.int({ min: 1, max: 20 }),
-      languages: [
-        { __typename: 'LanguageNode', alpha3Code: 'fin', name: 'suomi' },
-      ],
-      accessibilities: [],
-      ticketSystem: null,
-      childHasFreeSpotNotificationSubscription: false,
-      event: {
-        __typename: 'EventNode',
-        id: faker.string.uuid(),
-        name: faker.lorem.words(3),
-        duration: 60,
-        registrationOpensAt: null,
-      },
-      venue: {
-        __typename: 'VenueNode',
-        id: faker.string.uuid(),
-        name: faker.company.name(),
-        address: faker.location.streetAddress(),
-        postalCode: faker.location.zipCode(),
-        city: 'Helsinki',
-        description: faker.lorem.sentence(),
-        accessibilityInfo: null,
-        arrivalInstructions: null,
-        wcAndFacilities: null,
-        wwwUrl: null,
-      },
-    } as unknown as OccurrenceNode,
-    overrides,
-    replaceArrayCustomizer
-  );
+      name: faker.lorem.words(3),
+      duration: 60,
+    },
+    venue: {
+      __typename: 'VenueNode',
+      id: faker.string.uuid(),
+      name: faker.company.name(),
+      address: faker.location.streetAddress(),
+      description: faker.lorem.sentence(),
+      accessibilityInfo: null,
+      arrivalInstructions: null,
+      wcAndFacilities: null,
+      wwwUrl: null,
+    },
+  };
+  return mergeWith(defaultOccurrence, overrides, replaceArrayCustomizer);
 };
 
 export const fakeEventNode = (
   overrides?: Partial<EventQueryEventNode>
 ): EventQueryEventNode => {
   const occ = fakeOccurrenceNode();
-  return mergeWith(
-    {
-      __typename: 'EventNode',
-      id: faker.string.uuid(),
-      name: faker.lorem.words(3),
-      description: faker.lorem.paragraph(),
-      shortDescription: faker.lorem.sentence(),
-      image: faker.image.url(),
-      imageAltText: faker.lorem.words(2),
-      participantsPerInvite: EventParticipantsPerInvite.ChildAndGuardian,
-      duration: 60,
-      capacityPerOccurrence: 20,
-      enrolmentDeniedReason: null,
-      registrationOpensAt: null,
-      eventGroup: null,
-      ticketSystem: null,
-      occurrences: {
-        __typename: 'OccurrenceNodeConnection',
-        edges: [{ __typename: 'OccurrenceNodeEdge', node: occ }],
-      },
-      allOccurrences: {
-        __typename: 'OccurrenceNodeConnection',
-        edges: [{ __typename: 'OccurrenceNodeEdge', node: occ }],
-      },
-    } as unknown as EventQueryEventNode,
-    overrides,
-    replaceArrayCustomizer
-  );
+  const defaultEvent: EventQueryEventNode = {
+    __typename: 'EventNode',
+    id: faker.string.uuid(),
+    name: faker.lorem.words(3),
+    description: faker.lorem.paragraph(),
+    shortDescription: faker.lorem.sentence(),
+    image: faker.image.url(),
+    imageAltText: faker.lorem.words(2),
+    participantsPerInvite: EventParticipantsPerInvite.ChildAndGuardian,
+    duration: 60,
+    capacityPerOccurrence: 20,
+    enrolmentDeniedReason: null,
+    registrationOpensAt: null,
+    themePaths: [],
+    eventGroup: null,
+    ticketSystem: null,
+    occurrences: {
+      __typename: 'OccurrenceNodeConnection',
+      edges: [{ __typename: 'OccurrenceNodeEdge', node: occ }],
+    },
+    allOccurrences: {
+      __typename: 'OccurrenceNodeConnection',
+      edges: [{ __typename: 'OccurrenceNodeEdge', node: occ }],
+    },
+  };
+  return mergeWith(defaultEvent, overrides, replaceArrayCustomizer);
 };
 
 export const fakeProfile = (

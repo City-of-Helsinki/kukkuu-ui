@@ -15,7 +15,7 @@ import type { EventsSearchQuery } from '../../types/EventsSearchTypes';
  * @returns The resolved child name or an empty string if unresolved.
  */
 export const useActiveChildName = (
-  searchChild?: EventsSearchQuery['child'] | null
+  searchChild?: Pick<NonNullable<EventsSearchQuery['child']>, 'name'> | null
 ): string => {
   const profileContext = React.useContext(ProfileContext);
   const urlContext = React.useContext(EventSearchUrlContext);

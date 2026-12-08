@@ -86,7 +86,8 @@ const ArticleArchivePage = () => {
   const archiveDescription =
     page !== null && page !== undefined ? getCmsPageDescription(page) : '';
 
-  const fallbackPage = {
+  const fallbackPage: PageType = {
+    id: 'article-archive-fallback',
     title: archiveTitle,
     hero: {
       title: archiveTitle,
@@ -176,7 +177,7 @@ const ArticleArchivePage = () => {
           />
           <SearchPageContent
             breadcrumbs={undefined}
-            page={page ?? (fallbackPage as unknown as PageType)}
+            page={page ?? fallbackPage}
             isLoading={isLoading || isLoadingMore}
             noResults={!isLoading && !postsError && articles.length === 0}
             items={!isLoading ? articles : []}

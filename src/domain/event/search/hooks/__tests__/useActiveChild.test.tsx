@@ -5,9 +5,13 @@ import { renderHook } from '@testing-library/react';
 import { useActiveChild } from '../useActiveChild';
 import {
   ProfileContext,
-  type ProfileContextType,
   type ProfileType,
 } from '../../../../profile/ProfileContext';
+import {
+  createMockProfile,
+  createMockProfileChild,
+  createProfileContextValue,
+} from './testUtils';
 
 let mockRouteParams: { childId?: string } = {};
 let mockSearchParams = new URLSearchParams();
@@ -24,40 +28,37 @@ vi.mock('react-router', async () => {
 });
 
 describe('useActiveChild', () => {
-  const mockChild1 = {
+  const mockChild1 = createMockProfileChild({
     id: 'child-1',
     name: 'Malla Mallikas',
     birthyear: 2020,
-  };
-  const mockChild2 = {
+  });
+  const mockChild2 = createMockProfileChild({
     id: 'child-2',
     name: 'Oona Mallikas',
     birthyear: 2022,
-  };
+  });
 
-  const mockProfileWithChildren = {
+  const mockProfileWithChildren = createMockProfile({
     id: 'p-1',
     firstName: 'Huoltaja',
     children: {
-      edges: [
-        { node: mockChild1 },
-        { node: mockChild2 },
-      ],
+      edges: [{ node: mockChild1 }, { node: mockChild2 }],
     },
-  } as unknown as ProfileType;
+  });
 
-  const mockProfileNoChildren = {
+  const mockProfileNoChildren = createMockProfile({
     id: 'p-2',
     firstName: 'Huoltaja Lapseton',
     children: {
       edges: [],
     },
-  } as unknown as ProfileType;
+  });
 
   const createWrapper = (profile?: ProfileType | null) => {
     return ({ children }: { children: React.ReactNode }) => (
       <ProfileContext.Provider
-        value={{ profile: profile ?? null } as unknown as ProfileContextType}
+        value={createProfileContextValue({ profile: profile ?? null })}
       >
         {children}
       </ProfileContext.Provider>

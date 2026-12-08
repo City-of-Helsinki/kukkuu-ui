@@ -1,5 +1,4 @@
 import {
-  Collection,
   Page,
   PageContent,
   PageType,
@@ -114,14 +113,7 @@ const HeadlessCmsPage = () => {
           <PageContent
             page={enhancedPage}
             breadcrumbs={undefined}
-            collections={
-              hasCollections
-                ? undefined
-                : (() =>
-                    null as unknown as React.ReactElement<
-                      typeof Collection
-                    >[])
-            }
+            collections={hasCollections ? undefined : () => null}
           />
         </>
       }

@@ -5,23 +5,35 @@ import { renderHook } from '@testing-library/react';
 import { useActiveChildName } from '../useActiveChildName';
 import {
   ProfileContext,
-  type ProfileContextType,
   type ProfileType,
 } from '../../../../profile/ProfileContext';
+import { EventSearchUrlContext } from '../../context/EventSearchUrlContext';
 import {
-  EventSearchUrlContext,
-  type EventSearchUrlContextType,
-} from '../../context/EventSearchUrlContext';
+  createMockProfile,
+  createMockProfileChild,
+  createProfileContextValue,
+  createUrlContextValue,
+} from './testUtils';
 
 describe('useActiveChildName', () => {
-  const mockProfile = {
+  const mockProfile = createMockProfile({
     children: {
       edges: [
-        { node: { id: 'child-1', name: 'Profile Name' } },
-        { node: { id: 'child-2', name: 'Second Child' } },
+        {
+          node: createMockProfileChild({
+            id: 'child-1',
+            name: 'Profile Name',
+          }),
+        },
+        {
+          node: createMockProfileChild({
+            id: 'child-2',
+            name: 'Second Child',
+          }),
+        },
       ],
     },
-  } as unknown as ProfileType;
+  });
 
   const createWrapper = (
     profile?: ProfileType | null,
@@ -29,12 +41,10 @@ describe('useActiveChildName', () => {
   ) => {
     return ({ children }: { children: React.ReactNode }) => (
       <ProfileContext.Provider
-        value={{ profile: profile ?? null } as unknown as ProfileContextType}
+        value={createProfileContextValue({ profile: profile ?? null })}
       >
         <EventSearchUrlContext.Provider
-          value={
-            { activeChildId } as unknown as EventSearchUrlContextType
-          }
+          value={createUrlContextValue({ activeChildId })}
         >
           {children}
         </EventSearchUrlContext.Provider>
@@ -44,7 +54,7 @@ describe('useActiveChildName', () => {
 
   it('prioritizes name from the search child node', () => {
     const { result } = renderHook(
-      () => useActiveChildName({ name: 'Search Query Name' } as any),
+      () => useActiveChildName({ name: 'Search Query Name' }),
       { wrapper: createWrapper(mockProfile, 'child-1') }
     );
     expect(result.current).toBe('Search Query Name');
