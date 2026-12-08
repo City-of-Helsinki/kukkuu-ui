@@ -291,6 +291,173 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
     return name;
   };
 
+  let accordionContent: React.ReactNode;
+  if (isChildLoading && !childDetail) {
+    accordionContent = <ProfileChildSkeleton />;
+  } else if (childError && !childDetail) {
+    accordionContent = (
+      <div role="alert" className={styles.errorContainer}>
+        <Notification
+          type="error"
+          headingLevel={4}
+          notificationAriaLabel={t('consent.texts.ui.notificationAriaLabel')}
+          label={t('common.error.title')}
+        >
+          <p>{t('api.errorMessage')}</p>
+          <div className={styles.errorActions}>
+            <Button
+              variant="secondary"
+              theme={ButtonPresetTheme.Black}
+              onClick={handleRetryChild}
+            >
+              {t('search.error.retryButton')}
+            </Button>
+          </div>
+        </Notification>
+      </div>
+    );
+  } else {
+    accordionContent = (
+      <div className={styles.childCardContent}>
+        {/* Left Column: Identity */}
+        <div className={styles.leftColumn}>
+          <Icon
+            src={publicSvgIconPaths['childFaceHappy']}
+            alt=""
+            className={styles.avatar}
+          />
+          <p className={styles.childName}>{childName}</p>
+          <p className={styles.age}>
+            {t('search.hero.childAge', { age: childAge })}
+          </p>
+          <p className={styles.themePath}>
+            {t('profile.child.themePath', {
+              themePath: child.themePath?.name || '–',
+            })}
+          </p>
+          <EditDetailsButton
+            onClick={() => setIsEditModalOpen(true)}
+            ariaLabel={t('profile.child.edit.ariaLabel', { name: childName })}
+            label={t('profile.child.edit.buttonText')}
+          />
+        </div>
+
+        {/* Right Column: Events */}
+        <div className={styles.rightColumn}>
+          {/* Future Events */}
+          <div className={styles.futureEventsSection}>
+            <h4 className={styles.sectionHeading}>
+              {t('profile.events.future.heading')}
+            </h4>
+
+            {standaloneFutureEnrolments.length > 0 && (
+              <div className={styles.enrolledList}>
+                {standaloneFutureEnrolments.map((enrolment) => (
+                  <ProfileEnrolledEventCard
+                    key={enrolment.id}
+                    childId={child.id}
+                    enrolment={enrolment}
+                  />
+                ))}
+              </div>
+            )}
+
+            {publishedEventGroupsWithEvents.map((eventGroup) => (
+              <ProfileEventGroupCard
+                key={eventGroup.id}
+                childId={child.id}
+                childName={childName}
+                eventGroup={eventGroup}
+                groupEnrolments={getGroupEnrolments(eventGroup)}
+                publishedEvents={getPublishedGroupEvents(eventGroup)}
+                onReadInvitationLetter={setInvitationLetterEventGroup}
+              />
+            ))}
+
+            {availableStandaloneEvents.length > 0 && (
+              <div
+                className={styles.searchPromptCard}
+                data-testid="standalone-events-box"
+              >
+                <div className={styles.searchPromptDashedBox}>
+                  <div className={styles.searchPromptIcon} aria-hidden="true">
+                    <IconCalendarEvent size={IconSize.Large} />
+                  </div>
+                  <p className={styles.searchPromptText}>
+                    {standalonePromptText}
+                  </p>
+                  {isAnyStandaloneEnrollable && (
+                    <LinkButton
+                      to={`${getPathname('/events')}?child=${encodeURIComponent(child.id)}`}
+                      variant="primary"
+                      theme={ButtonPresetTheme.Black}
+                      iconStart={<IconSearch aria-hidden="true" />}
+                      aria-label={t('profile.events.searchButtonAriaLabel', {
+                        name: childName,
+                      })}
+                    >
+                      {t('profile.events.searchButton')}
+                    </LinkButton>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {publishedEventGroupsWithEvents.length === 0 &&
+              standaloneFutureEnrolments.length === 0 &&
+              availableStandaloneEvents.length === 0 && (
+                <div className={styles.notStartedCard}>
+                  <Notification
+                    type="info"
+                    size={NotificationSize.Small}
+                    className={styles.notStartedNotification}
+                  >
+                    {t('profile.events.future.enrolmentNotStarted')}
+                  </Notification>
+                </div>
+              )}
+          </div>
+
+          {/* Past Events Accordion */}
+          <Accordion
+            heading={t('profile.events.past.heading')}
+            headingLevel={4}
+            size={AccordionSize.Small}
+            closeButton={false}
+            language={getCurrentLanguage(i18n) as 'fi' | 'sv' | 'en'}
+            className={styles.pastEventsAccordion}
+            id={`past-events-accordion-${child.id}`}
+          >
+            {pastEvents.length > 0 ? (
+              <ul className={styles.pastEventsList}>
+                {pastEvents.map((pastEvent) => (
+                  <li key={pastEvent.id} className={styles.pastEventItem}>
+                    <Link
+                      to={getPathname(
+                        `/profile/child/${child.id}/event/${pastEvent.id}/past`
+                      )}
+                      className={styles.pastEventLink}
+                    >
+                      {getPastEventFormattedText(
+                        pastEvent.id,
+                        pastEvent.name,
+                        pastEvent.occurrences
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.noPastEvents}>
+                {t('profile.events.past.empty')}
+              </p>
+            )}
+          </Accordion>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Accordion
       card
@@ -303,167 +470,7 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
       className={styles.accordion}
       id={`child-accordion-${child.id}`}
     >
-      {isChildLoading && !childDetail ? (
-        <ProfileChildSkeleton />
-      ) : childError && !childDetail ? (
-        <div role="alert" className={styles.errorContainer}>
-          <Notification
-            type="error"
-            headingLevel={4}
-            notificationAriaLabel={t('consent.texts.ui.notificationAriaLabel')}
-            label={t('common.error.title')}
-          >
-            <p>{t('api.errorMessage')}</p>
-            <div className={styles.errorActions}>
-              <Button
-                variant="secondary"
-                theme={ButtonPresetTheme.Black}
-                onClick={handleRetryChild}
-              >
-                {t('search.error.retryButton')}
-              </Button>
-            </div>
-          </Notification>
-        </div>
-      ) : (
-        <div className={styles.childCardContent}>
-          {/* Left Column: Identity */}
-          <div className={styles.leftColumn}>
-            <Icon
-              src={publicSvgIconPaths['childFaceHappy']}
-              alt=""
-              className={styles.avatar}
-            />
-            <p className={styles.childName}>{childName}</p>
-            <p className={styles.age}>
-              {t('search.hero.childAge', { age: childAge })}
-            </p>
-            <p className={styles.themePath}>
-              {t('profile.child.themePath', {
-                themePath: child.themePath?.name || '–',
-              })}
-            </p>
-            <EditDetailsButton
-              onClick={() => setIsEditModalOpen(true)}
-              ariaLabel={t('profile.child.edit.ariaLabel', { name: childName })}
-              label={t('profile.child.edit.buttonText')}
-            />
-          </div>
-
-          {/* Right Column: Events */}
-          <div className={styles.rightColumn}>
-            {/* Future Events */}
-            <div className={styles.futureEventsSection}>
-              <h4 className={styles.sectionHeading}>
-                {t('profile.events.future.heading')}
-              </h4>
-
-              {standaloneFutureEnrolments.length > 0 && (
-                <div className={styles.enrolledList}>
-                  {standaloneFutureEnrolments.map((enrolment) => (
-                    <ProfileEnrolledEventCard
-                      key={enrolment.id}
-                      childId={child.id}
-                      enrolment={enrolment}
-                    />
-                  ))}
-                </div>
-              )}
-
-              {publishedEventGroupsWithEvents.map((eventGroup) => (
-                <ProfileEventGroupCard
-                  key={eventGroup.id}
-                  childId={child.id}
-                  childName={childName}
-                  eventGroup={eventGroup}
-                  groupEnrolments={getGroupEnrolments(eventGroup)}
-                  publishedEvents={getPublishedGroupEvents(eventGroup)}
-                  onReadInvitationLetter={setInvitationLetterEventGroup}
-                />
-              ))}
-
-              {availableStandaloneEvents.length > 0 && (
-                <div
-                  className={styles.searchPromptCard}
-                  data-testid="standalone-events-box"
-                >
-                  <div className={styles.searchPromptDashedBox}>
-                    <div className={styles.searchPromptIcon} aria-hidden="true">
-                      <IconCalendarEvent size={IconSize.Large} />
-                    </div>
-                    <p className={styles.searchPromptText}>
-                      {standalonePromptText}
-                    </p>
-                    {isAnyStandaloneEnrollable && (
-                      <LinkButton
-                        to={`${getPathname('/events')}?child=${encodeURIComponent(child.id)}`}
-                        variant="primary"
-                        theme={ButtonPresetTheme.Black}
-                        iconStart={<IconSearch aria-hidden="true" />}
-                        aria-label={t('profile.events.searchButtonAriaLabel', {
-                          name: childName,
-                        })}
-                      >
-                        {t('profile.events.searchButton')}
-                      </LinkButton>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {publishedEventGroupsWithEvents.length === 0 &&
-                standaloneFutureEnrolments.length === 0 &&
-                availableStandaloneEvents.length === 0 && (
-                  <div className={styles.notStartedCard}>
-                    <Notification
-                      type="info"
-                      size={NotificationSize.Small}
-                      className={styles.notStartedNotification}
-                    >
-                      {t('profile.events.future.enrolmentNotStarted')}
-                    </Notification>
-                  </div>
-                )}
-            </div>
-
-            {/* Past Events Accordion */}
-            <Accordion
-              heading={t('profile.events.past.heading')}
-              headingLevel={4}
-              size={AccordionSize.Small}
-              closeButton={false}
-              language={getCurrentLanguage(i18n) as 'fi' | 'sv' | 'en'}
-              className={styles.pastEventsAccordion}
-              id={`past-events-accordion-${child.id}`}
-            >
-              {pastEvents.length > 0 ? (
-                <ul className={styles.pastEventsList}>
-                  {pastEvents.map((pastEvent) => (
-                    <li key={pastEvent.id} className={styles.pastEventItem}>
-                      <Link
-                        to={getPathname(
-                          `/profile/child/${child.id}/event/${pastEvent.id}/past`
-                        )}
-                        className={styles.pastEventLink}
-                      >
-                        {getPastEventFormattedText(
-                          pastEvent.id,
-                          pastEvent.name,
-                          pastEvent.occurrences
-                        )}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className={styles.noPastEvents}>
-                  {t('profile.events.past.empty')}
-                </p>
-              )}
-            </Accordion>
-          </div>
-        </div>
-      )}
+      {accordionContent}
 
       {isEditModalOpen && childDetail && (
         <ProfileChildDetailEditModal
