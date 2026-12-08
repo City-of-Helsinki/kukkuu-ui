@@ -93,6 +93,7 @@ export function useEnrolOccurrenceMutation({
     },
     refetchQueries: getEventOrEventGroupOccurrenceRefetchQueries({
       childId,
+      eventId,
       eventGroupId: eventGroupId ?? undefined,
     }),
     awaitRefetchQueries: true,

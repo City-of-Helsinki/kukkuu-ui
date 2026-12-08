@@ -9,6 +9,7 @@ import { toast } from 'react-toastify';
 
 import { store } from '../../../app/state/AppStore';
 import { useEnrolOccurrenceMutation } from '../useEnrolOccurrenceMutation';
+import getEventOrEventGroupOccurrenceRefetchQueries from '../../getEventOrEventGroupOccurrenceRefetchQueries';
 import enrolOccurrenceMutation from '../../mutations/enrolOccurrenceMutation';
 
 vi.mock('react-toastify', () => ({
@@ -21,7 +22,7 @@ vi.mock('react-toastify', () => ({
 
 vi.mock('../../../api/client', () => ({ default: undefined }));
 vi.mock('../../getEventOrEventGroupOccurrenceRefetchQueries', () => ({
-  default: () => [],
+  default: vi.fn(() => []),
 }));
 
 const mockRefetchProfile = vi.fn().mockResolvedValue(undefined);
@@ -110,6 +111,11 @@ describe('useEnrolOccurrenceMutation', () => {
     const [enrolOccurrence, mutationMeta] = result.current;
     expect(typeof enrolOccurrence).toBe('function');
     expect(mutationMeta.loading).toBe(false);
+    expect(getEventOrEventGroupOccurrenceRefetchQueries).toHaveBeenCalledWith({
+      childId,
+      eventId,
+      eventGroupId: undefined,
+    });
 
     await act(async () => {
       await enrolOccurrence(occurrenceId);
