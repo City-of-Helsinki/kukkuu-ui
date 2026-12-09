@@ -399,6 +399,151 @@ See https://github.com/City-of-Helsinki/kukkuu-ui/milestone/6?closed=1
 - [#158](https://github.com/City-of-Helsinki/kukkuu-ui/pull/158) Add production NODE_ENV to Travis CI to equivalent with Docker infra build
 - [#151](https://github.com/City-of-Helsinki/kukkuu-ui/pull/151) Enhance authentication flow, reduce token fetched on every route changes.
 
+## [4.0.0](https://github.com/City-of-Helsinki/kukkuu-ui/compare/kukkuu-ui-v3.18.4...kukkuu-ui-v4.0.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* **profile:** redesign profile page with accordions and event groups
+* **event:** redesign event details and integrate ticket systems
+* **event:** add child events search page and routes
+* **events:** Requires a kukkuu backend that exposes enrolmentDeniedReason and registrationOpensAt (City-of-Helsinki/kukkuu#640).
+
+### Features
+
+* **article:** Implement article archive, cards, and article page ([bddfea2](https://github.com/City-of-Helsinki/kukkuu-ui/commit/bddfea24403d1ee412bc845fba61129c96d75365))
+* **child:** Add default theme path selection and search notice ([2564985](https://github.com/City-of-Helsinki/kukkuu-ui/commit/256498518e471aec7792de8466bca68267e6490d))
+* **cms:** Add HeadlessCmsPage component and dynamic page routes ([44c5d86](https://github.com/City-of-Helsinki/kukkuu-ui/commit/44c5d862e1a3909fc01f7d6b6a4291bab7b0163b))
+* **cms:** Add persistent Apollo caching and accessible skeletons ([6f1d64c](https://github.com/City-of-Helsinki/kukkuu-ui/commit/6f1d64c66b4451703393795c12c28da3a22f1439))
+* **cms:** Add query hooks, breadcrumb helpers, and routing utils ([b6f6da3](https://github.com/City-of-Helsinki/kukkuu-ui/commit/b6f6da3178dc225570d95e8017aaaf683658d57c))
+* **cms:** Bind CMS page content into home, search, and profile ([1580246](https://github.com/City-of-Helsinki/kukkuu-ui/commit/1580246fe688ee3a9a75490f9b0a4fa17c1fc290))
+* **cms:** Support relay pagination and synchronous cache restore ([1725de1](https://github.com/City-of-Helsinki/kukkuu-ui/commit/1725de179cec64fecdb50b70d6cca354e39aebfa))
+* **common:** Add occurrence time utils, date badge and layout support ([1b7517b](https://github.com/City-of-Helsinki/kukkuu-ui/commit/1b7517b18705579ce077f252a85908c7a03bab68))
+* **config:** Add CMS env variables and AppConfig getters ([6dc12bb](https://github.com/City-of-Helsinki/kukkuu-ui/commit/6dc12bbd3892c3c271c63bee0a93ba3dad4d9eb3))
+* **event:** Add child events search page and routes ([a403b4a](https://github.com/City-of-Helsinki/kukkuu-ui/commit/a403b4adbb1a20ac43efe43bc1fa01546c59bf79))
+* **event:** Add event domain queries, types and occurrence utilities ([27e10d8](https://github.com/City-of-Helsinki/kukkuu-ui/commit/27e10d837c535aca9168bfa18f56e11470c06285))
+* **event:** Align event search card and hero metadata and badges ([3ddea5b](https://github.com/City-of-Helsinki/kukkuu-ui/commit/3ddea5bd1be151d0c774ec97c4161940a82340e6))
+* **event:** Enable accessibility filter, display, and API languages ([a1365a6](https://github.com/City-of-Helsinki/kukkuu-ui/commit/a1365a6f4546dffb1293ee04af134848222124ff))
+* **event:** List past occurrences in event occurrences table ([a63192c](https://github.com/City-of-Helsinki/kukkuu-ui/commit/a63192ca5302b62738bbbb5ef4f6c74ddddb4577))
+* **event:** Migrate occurrenceLanguage to languages ([405246f](https://github.com/City-of-Helsinki/kukkuu-ui/commit/405246f7b4adb9eb1d6a25f45ae5b0ba638c4a03))
+* **event:** Redesign event details and integrate ticket systems ([a424117](https://github.com/City-of-Helsinki/kukkuu-ui/commit/a4241175f11635f62d711d90ab0765246886547e))
+* **event:** Redesign event occurrences table and venue modal ([e6e0ef2](https://github.com/City-of-Helsinki/kukkuu-ui/commit/e6e0ef2e1c33ff0861f0bcc53d8e8bb6c996d7d1))
+* **event:** Responsive occurrences table and mobile accordion layout ([03ad927](https://github.com/City-of-Helsinki/kukkuu-ui/commit/03ad927f64d29126cfa8fd38d874aa6a8105d80c))
+* **events:** Add registration opening time handling ([9dc8f0a](https://github.com/City-of-Helsinki/kukkuu-ui/commit/9dc8f0adb425389e3ed484e05b7f2712f261ba60))
+* **events:** Display occurrence ending time and duration ([535d525](https://github.com/City-of-Helsinki/kukkuu-ui/commit/535d52579e6e01f25c9407d1ed62f78d1ddc915e))
+* **events:** Fetch theme path options from GraphQL API ([26096e7](https://github.com/City-of-Helsinki/kukkuu-ui/commit/26096e7c94709ccfc36f0110e55f11e46091ffc3))
+* **events:** Implement event search and filter controls ([3645a0a](https://github.com/City-of-Helsinki/kukkuu-ui/commit/3645a0a03300d855e6c12049ab7bc0c61752f7c5))
+* **events:** Move event search filtering and pagination to GraphQL API ([50adaed](https://github.com/City-of-Helsinki/kukkuu-ui/commit/50adaedd9cf168bcb65b11eae5a150883d4b2bd5))
+* **events:** Query occurrence language for event occurrences ([6fd76fe](https://github.com/City-of-Helsinki/kukkuu-ui/commit/6fd76fe5b82fe3aee64183e5e29c40f775289635))
+* **events:** Replace cancel button with show enrolment button ([922ad26](https://github.com/City-of-Helsinki/kukkuu-ui/commit/922ad26ae9a55bf0e54dbfc9635ebb109d592e8f))
+* **events:** Support family enrolment with extra participants ([dbaff20](https://github.com/City-of-Helsinki/kukkuu-ui/commit/dbaff2047a90b07609397f43d55d21d081966659))
+* **home:** Redesign HomeInstructions with two 3-card sections ([1c48b22](https://github.com/City-of-Helsinki/kukkuu-ui/commit/1c48b226301a3f01127fc66d8dc962ff08d9c31d))
+* **home:** Replace contact section with dynamic CMS content ([abaea52](https://github.com/City-of-Helsinki/kukkuu-ui/commit/abaea52edfd25f1a53d3791d2d5c5e0b93012db2))
+* **i18n:** Add UI-level CIMODE with URL parameter and footer toggle ([0ded326](https://github.com/City-of-Helsinki/kukkuu-ui/commit/0ded3267ac47a178ba5d7adee56671d2cdceeecb))
+* **i18n:** Update hardcoded service name and remove fallback texts ([27522fa](https://github.com/City-of-Helsinki/kukkuu-ui/commit/27522faa8725f2d0cbf26de8a77b66ebfa132860))
+* **layout:** Integrate CMS page metadata and dynamic navigation ([7e8ca43](https://github.com/City-of-Helsinki/kukkuu-ui/commit/7e8ca437041fd7d44fca525992192f9cb58f44cb))
+* **navigation:** Replace RHHC Navigation with HeaderNavigation ([519cba5](https://github.com/City-of-Helsinki/kukkuu-ui/commit/519cba543301379f2c1a76520b7f92080f23e109))
+* **navigation:** Unify profile dropdown and mobile navigation menu ([d983ea4](https://github.com/City-of-Helsinki/kukkuu-ui/commit/d983ea4f1bdb579e5ad1ccc1a7c0ea56ea0bca6f))
+* **profile:** Add email change info text to edit modal ([2feb1c2](https://github.com/City-of-Helsinki/kukkuu-ui/commit/2feb1c2bd9025fb6ded89b8694d5f8667d156aa9))
+* **profile:** Add event group invitation letter modal ([7820bb6](https://github.com/City-of-Helsinki/kukkuu-ui/commit/7820bb602176d5a03d9b689e4ade34376b704481))
+* **profile:** Redesign profile page with accordions and event groups ([e845ff9](https://github.com/City-of-Helsinki/kukkuu-ui/commit/e845ff99c1094d3ff52e4cfa93c61b74e2ef6aa8))
+* **search:** Migrate availableOnly query filter to hasFreeSpots ([a3ab5f3](https://github.com/City-of-Helsinki/kukkuu-ui/commit/a3ab5f3e288698ffdec27a56d9f736127ba11c50))
+* **skeleton:** Add breadcrumb skeleton loader during cms fetch ([0383d07](https://github.com/City-of-Helsinki/kukkuu-ui/commit/0383d07e6b6197c5d4b3b258f8229edc52345a71))
+* **time:** Add occurrence start and end time helpers ([294c1c7](https://github.com/City-of-Helsinki/kukkuu-ui/commit/294c1c7c202995893a9ca6b88257640b789fa09d))
+
+
+### Bug Fixes
+
+* **a11y:** Fix landmarks, headings, live regions, and search focus ([a2d7b0a](https://github.com/City-of-Helsinki/kukkuu-ui/commit/a2d7b0a519525446b73fe2fdc3e74efbbb9f27d0))
+* **a11y:** Improve dialog triggers, focus, and ARIA semantics ([d93e0ba](https://github.com/City-of-Helsinki/kukkuu-ui/commit/d93e0ba3de21da11e684b789a9ffafe27056dade))
+* **a11y:** Improve forms, modals, links, tooltips, and ARIA semantics ([8daefbb](https://github.com/City-of-Helsinki/kukkuu-ui/commit/8daefbb59a3c1ee43cc0860b764668678216e4a2))
+* **a11y:** Remove nested main landmarks and empty HomeCmsContent h1 ([a819a60](https://github.com/City-of-Helsinki/kukkuu-ui/commit/a819a6044299041c956a6f61d74b4f240586427b)), closes [#850](https://github.com/City-of-Helsinki/kukkuu-ui/issues/850)
+* **article:** Use RHHC Apollo client for category lookup ([18cd244](https://github.com/City-of-Helsinki/kukkuu-ui/commit/18cd244fb2211a0acbf68ef9fd42f33e11a23586))
+* **auth:** Prevent unauthorized login button from collapsing ([1afd997](https://github.com/City-of-Helsinki/kukkuu-ui/commit/1afd9979a88ea5d0bad51734cee4bc6df87a0300))
+* **ci:** Make CI use the repo's commitlint config ([3ed22b2](https://github.com/City-of-Helsinki/kukkuu-ui/commit/3ed22b22494fce7ff92bf12b355a1a6a85ffb5ee))
+* **cms:** Avoid nested anchors in RHHC links and prefetch footer menu ([efd256d](https://github.com/City-of-Helsinki/kukkuu-ui/commit/efd256d9e9cfcbc94e8af04f697f88a85414519a))
+* **cms:** Balance hero and content spacing on CMS pages ([894a3ad](https://github.com/City-of-Helsinki/kukkuu-ui/commit/894a3ad69ba679c95325ed747ec1013579e32d1e))
+* **cms:** Clear apollo cache on language change ([9ee4016](https://github.com/City-of-Helsinki/kukkuu-ui/commit/9ee4016c336c8047db0a196c8aae0d0f026285da))
+* **cms:** Match exact URL origin in getRoutedInternalHref ([c2f25e2](https://github.com/City-of-Helsinki/kukkuu-ui/commit/c2f25e240c808d7e26fbea21ffe57d848cf2b0ad))
+* **cms:** Preserve locale and refetch Apollo queries on language change ([3fac661](https://github.com/City-of-Helsinki/kukkuu-ui/commit/3fac661b92a8132a700a10bc95f34a360f3131c9))
+* **cms:** Purge expired persisted cache on boot ([5c147f9](https://github.com/City-of-Helsinki/kukkuu-ui/commit/5c147f90d25595718c664c8042159f3b9b94b24a))
+* **cms:** Reduce excessive space between h1 and content ([1c7a215](https://github.com/City-of-Helsinki/kukkuu-ui/commit/1c7a2155539475871da6c941dc222514bb92c1b9))
+* **cookie-consent:** Render CookieSettingsPage on cookie consent page ([28da8f1](https://github.com/City-of-Helsinki/kukkuu-ui/commit/28da8f1026eb15888ec24b01d65aaa4eaa8dd8a2))
+* **csp:** Allow localhost and 127.0.0.1 in development CSP ([e161b71](https://github.com/City-of-Helsinki/kukkuu-ui/commit/e161b71057b73fca6559ffbe3819ea98e08f6be0))
+* **csp:** Allow Sentry ingestion in the meta CSP connect-src ([1c66edf](https://github.com/City-of-Helsinki/kukkuu-ui/commit/1c66edf14fa4c5aec07244aea9f950b2431cfb16))
+* **e2e:** Align test JWT issuer with backend and add clock skew leeway ([722bea1](https://github.com/City-of-Helsinki/kukkuu-ui/commit/722bea1f812fcd9f1224b1890c1c037d41251505))
+* **event,search:** Refine search cards, badges, and filter UI ([0caa5c8](https://github.com/City-of-Helsinki/kukkuu-ui/commit/0caa5c8fd815e5cba0a984c29fac0ecfa6e15ada))
+* **event:** Handle ineligible, past, and unpublished enrol errors ([c50c51d](https://github.com/City-of-Helsinki/kukkuu-ui/commit/c50c51d4c19906a91f51404f9c40456069c68287))
+* **event:** Include eventQuery in occurrence refetch queries ([f8ba6a5](https://github.com/City-of-Helsinki/kukkuu-ui/commit/f8ba6a5dce3f7b0b18521307403e713c2615d684))
+* **event:** Localize ticket system errors and capture to Sentry ([595e654](https://github.com/City-of-Helsinki/kukkuu-ui/commit/595e654b57167f38d6d8de8672e52d1b81f72a7a))
+* **event:** Refine hero spacing, sidebar color, and modal cards ([c276a0a](https://github.com/City-of-Helsinki/kukkuu-ui/commit/c276a0ad5ad0deabe087cafcffa575bd61de1afd))
+* **event:** Remove divider line above occurrences and ticket section ([5684755](https://github.com/City-of-Helsinki/kukkuu-ui/commit/568475535f74e644b5a6dec5557894773cf337f5))
+* **event:** Render HTML and bare URL links in event description ([a998345](https://github.com/City-of-Helsinki/kukkuu-ui/commit/a9983459659aeaf7109b7095341afbf739722bd2))
+* **events:** Normalize external ticket system URLs ([22b43e5](https://github.com/City-of-Helsinki/kukkuu-ui/commit/22b43e565c06ff3386ac2c26dc2da5b32ec71477))
+* **event:** Style occurrences table and sidebar links ([6048c70](https://github.com/City-of-Helsinki/kukkuu-ui/commit/6048c706c9ea62c2f28bc3917adbf6fa08fd898e))
+* **event:** Support whiteTags in hero and dark badge variants ([4674df0](https://github.com/City-of-Helsinki/kukkuu-ui/commit/4674df0a288ce4f171c8604aabcee725227580b2))
+* **event:** Update hero spacing, image border, and sidebar background ([fed5176](https://github.com/City-of-Helsinki/kukkuu-ui/commit/fed51761328de637a811044d89dff075cd2337e2))
+* **event:** Use coloured badges in event hero ([3cd45f5](https://github.com/City-of-Helsinki/kukkuu-ui/commit/3cd45f577bd5645c5511192f39f81270daad98cb))
+* **event:** Use speechless and universal access icons consistently ([cf302fd](https://github.com/City-of-Helsinki/kukkuu-ui/commit/cf302fd84c3e64c4e3642401540f8762bd243f92))
+* **footer:** Render separator between each CMS footer link ([bcc3bb3](https://github.com/City-of-Helsinki/kukkuu-ui/commit/bcc3bb3e40958bd269c6c74f2ea05fbb95c19cdc))
+* **footer:** Use hds dark variant and remove custom background override ([8adac52](https://github.com/City-of-Helsinki/kukkuu-ui/commit/8adac521619b2d89110cf7fd327e7c0670a48d5a))
+* **hero:** Add bottom padding under heading on dynamic cms pages ([1a2c8ad](https://github.com/City-of-Helsinki/kukkuu-ui/commit/1a2c8ade76f963ac250340eabcfc5ab6e1a20668))
+* **hero:** Preserve line breaks in hero heading and ingress text ([c711be8](https://github.com/City-of-Helsinki/kukkuu-ui/commit/c711be8a63e1849a7435c8d5e3aa2f83a9f95145))
+* **home,cms:** Align preliminary form and CMS link icons ([3820226](https://github.com/City-of-Helsinki/kukkuu-ui/commit/3820226cd9e60eda4067614e3b5fbf3bfc5c89a0))
+* **home:** Align hero content with standard page container ([03d9fdf](https://github.com/City-of-Helsinki/kukkuu-ui/commit/03d9fdfca330c713fe8f1d548d233e9929b6372e))
+* **home:** Match preliminary form heading style and update texts ([24df304](https://github.com/City-of-Helsinki/kukkuu-ui/commit/24df304926abe2de9c906965b6881a8c89533f0d))
+* **home:** Use basic Koros wave type in HomeHero ([69788f5](https://github.com/City-of-Helsinki/kukkuu-ui/commit/69788f5bd061ab0742f4c063112288b60e1faced))
+* **i18n:** Add missing translation keys and fix namespaces ([d65b60c](https://github.com/City-of-Helsinki/kukkuu-ui/commit/d65b60cdaf9b92aa36be7d897613fc7f071bdbde)), closes [#850](https://github.com/City-of-Helsinki/kukkuu-ui/issues/850)
+* **layout:** Add spacing after koros and unweight hero titles ([171e06c](https://github.com/City-of-Helsinki/kukkuu-ui/commit/171e06ccb6b7ad8ebfa60080c196a63fad87ce79))
+* **layout:** Adjust hero heights without ingress and add bottom margin ([d9f699e](https://github.com/City-of-Helsinki/kukkuu-ui/commit/d9f699ebce1d1dcad65f76be0b2d8e9ab410fb14))
+* **layout:** Align breadcrumb containers with content layout ([52d8204](https://github.com/City-of-Helsinki/kukkuu-ui/commit/52d82041ac751ed1beb3bc58810de57bb2a7d2c8))
+* **layout:** Mark PageLayout props as Readonly ([7dab7f6](https://github.com/City-of-Helsinki/kukkuu-ui/commit/7dab7f6b9fab0f42a50abeb8b3c023605a17d1a1)), closes [#864](https://github.com/City-of-Helsinki/kukkuu-ui/issues/864)
+* **layout:** Prevent HDS dialog from narrowing mobile layout ([b918328](https://github.com/City-of-Helsinki/kukkuu-ui/commit/b91832866428208ee8761d45fba70cbc0c92f007))
+* **navigation:** Cancel pending mobile menu close on unmount ([9370c9d](https://github.com/City-of-Helsinki/kukkuu-ui/commit/9370c9d282a6864ecdcc391e0b243839b932570c)), closes [#864](https://github.com/City-of-Helsinki/kukkuu-ui/issues/864)
+* **navigation:** Close mobile menu when user menu item is clicked ([371725b](https://github.com/City-of-Helsinki/kukkuu-ui/commit/371725b427d4095d72df1e1d9e134b8e3eef0335))
+* **navigation:** Position menu skeleton within navigation row ([e35335f](https://github.com/City-of-Helsinki/kukkuu-ui/commit/e35335fdb7b12712857c2bd3a0f04ec2bcd6dee9))
+* **navigation:** Preserve query string when switching language ([b47a3f9](https://github.com/City-of-Helsinki/kukkuu-ui/commit/b47a3f9f9f070c041906b90f443db42d49e784f0)), closes [#850](https://github.com/City-of-Helsinki/kukkuu-ui/issues/850)
+* **navigation:** Route internal links and breadcrumbs via React Router ([18b53e2](https://github.com/City-of-Helsinki/kukkuu-ui/commit/18b53e2f398e4798eafd4608f0755d1a8145467c))
+* Prevent blur from enabling email edit and fix badge text contrast ([d7f39c0](https://github.com/City-of-Helsinki/kukkuu-ui/commit/d7f39c050bbb7ba7de650979d0496314c2d48704))
+* **profile,child:** Align edit modals layout and HDS button order ([0b69688](https://github.com/City-of-Helsinki/kukkuu-ui/commit/0b69688dd1209e6ff0a7fc85f5b044f30eb338a1))
+* **profile:** Handle all enrolment denials in profile event cards ([8e87866](https://github.com/City-of-Helsinki/kukkuu-ui/commit/8e87866f4341a877165cb48d40f65719683116ee))
+* **profile:** Improve children list accessibility semantics ([ac63525](https://github.com/City-of-Helsinki/kukkuu-ui/commit/ac63525d0fe4c96e280b9da7504992cd44b966ec))
+* **profile:** Keep ongoing enrolments visible and move ended to past ([135565e](https://github.com/City-of-Helsinki/kukkuu-ui/commit/135565e9cabb8b88354b299f5fa26ca14fd91fd3))
+* **profile:** Make enrolled card action buttons full width on mobile ([6369759](https://github.com/City-of-Helsinki/kukkuu-ui/commit/6369759340a08ab2b73d724596f289d5a72cb9d6))
+* **profile:** Prevent page reload on background token renewal ([dc7c76c](https://github.com/City-of-Helsinki/kukkuu-ui/commit/dc7c76c451911efa1479db1461c2e196b35bcb2b))
+* **profile:** Share EditDetailsButton and align icon ([c97dba5](https://github.com/City-of-Helsinki/kukkuu-ui/commit/c97dba5e697351f9bfd73b7c767a0bbe5168e40b))
+* **profile:** Show error state with retry in child accordion ([3d5a53c](https://github.com/City-of-Helsinki/kukkuu-ui/commit/3d5a53ccdcdaa84f57262ef73a61fc97add730b0))
+* **profile:** Use green enrolled badge under title ([701c319](https://github.com/City-of-Helsinki/kukkuu-ui/commit/701c31917c499261b03300a9dcf1d4775e1486f9))
+* **routes:** Drop useHashAnchorLinks and fix locale redirect history ([2878476](https://github.com/City-of-Helsinki/kukkuu-ui/commit/2878476710ecbecf780ed60c06103206ba8ecc06))
+* **routes:** Eliminate front-page and login flashes during navigation ([e65c71a](https://github.com/City-of-Helsinki/kukkuu-ui/commit/e65c71acd5cbb55a180fe5874ddb982525f880fa))
+* **routes:** Preserve scroll and focus on back navigation ([0a7d124](https://github.com/City-of-Helsinki/kukkuu-ui/commit/0a7d12406a4b257e84b15fcfe01b0b5d0da9b31b))
+* **routes:** Use ScrollRestoration and remove legacy route wrappers ([06819ef](https://github.com/City-of-Helsinki/kukkuu-ui/commit/06819ef32bc2f17f99605632ec9bca5c1e1f1791))
+* **search:** Improve GraphQL error UI, translations, and Sentry logging ([6e42292](https://github.com/City-of-Helsinki/kukkuu-ui/commit/6e42292373b11043e3e30835440edf780fc04f8d))
+* **search:** Preserve draft edits and empty option lists on sync ([988c0ba](https://github.com/City-of-Helsinki/kukkuu-ui/commit/988c0ba0f99e6f5cee4068badd529ae2f019f82b)), closes [#864](https://github.com/City-of-Helsinki/kukkuu-ui/issues/864)
+* **search:** Remove duplicate asterisk from child selector label ([4859a71](https://github.com/City-of-Helsinki/kukkuu-ui/commit/4859a7119457526c9deab235f1f7f98be7d4608b))
+* **search:** Use skeleton loader and scroll offset for event results ([e0f0574](https://github.com/City-of-Helsinki/kukkuu-ui/commit/e0f05747809df5bef6642b05a17f555747ef9203))
+* **search:** Validate URL filter values against known options ([d0f8803](https://github.com/City-of-Helsinki/kukkuu-ui/commit/d0f8803a2b36388fe67ae0caf5fcdfba41dcc0f1)), closes [#850](https://github.com/City-of-Helsinki/kukkuu-ui/issues/850)
+* **sonar:** Fix regex backtracking and floating promise ([6db1d90](https://github.com/City-of-Helsinki/kukkuu-ui/commit/6db1d9067fdf33e6586149aa5bbf55e9ac87ec1a))
+* **ui:** Address code review feedback on skeleton, footer, and profile ([0214b49](https://github.com/City-of-Helsinki/kukkuu-ui/commit/0214b49efd165a9e3696859e6423e2dfef33037d))
+* **ui:** Remove custom dialog action button width overrides ([a08a26f](https://github.com/City-of-Helsinki/kukkuu-ui/commit/a08a26fdf4f129e0488d383a77d299128fae01d4))
+
+
+### Performance Improvements
+
+* **event:** Eliminate spinner flash when navigating to event details ([e49ad13](https://github.com/City-of-Helsinki/kukkuu-ui/commit/e49ad13d4ecd35503d4fcde3009de0e912111257))
+
+
+### Reverts
+
+* 3da0397 / move CSP to nginx headers and allow Sentry ingestion ([49941c7](https://github.com/City-of-Helsinki/kukkuu-ui/commit/49941c7c80facb610b46010753e7fac6c4659acc))
+
+
+### Documentation
+
+* Add AGENTS.md and link it from README ([985f0c6](https://github.com/City-of-Helsinki/kukkuu-ui/commit/985f0c6f80d6357c6374e11cb3438122a41fd344))
+* Improvements to search docs ([323131c](https://github.com/City-of-Helsinki/kukkuu-ui/commit/323131c3b87e35850c8812c912cfc2fdc1bab8b8))
+* **search:** Document invalid URL filter parameter handling ([bc5ed0d](https://github.com/City-of-Helsinki/kukkuu-ui/commit/bc5ed0dd8593db9a4a767f6f1138d566ff8169c8))
+
 ## [3.18.4](https://github.com/City-of-Helsinki/kukkuu-ui/compare/kukkuu-ui-v3.18.3...kukkuu-ui-v3.18.4) (2026-12-03)
 
 
