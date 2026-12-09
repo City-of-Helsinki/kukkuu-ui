@@ -82,7 +82,7 @@ const ArticleArchivePage = () => {
 
   const archiveTitle =
     (page ? getCmsPageTitle(page) : '') ||
-    t('cms.archiveSearch.title', 'Ajankohtaista');
+    t('cms.archiveSearch.title');
   const archiveDescription =
     page !== null && page !== undefined ? getCmsPageDescription(page) : '';
 
@@ -149,12 +149,7 @@ const ArticleArchivePage = () => {
 
   if (postsError && !postsData) {
     return (
-      <ErrorMessage
-        message={t(
-          'cms.archiveSearch.error',
-          'Artikkeleiden lataaminen epäonnistui'
-        )}
-      />
+      <ErrorMessage message={t('cms.archiveSearch.error')} />
     );
   }
 

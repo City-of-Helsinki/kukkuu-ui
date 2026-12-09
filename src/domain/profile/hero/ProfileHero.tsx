@@ -83,7 +83,7 @@ const ProfileHero: React.FC<ProfileHeroProps> = ({
               theme={ButtonPresetTheme.Black}
               iconStart={<IconSearch aria-hidden="true" />}
             >
-              {t('profile.events.searchButton', 'Etsi tapahtumia')}
+              {t('profile.events.searchButton')}
             </LinkButton>
           </div>
         )}

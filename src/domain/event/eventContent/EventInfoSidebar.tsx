@@ -144,11 +144,11 @@ export const EventSidebarTicketSystemInfo: React.FC<
   const providerLabel = (() => {
     switch (ticketSystem.type) {
       case TicketSystem.Ticketmaster:
-        return t('event.ticketSystem.ticketmaster', 'TicketMaster');
+        return t('event.ticketSystem.ticketmaster');
       case TicketSystem.Lippupiste:
-        return t('event.ticketSystem.lippupiste', 'Lippupiste');
+        return t('event.ticketSystem.lippupiste');
       case TicketSystem.Tixly:
-        return t('event.ticketSystem.tixly', 'Tixly');
+        return t('event.ticketSystem.tixly');
       default:
         return '';
     }

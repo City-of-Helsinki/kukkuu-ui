@@ -87,7 +87,7 @@ const ArticlePage = () => {
   const article = articleData?.post;
   const archiveTitle =
     getCmsPageTitle(archivePage) ||
-    t('common.breadcrumbs.articles', 'Artikkelit');
+    t('common.breadcrumbs.articles');
   const breadcrumbs = useCmsBreadcrumbs(article, {
     middleBreadcrumbs: [
       {
@@ -104,12 +104,7 @@ const ArticlePage = () => {
     fallbackContent = <ArticleArchivePage />;
   } else if (articleError && !article) {
     fallbackContent = (
-      <ErrorMessage
-        message={t(
-          'article.error.failedToLoad',
-          'Artikkelin lataaminen epäonnistui'
-        )}
-      />
+      <ErrorMessage message={t('article.error.failedToLoad')} />
     );
   } else if (isInitialLoading) {
     fallbackContent = <CmsPageSkeleton data-testid="article-page-skeleton" />;

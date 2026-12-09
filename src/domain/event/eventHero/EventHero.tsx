@@ -197,10 +197,7 @@ export const EventHero: React.FC<EventHeroProps> = ({
             })}
             onClick={() => setIsUnenrolModalOpen(true)}
           >
-            {t(
-              'event.hero.cancelEnrolmentButton',
-              'Peruuta ilmoittautuminen'
-            )}
+            {t('event.hero.cancelEnrolmentButton')}
           </Button>
           <a
             href="#occurrences-table"
@@ -210,10 +207,7 @@ export const EventHero: React.FC<EventHeroProps> = ({
             }}
             className={styles.viewAllLink}
           >
-            {t(
-              'event.hero.viewAllOccurrencesLink',
-              'Katso kaikki ajankohdat'
-            )}
+            {t('event.hero.viewAllOccurrencesLink')}
           </a>
         </div>
       );

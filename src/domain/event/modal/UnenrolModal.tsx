@@ -297,12 +297,7 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
             tableRowRef.current
           );
           setIsOpen(false);
-          toast.success(
-            t(
-              'enrollment.cancellation.successMessage',
-              'Ilmoittautuminen peruttu onnistuneesti.'
-            )
-          );
+          toast.success(t('enrollment.cancellation.successMessage'));
           if (onSuccess) {
             onSuccess();
           }
@@ -347,15 +342,12 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
     >
       <Dialog.Header
         id={titleId}
-        title={t('event.cancellation.modal.title', 'Peruuta ilmoittautuminen')}
+        title={t('event.cancellation.modal.title')}
       />
       <Dialog.Content>
         <div>
           <p id={descriptionId} className={styles.promptText}>
-            {t(
-              'event.cancellation.modal.prompt',
-              'Oletko varma, että haluat peruuttaa ilmoittautumisesi tapahtumaan?'
-            )}
+            {t('event.cancellation.modal.prompt')}
           </p>
 
           <div className={styles.enrolmentCard}>
@@ -400,7 +392,7 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
                   {formattedTime && (
                     <span className={styles.timeGroup}>
                       <IconClock aria-hidden="true" className={styles.icon} />
-                      <span>{t('common.dateTimeSeparator', 'klo')} {formattedTime}</span>
+                      <span>{t('common.dateTimeSeparator')} {formattedTime}</span>
                     </span>
                   )}
                 </div>
@@ -451,10 +443,7 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
                   className={styles.detailsLink}
                   onClick={() => setIsOpen(false)}
                 >
-                  {t(
-                    'event.cancellation.modal.viewDetailsLink',
-                    'Katso tapahtuma-ajan tiedot'
-                  )}
+                  {t('event.cancellation.modal.viewDetailsLink')}
                 </Link>
               </div>
             )}
@@ -477,10 +466,7 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
           disabled={!canUnenrol || isUnenrolling}
           iconStart={<IconTrash aria-hidden="true" />}
         >
-          {t(
-            'event.cancellation.modal.confirmButton',
-            'Peruuta ilmoittautuminen'
-          )}
+          {t('event.cancellation.modal.confirmButton')}
         </Button>
         <Button
           onClick={() => setIsOpen(false)}
@@ -488,10 +474,7 @@ const UnenrolModal: React.FC<UnenrolModalProps> = ({
           theme={ButtonPresetTheme.Black}
           disabled={isUnenrolling}
         >
-          {t(
-            'event.cancellation.modal.keepButton',
-            'Säilytä ilmoittautuminen'
-          )}
+          {t('event.cancellation.modal.keepButton')}
         </Button>
       </Dialog.ActionButtons>
     </Dialog>
