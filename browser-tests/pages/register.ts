@@ -27,11 +27,11 @@ export const registrationForm = {
   ),
   agreeCheckbox: screen.getByLabelText(/Olen tutustunut/),
 
-  submitButton: screen.getByRole('button', { name: 'Ilmoittaudu mukaan' }),
+  submitButton: screen.getByRole('button', { name: 'Rekisteröi lapsi' }),
 };
 
 export const registrationDone = {
   continueButton: screen.getByRole('button', {
-    name: 'Oma kummilapsiprofiili',
+    name: 'Oma kulttuurilapsiprofiili',
   }),
 };

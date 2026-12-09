@@ -118,7 +118,7 @@ describe('EventOccurrencesTable', () => {
     expect(screen.getByText('Ma 14.9.2026 klo 18:30')).toBeInTheDocument();
     expect(
       screen.getAllByRole('button', {
-        name: `${testVenueName}, näytä paikan tiedot. Avaa valintaikkunan.`,
+        name: `Näytä paikan tiedot: ${testVenueName}`,
       })
     ).toHaveLength(3);
     expect(screen.getByText('66')).toBeInTheDocument();
@@ -499,7 +499,7 @@ describe('EventOccurrencesTable', () => {
     );
 
     const infoBtn = screen.getByRole('button', {
-      name: `${detailedVenue.name}, näytä paikan tiedot. Avaa valintaikkunan.`,
+      name: `Näytä paikan tiedot: ${detailedVenue.name}`,
     });
     expect(infoBtn).toBeInTheDocument();
     expect(infoBtn).toHaveAttribute('aria-haspopup', 'dialog');

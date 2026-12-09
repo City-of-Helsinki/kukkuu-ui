@@ -323,7 +323,7 @@ describe('ChildEventsSearch', () => {
     });
 
     expect(
-      screen.getByText(/Hienoa että olet mukana Kulttuurin kummilapset/)
+      screen.getByText(/Hienoa että olet mukana Helsingin kulttuurilapset/)
     ).toBeInTheDocument();
 
     expect(
@@ -777,7 +777,7 @@ describe('ChildEventsSearch', () => {
     expect(screen.getByText('Varattu tapahtuma')).toBeInTheDocument();
 
     const checkbox = screen.getByRole('checkbox', {
-      name: 'Näytä vain tapahtumat, joissa on tilaa',
+      name: 'Näytä vain ne, joissa on tilaa',
     });
     expect(checkbox).not.toBeChecked();
 
@@ -787,7 +787,7 @@ describe('ChildEventsSearch', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(
       screen.queryByRole('button', {
-        name: /Poista valinta: Näytä vain tapahtumat, joissa on tilaa/,
+        name: /Poista valinta: Näytä vain ne, joissa on tilaa/,
       })
     ).not.toBeInTheDocument();
     expect(
@@ -816,7 +816,7 @@ describe('ChildEventsSearch', () => {
     expect(screen.queryByText('Varattu tapahtuma')).not.toBeInTheDocument();
 
     const removeBadgeBtn = screen.getByRole('button', {
-      name: /Poista valinta: Näytä vain tapahtumat, joissa on tilaa/,
+      name: /Poista valinta: Näytä vain ne, joissa on tilaa/,
     });
     expect(removeBadgeBtn).toBeInTheDocument();
     expect(
@@ -841,7 +841,7 @@ describe('ChildEventsSearch', () => {
     expect(screen.getByText('Varattu tapahtuma')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', {
-        name: /Poista valinta: Näytä vain tapahtumat, joissa on tilaa/,
+        name: /Poista valinta: Näytä vain ne, joissa on tilaa/,
       })
     ).not.toBeInTheDocument();
     expect(
@@ -849,7 +849,7 @@ describe('ChildEventsSearch', () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole('checkbox', {
-        name: 'Näytä vain tapahtumat, joissa on tilaa',
+        name: 'Näytä vain ne, joissa on tilaa',
       })
     ).not.toBeChecked();
   });
@@ -874,7 +874,7 @@ describe('ChildEventsSearch', () => {
     });
     expect(
       screen.getByRole('button', {
-        name: /Poista valinta: Näytä vain tapahtumat, joissa on tilaa/i,
+        name: /Poista valinta: Näytä vain ne, joissa on tilaa/i,
       })
     ).toBeInTheDocument();
 
@@ -890,7 +890,7 @@ describe('ChildEventsSearch', () => {
     });
     expect(
       screen.queryByRole('button', {
-        name: /Poista valinta: Näytä vain tapahtumat, joissa on tilaa/i,
+        name: /Poista valinta: Näytä vain ne, joissa on tilaa/i,
       })
     ).not.toBeInTheDocument();
   });
@@ -1069,7 +1069,7 @@ describe('ChildEventsSearch', () => {
       ).toBeInTheDocument();
     });
     expect(
-      screen.queryByText(/Hienoa että olet mukana Kulttuurin kummilapset/)
+      screen.queryByText(/Hienoa että olet mukana Helsingin kulttuurilapset/)
     ).not.toBeInTheDocument();
     expect(
       screen.queryByText(/CMS Page Body Content That Should Not Appear As Ingress/)
@@ -1435,7 +1435,7 @@ describe('ChildEventsSearch', () => {
 
     await user.click(
       screen.getByRole('checkbox', {
-        name: 'Näytä vain tapahtumat, joissa on tilaa',
+        name: 'Näytä vain ne, joissa on tilaa',
       })
     );
     await user.click(

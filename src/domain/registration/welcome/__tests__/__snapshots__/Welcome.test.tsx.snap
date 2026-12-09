@@ -12,7 +12,7 @@ exports[`renders snapshot correctly 1`] = `
         class="_welcome_850791"
       >
         <h1>
-          Tervetuloa kulttuurin kummilapseksi!
+          Tervetuloa Helsingin kulttuurilapseksi!
         </h1>
         <div
           class="_imgWrapper_1fbb90 _tada_850791"
@@ -23,12 +23,12 @@ exports[`renders snapshot correctly 1`] = `
           />
         </div>
         <button
-          aria-label="Oma kummilapsiprofiili"
+          aria-label="Oma kulttuurilapsiprofiili"
           class="Button-module_button__P7hTI Button-module_primary__b-5q5 Button-module_theme-black__fKE1n _submitButton_850791"
           type="button"
         >
           <span>
-            Oma kummilapsiprofiili
+            Oma kulttuurilapsiprofiili
           </span>
         </button>
       </div>

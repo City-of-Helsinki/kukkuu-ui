@@ -73,7 +73,7 @@ describe('ManageSubscriptionsForm', () => {
     renderForm([]);
     expect(
       screen.getByRole('checkbox', {
-        name: 'Haluan viestejä uusista kummitapahtumista',
+        name: 'Haluan viestejä uusista Helsingin kulttuurilasten tapahtumista',
       })
     ).toBeInTheDocument();
     expect(getSubmitButton()).toBeInTheDocument();

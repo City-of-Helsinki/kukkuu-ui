@@ -605,7 +605,7 @@ describe('<UserNavigation />', () => {
     // Reopen dropdown and query profile button afresh before clicking
     await user.click(toggleButton);
     const profileItem = screen.getByRole('button', {
-      name: 'Kulttuurilapset-profiili',
+      name: 'Kulttuurilapsiprofiili',
     });
     expect(profileItem).toBeInTheDocument();
     await user.click(profileItem);
@@ -667,7 +667,7 @@ describe('<UserNavigation />', () => {
         expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
 
         const profileItem = screen.getByRole('button', {
-          name: 'Kulttuurilapset-profiili',
+          name: 'Kulttuurilapsiprofiili',
         });
         await user.click(profileItem);
 
@@ -732,7 +732,7 @@ describe('<UserNavigation />', () => {
         expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
 
         const profileItem = screen.getByRole('button', {
-          name: 'Kulttuurilapset-profiili',
+          name: 'Kulttuurilapsiprofiili',
         });
         await user.click(profileItem);
 

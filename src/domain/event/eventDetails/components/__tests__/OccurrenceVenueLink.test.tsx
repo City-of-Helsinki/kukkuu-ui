@@ -25,7 +25,7 @@ describe('OccurrenceVenueLink', () => {
     );
 
     const button = screen.getByRole('button', {
-      name: `${venue.name}, näytä paikan tiedot. Avaa valintaikkunan.`,
+      name: `Näytä paikan tiedot: ${venue.name}`,
     });
     expect(button).toBeInTheDocument();
     expect(button).toHaveAttribute('aria-haspopup', 'dialog');
@@ -50,7 +50,7 @@ describe('OccurrenceVenueLink', () => {
 
     expect(
       screen.getByRole('button', {
-        name: `${venueName}, näytä paikan tiedot. Avaa valintaikkunan.`,
+        name: `Näytä paikan tiedot: ${venueName}`,
       })
     ).toBeInTheDocument();
     expect(
@@ -64,7 +64,7 @@ describe('OccurrenceVenueLink', () => {
 
     expect(
       screen.getByRole('button', {
-        name: "O'Conner & Sons, näytä paikan tiedot. Avaa valintaikkunan.",
+        name: "Näytä paikan tiedot: O'Conner & Sons",
       })
     ).toBeInTheDocument();
   });

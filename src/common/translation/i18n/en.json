@@ -1,9 +1,9 @@
 {
   "requiredLabelSuffix": "indicates a mandatory field",
   "api": {
-    "errorMessage": "An error occured. Please try again later"
+    "errorMessage": "An error occurred. Please try again later."
   },
-  "appName": "Culture Kids",
+  "appName": "Helsinki Culture Kids",
   "article": {
     "error": {
       "failedToLoad": "Failed to load article"
@@ -19,7 +19,7 @@
     }
   },
   "authentication": {
-    "errorMessage": "An error occured while logging in. Please try again",
+    "errorMessage": "An error occurred while logging in. Please try again.",
     "login": {
       "text": "Log in",
       "shortText": "Log in"
@@ -87,13 +87,13 @@
     "closeButtonLabelText": "Close",
     "error": {
       "description": "Please try again later",
-      "title": "An error occured"
+      "title": "An error occurred"
     },
     "form": {
       "leave": {
         "warning": {
           "title": "Leave this page?",
-          "text": "Are you sure you want to leave the site? You will lose all unsaved data.",
+          "text": "Are you sure you want to leave the page? You will lose all unsaved data.",
           "confirm": "Leave page"
         }
       }
@@ -124,7 +124,7 @@
     "openInNewTabAriaLabel": "Opens in a new tab",
     "profile": {
       "goToProfile": {
-        "buttonText": "Go to your Culture Kid profile"
+        "buttonText": "My Culture Kid profile"
       }
     },
     "select": {
@@ -146,19 +146,19 @@
     "hero": {
       "title": "Account",
       "titleWithGreeting": "Account – Hi {{firstName}}!",
-      "description": "Here you can see your children's upcoming events and invitation letters by season. You can cancel registrations, edit children's and guardian's details, or register a new child."
+      "description": "Here you can see your children's upcoming events and seasonal invitations. You can cancel registrations, edit the children's and accompanying adult's details, or register a new child."
     },
     "guardian": {
-      "heading": "Guardian",
+      "heading": "Accompanying adult",
       "phoneNumber": "tel. {{phoneNumber}}",
       "edit": {
         "buttonText": "Edit details",
-        "ariaLabel": "Edit details: guardian. Opens a dialog."
+        "ariaLabel": "Edit the accompanying adult's details. Opens a dialog."
       }
     },
     "common": {
       "message": {
-        "serviceDescription": "We are delighted that you are involved in Culture Kids! Here you can view event invitations and register for events. All Culture Kids are welcome to attend two events per year, one event in the spring and one in the autumn. Sometimes there may be more events available, in which case we will announce it separately. We are looking forward to seeing you!"
+        "serviceDescription": "We are delighted that you are involved in Helsinki Culture Kids! Here you can view event invitations and register for events. All Culture Kids are welcome to attend two events per year, one event in the spring and one in the autumn. Sometimes there may be more events available, in which case we will announce it separately. We are looking forward to seeing you!"
       }
     },
     "addChildMutation": {
@@ -174,7 +174,7 @@
         "delete": {
           "prompt": {
             "heading": "Are you sure you want to delete the child's information?",
-            "text": "By removing the child's information you will stop receiving invites to events."
+            "text": "If you delete the child's details, the child will no longer receive invitations to events."
           },
           "ariaLabel": "Remove child profile. Opens a dialog.",
           "text": "Remove child profile"
@@ -193,7 +193,7 @@
         "buttonAriaLabel": "Register a new child. Opens a dialog."
       },
       "emptyState": {
-        "title": "No children added",
+        "title": "No Culture Kids",
         "text": "You have not registered any Culture Kids yet. You can register a child to get started with cultural experiences!"
       }
     },
@@ -258,7 +258,7 @@
     },
     "successToast": {
       "heading": "Registration for event successful",
-      "paragraph": "We sent you a confirmation message by email where you can find more information about the event"
+      "paragraph": "We sent a confirmation message to your email address. It contains more information about the event."
     },
     "cancellation": {
       "disabledDescription": "The event starts in less than {{unerolHoursBeforeOccurrence}} hours, unfortunately you can no longer cancel your registration.",
@@ -267,7 +267,7 @@
   },
   "enrollPage": {
     "message": {
-      "cantEnrollNotice": "Please note, that you cannot register for this event.",
+      "cantEnrollNotice": "Please note that you cannot register for this event.",
       "registrationNotOpen": "Registration has not opened yet",
       "registrationOpens": "Registration opens {{date}} at {{time}}"
     }
@@ -354,11 +354,11 @@
       "addressLabel": "Address",
       "accessibilityLabel": "Accessibility",
       "accessibilityAriaLabel": "Show accessibility information",
-      "speechlessLabel": "Speechless performance",
-      "speechlessAriaLabel": "Speechless performance",
+      "speechlessLabel": "Wordless performance",
+      "speechlessAriaLabel": "Wordless performance",
       "close": "Close",
       "venueAddressAriaLabel": "Show address: {{address}}",
-      "venueInfoAriaLabel": "{{venue}}, show venue details. Opens a dialog.",
+      "venueInfoAriaLabel": "Show venue details: {{venue}}",
       "enrolButton": "Enrol",
       "enrolButtonAriaLabel": "Enrol, {{dateTime}}. Opens a dialog.",
       "enrolExternalButtonAriaLabel": "Enrol, {{dateTime}}",
@@ -432,21 +432,21 @@
     }
   },
   "eventRedirectPage": {
-    "continue": "Yes, I want to receive my password!",
+    "continue": "Yes, I want to get my password!",
     "copyPassword": "Copy the password",
-    "description": "Registration for this event takes place on external ticket service (Ticketmaster, Lippupiste or Tixly) outside the Culture Kids service. There you can create a free-of-charge account, if you do not already have one. You can browse all the available events and register for any of them, as long as there are still places available.",
+    "description": "Registration for this event takes place on external ticket service outside the Helsinki Culture Kids service. There you can create a free-of-charge account, if you do not already have one. You can browse all the available events and register for any of them, as long as there are still places available.",
     "passwordAcquireHeading": "Personal password",
-    "passwordAcquireDescription": "In the next phase, you will receive a personal password that will allow you to book tickets on external ticket service. Please note that these events are only available by using the link below.",
-    "passwordCopyDescription": "Copy the password and then continue to the external ticket system service (Ticketmaster, Lippupiste or Tixly).",
+    "passwordAcquireDescription": "In the next step, you will receive a personal password that will allow you to book tickets on external ticketing service. Please note that these events are only available through the link below.",
+    "passwordCopyDescription": "Copy the password and then continue to the external ticket system service.",
     "passwordLabel": "Your personal password:",
     "title": "Register for an event",
-    "unexpectedError": "An unexpected error took place",
+    "unexpectedError": "An unexpected error occurred",
     "noFreeTicketSystemPasswordsLeftLabel": "Unfortunately there are no more passwords left"
   },
   "feedback": {
     "giveFeedback": {
-      "label": "Give feedback of the Culture Kids service",
-      "link": "https://docs.google.com/forms/d/e/1FAIpQLSfpPCeAdiT9pcMRazxqA9DW-mbqoN2kNwaV53XydjzHWdyFKw/viewform?usp=pp_url&entry.1982410290=Kulttuurin%20kummilapset"
+      "label": "Give feedback on Helsinki Culture Kids",
+      "link": "https://palautteet.hel.fi/en/"
     }
   },
   "footer": {
@@ -460,7 +460,7 @@
     "cimodeTooltipLabel": "More information about translation tool"
   },
   "home": {
-    "coronaNotice": "All events have been cancelled for the time being, due to the coronavirus. But please don’t let that stop you from joining Culture Kids! We will share more information with everyone who has registered when events can once again be held safely.",
+    "coronaNotice": "All events have been cancelled for the time being, due to the coronavirus. But please don’t let that stop you from joining Helsinki Culture Kids! We will share more information with everyone who has registered when events can once again be held safely.",
     "instructions": {
       "section1": {
         "heading": "What does the activity offer?",
@@ -503,14 +503,14 @@
     },
     "registration": {
       "title": "Register child",
-      "text": "Start by entering the hometown and year of birth of the participating child. After this, you will be able to log in to the service and provide other necessary information. This should only take a few minutes.",
+      "text": "Start by entering the hometown and year of birth of the child you want to register. You can then log in to the service and complete your child's Culture Kid profile. This only takes a few minutes.",
       "submitButton": "Register child"
     }
   },
   "homePage": {
     "hero": {
-      "buttonText": "Register",
-      "descriptionText": "All children living in Helsinki born in and after 2020 are invited to become Culture Kids. The kids are invited to two events each year until they start school. These events are free of charge."
+      "buttonText": "Register your child ",
+      "descriptionText": "All Helsinki residents aged 0–6 are invited to become Culture Kids. \\nWe offer free-of-charge arts and cultural events for Culture Kids in Helsinki, to be enjoyed together with a close adult. Sign up now to enjoy a wide range of shared cultural experiences!"
     },
     "preliminaryForm": {
       "childBirthyear": {
@@ -529,7 +529,7 @@
       },
       "verifyInformation": {
         "checkbox": {
-          "label": "I assure that the information I have provided is correct"
+          "label": "I confirm that the information I have provided is correct"
         }
       }
     }
@@ -556,7 +556,7 @@
   },
   "applicationError": {
     "return": {
-      "text": "To front page"
+      "text": "Go to the front page"
     },
     "text": "Something went wrong. Try again later.",
     "title": "An error occurred"
@@ -576,8 +576,8 @@
         },
         "name": {
           "input": {
-            "label": "Child’s first name",
-            "placeholder": "Enter child's first name"
+            "label": "Child’s name",
+            "placeholder": "Enter child's name"
           }
         },
         "homeCity": {
@@ -597,7 +597,7 @@
         "postalCode": {
           "input": {
             "error": {
-              "length": "Postal code has to be 5 characters long"
+              "length": "The postal code must be five characters long."
             },
             "label": "Postal code",
             "placeholder": "Enter postal code"
@@ -605,22 +605,22 @@
         },
         "relationship": {
           "input": {
-            "label": "Guardian’s relationship to the child"
+            "label": "Relationship to the child"
           }
         }
       },
       "guardian": {
         "email": {
           "input": {
-            "error": "This email address is not valid",
-            "label": "E-mail address",
-            "placeholder": "Enter e-mail address",
+            "error": "The email address is invalid.",
+            "label": "Email address",
+            "placeholder": "Enter email address",
             "notChanged": "You haven't changed your email yet, so there's nothing to update"
           },
           "verificationToken": {
             "input": {
-              "label": "Verification token",
-              "placeholder": "Enter verification token",
+              "label": "Verification code",
+              "placeholder": "Enter the verification code",
               "helper": "Click 'request code' and wait for the verification code to be sent by email and enter the code in this field."
             },
             "request": {
@@ -633,11 +633,11 @@
             }
           },
           "change": {
-            "button": "Change the email",
+            "button": "Change  email address",
             "info": "This only changes the email address that messages are sent to. You can change your sign-in email address in <profileLink>Helsinki Profile</profileLink>."
           },
           "errors": {
-            "unsuccessful": "Failed to update email"
+            "unsuccessful": "Failed to update email address"
           }
         },
         "firstName": {
@@ -652,7 +652,7 @@
         "language": {
           "input": {
             "label": "Language of the service",
-            "placeholder": "Enter guardian’s preferred language"
+            "placeholder": "Select your preferred language of communication"
           }
         },
         "lastName": {
@@ -669,16 +669,16 @@
         },
         "hasAcceptedCommunication": {
           "input": {
-            "label": "I would like to receive messages about new Culture Kids events"
+            "label": "I would like to receive messages about new Helsinki Culture Kids events"
           }
         }
       }
     },
-    "heading": "Sign up",
+    "heading": "Register your child",
     "notEligible": {
       "buttonText": "Click here to find cultural events for your child!",
       "otherOptionsLink": "https://tapahtumat.hel.fi/en/search?onlyChildrenEvents=true",
-      "text": "Your child is unfortunately not eligible for the Culture Kids programme due to their date of birth or hometown.",
+      "text": "Your child is unfortunately not eligible for the Helsinki Culture Kids programme due to their date of birth or hometown. The programme is intended exclusively for children aged 0–6 years who live in Helsinki. ",
       "title": "We’re sorry."
     },
     "submitMutation": {
@@ -687,7 +687,7 @@
     },
     "welcome": {
       "hero": {
-        "header": "Welcome to the Culture Kids programme!"
+        "header": "Welcome to the Helsinki Culture Kids programme!"
       }
     }
   },
@@ -702,7 +702,7 @@
   "validation": {
     "maxLength": "Field is too long",
     "date": {
-      "unSupported": "The year of birth is unsupported and cannot be in future"
+      "unSupported": "The birth year you entered is not valid. Only children aged 0–6 can be registered for this service"
     },
     "general": {
       "required": "Mandatory field"
@@ -724,8 +724,8 @@
       "searchTextPlaceholder": "Search text",
       "searchButtonLabelText": "Search",
       "loadMoreButtonLabelText": "Load more",
-      "noResultsTitle": "No search results",
-      "noResultsText": "",
+      "noResultsTitle": "No events were found matching your search criteria.",
+      "noResultsText": "Try changing or reducing the search criteria.",
       "buttonClearFilters": "Clear filters",
       "error": "Failed to load articles"
     },
@@ -772,7 +772,7 @@
       },
       "matomo": {
         "title": "Matomo",
-        "text": "Matomo Analytics software is being used to follow and improve the website to better attend to user's needs.",
+        "text": "We use Matomo Analytics to monitor and improve the website to better meet users' needs.",
         "expandAriaLabel": "Show cookie information related to the Matomo.",
         "checkboxAriaDescription": "Matomo uses cookies."
       }
@@ -800,12 +800,12 @@
   },
   "subscriptions": {
     "manage": {
-      "title": "Subscriptions Management",
-      "description": "Hello {{firstName}}! In the form below, you can see the status of your subscriptions regarding communications.",
+      "title": "Manage communications",
+      "description": "Hello {{firstName}}! You can view the status of your communication subscriptions in the form below.",
       "form": {
         "fields": {
           "hasAcceptedCommunication": {
-            "label": "I would like to receive messages about new Culture Kids events"
+            "label": "I would like to receive messages about new Helsinki Culture Kids events"
           }
         },
         "submit": {
@@ -818,7 +818,7 @@
           }
         },
         "query": {
-          "authTokenErrorMessage": "Problem loading your information. Login with your credentials or try again with a newer link to the subscriptions management page.",
+          "authTokenErrorMessage": "There was a problem loading your information. Log in with your credentials or try again using a newer link to the subscription management page.",
           "authenticatedErrorMessage": "There was a problem loading your data. Please try logging into the service again."
         }
       }
@@ -830,14 +830,14 @@
     "childNotFoundNotification": "The requested child was not found in your profile. Displaying events for the first child.",
     "hero": {
       "title": "Search events",
-      "description": "We are delighted that you are involved in Culture Kids! Here you can view event invitations and register for events. All Culture Kids are welcome to attend two events per year, one event in the spring and one in the autumn. Sometimes there may be more events available, in which case we will announce it separately. We are looking forward to seeing you!",
+      "description": "We are delighted that you are involved in Helsinki Culture Kids! Here you can view event invitations and register for events. All Culture Kids are welcome to attend two events per year, one event in the spring and one in the autumn. Sometimes there may be more events available, in which case we will announce it separately. We are looking forward to seeing you!",
       "selectChild": "Child",
-      "selectChildRequired": "Child",
+      "selectChildRequired": "Child *",
       "selectChildPlaceholder": "Select child",
       "childAge": "{{age}} years"
     },
     "childSelector": {
-      "description": "Select child and click Search events to update search results."
+      "description": "Select a child and click Search events to update the search results."
     },
     "stickyHeader": {
       "resultsForChild": "Search results for the Culture Kid",
@@ -860,7 +860,7 @@
       "accessibilityTooltipLabel": "More information about accessibility",
       "languageLabel": "Language",
       "languagePlaceholder": "Select language",
-      "availableOnlyLabel": "Show only events with available spots",
+      "availableOnlyLabel": "Show only events with available places",
       "familyOnlyLabel": "Show only family events",
       "submitButton": "Search events",
       "clearButton": "Clear selections",
@@ -896,7 +896,7 @@
       "badgeWithCount": "{{label}} ({{count}})",
       "alreadyEnrolledNotice": "You are already enrolled in this event.",
       "alreadyEnrolledSeasonNotice": "You are already enrolled in another event for this season.",
-      "yearlyLimitReachedNotice": "Yearly enrolment limit reached."
+      "yearlyLimitReachedNotice": "Annual registration limit reached."
     },
     "error": {
       "title": "Failed to load events",

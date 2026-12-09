@@ -48,7 +48,7 @@ async function fillChildForm(
   await user.clear(birthyearInput);
   await user.type(birthyearInput, '2022');
   await user.type(
-    within(dialog).getByLabelText(/lapsen etunimi/i),
+    within(dialog).getByLabelText(/lapsen nimi/i),
     'Testi Lapsi'
   );
   await user.type(
@@ -205,7 +205,7 @@ describe('ProfileChildrenList', () => {
       mockProfile(baseProfile);
       render(<ProfileChildrenList />, []);
 
-      expect(screen.getByText('Ei kummilapsia')).toBeInTheDocument();
+      expect(screen.getByText('Ei kulttuurilapsia')).toBeInTheDocument();
     });
 
     it('renders skeleton loader when profile is loading', () => {
