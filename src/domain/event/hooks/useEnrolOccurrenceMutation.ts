@@ -152,12 +152,7 @@ export function useEnrolOccurrenceMutation({
       ) {
         refetchEventQuery();
         onClose?.();
-        toast.error(
-          t(
-            'enrollment.showEventInfo.occurrenceFull',
-            'Tapahtuma-aika on täynnä.'
-          )
-        );
+        toast.error(t('enrollment.showEventInfo.occurrenceFull'));
       } else if (
         containsError(
           error.graphQLErrors,

@@ -22,7 +22,7 @@ export const EventSearchFilterBadges: React.FC = () => {
   return (
     <section
       className={styles.filterBadgesWrapper}
-      aria-label={t('search.filter.activeFilters', 'Valitut suodattimet')}
+      aria-label={t('search.filter.activeFilters')}
     >
       <div className={styles.filterBadgesList}>
         {activeBadges.map((badge) => (

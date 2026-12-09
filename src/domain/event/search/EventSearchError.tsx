@@ -22,7 +22,7 @@ export const EventSearchError: React.FC = () => {
       ref={resultsHeadingRef}
       tabIndex={-1}
       className={styles.resultsSection}
-      aria-label={t('search.results.sectionLabel', 'Hakutulokset')}
+      aria-label={t('search.results.sectionLabel')}
     >
       <div role="alert">
         <Notification

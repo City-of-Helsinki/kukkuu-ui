@@ -277,7 +277,7 @@ export const EnrolOccurrenceModal: React.FC<EnrolOccurrenceModalProps> = ({
           {formattedTime && (
             <div className={styles.metaInline}>
               <IconClock aria-hidden="true" className={styles.icon} />
-              <span>{`${t('common.dateTimeSeparatorCapitalized', 'Klo')} ${formattedTime}`}</span>
+              <span>{`${t('common.dateTimeSeparatorCapitalized')} ${formattedTime}`}</span>
             </div>
           )}
         </div>
