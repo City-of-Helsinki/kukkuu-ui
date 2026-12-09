@@ -99,19 +99,11 @@ export const EventTicketSystemSection: React.FC<
       const code = err.graphQLErrors?.[0]?.extensions?.code;
       if (code === 'NO_FREE_TICKET_SYSTEM_PASSWORDS_ERROR') {
         setAssignError(
-          t(
-            'eventRedirectPage.noFreeTicketSystemPasswordsLeftLabel',
-            'Valitettavasti salasanoja ei ole enää jäljellä'
-          )
+          t('eventRedirectPage.noFreeTicketSystemPasswordsLeftLabel')
         );
       } else {
         Sentry.captureException(err);
-        setAssignError(
-          t(
-            'eventRedirectPage.unexpectedError',
-            'Odottamaton virhe salasanan lunastamisessa.'
-          )
-        );
+        setAssignError(t('eventRedirectPage.unexpectedError'));
       }
     },
   });
@@ -171,10 +163,7 @@ export const EventTicketSystemSection: React.FC<
             disabled={isAssigning}
             data-testid="claim-password-button"
           >
-            {t(
-              'eventRedirectPage.continue',
-              'Kyllä, lunastan salasanan!'
-            )}
+            {t('eventRedirectPage.continue')}
           </Button>
         </div>
       );
@@ -182,10 +171,7 @@ export const EventTicketSystemSection: React.FC<
 
     return (
       <p className={styles.noFreePasswords}>
-        {t(
-          'eventRedirectPage.noFreeTicketSystemPasswordsLeftLabel',
-          'Valitettavasti salasanoja ei ole enää jäljellä'
-        )}
+        {t('eventRedirectPage.noFreeTicketSystemPasswordsLeftLabel')}
       </p>
     );
   };
@@ -195,14 +181,11 @@ export const EventTicketSystemSection: React.FC<
       return (
         <div className={styles.card} data-testid="ticket-system-password-card">
           <h3 className={styles.subHeading}>
-            {t('eventRedirectPage.passwordLabel', 'Henkilökohtainen salasanasi:')}
+            {t('eventRedirectPage.passwordLabel')}
           </h3>
           <ExternalTicketSystemPassword password={activePassword} />
           <p className={styles.cardDescription}>
-            {t(
-              'eventRedirectPage.passwordCopyDescription',
-              'Kopioi salasana ja jatka sitten kummilapsipalvelun ulkoiseen lipunmyyntipalveluun.'
-            )}
+            {t('eventRedirectPage.passwordCopyDescription')}
           </p>
 
           {participantsText && (
@@ -218,20 +201,13 @@ export const EventTicketSystemSection: React.FC<
                 openInNewTab
                 className={styles.continueButton}
               >
-                {t(
-                  'externalTicketSystemEvent.continueButton',
-                  'Jatka ulkoiseen lipunmyyntipalveluun'
-                )}
+                {t('externalTicketSystemEvent.continueButton')}
               </AnchorButton>
             </div>
           )}
 
           <p className={styles.extraInfo}>
-            {t(
-              'externalTicketSystemEvent.extraInfo',
-              'Mikäli et varaa paikkoja nyt, löydät salasanasi ' +
-                'myöhempää käyttöä varten lapsen tulevista tapahtumista.'
-            )}
+            {t('externalTicketSystemEvent.extraInfo')}
           </p>
         </div>
       );
@@ -257,17 +233,10 @@ export const EventTicketSystemSection: React.FC<
     return (
       <div className={styles.card} data-testid="ticket-system-acquire-card">
         <h3 className={styles.subHeading}>
-          {t(
-            'eventRedirectPage.passwordAcquireHeading',
-            'Henkilökohtainen salasana'
-          )}
+          {t('eventRedirectPage.passwordAcquireHeading')}
         </h3>
         <p className={styles.cardDescription}>
-          {t(
-            'eventRedirectPage.passwordAcquireDescription',
-            'Seuraavassa vaiheessa saat henkilökohtaisen salasanan, ' +
-              'jolla pääset varaamaan liput ulkoisesta lipunmyyntipalvelusta.'
-          )}
+          {t('eventRedirectPage.passwordAcquireDescription')}
         </p>
 
         {participantsText && (
@@ -288,13 +257,10 @@ export const EventTicketSystemSection: React.FC<
     >
       <ContentContainer>
         <h2 id="ticket-system-heading" className={styles.heading}>
-          {t('eventRedirectPage.title', 'Ilmoittaudu tapahtumaan')}
+          {t('eventRedirectPage.title')}
         </h2>
         <p className={styles.description}>
-          {t(
-            'eventRedirectPage.description',
-            'Tapahtumaan ilmoittaudutaan kummilapsipalvelun ulkoisessa lipunmyyntipalvelussa.'
-          )}
+          {t('eventRedirectPage.description')}
         </p>
 
         {assignError && (
@@ -306,7 +272,7 @@ export const EventTicketSystemSection: React.FC<
               notificationAriaLabel={t(
                 'consent.texts.ui.notificationAriaLabel'
               )}
-              label={t('common.error.title', 'Virhe')}
+              label={t('common.error.title')}
               closeButtonLabelText={t('common.closeButtonLabelText')}
               onClose={() => setAssignError(null)}
             >
@@ -323,7 +289,7 @@ export const EventTicketSystemSection: React.FC<
               notificationAriaLabel={t(
                 'consent.texts.ui.notificationAriaLabel'
               )}
-              label={t('common.error.title', 'Virhe')}
+              label={t('common.error.title')}
             >
               {t('eventRedirectPage.unexpectedError')}
             </Notification>

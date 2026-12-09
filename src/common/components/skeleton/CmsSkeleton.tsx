@@ -135,7 +135,7 @@ export const BreadcrumbSkeleton: React.FC<BreadcrumbSkeletonProps> = ({
   const label =
     ariaLabelProp ??
     ariaLabel ??
-    t('common.breadcrumbLoadingLabel', 'Ladataan murupolkua');
+    t('common.breadcrumbLoadingLabel');
 
   return (
     <nav

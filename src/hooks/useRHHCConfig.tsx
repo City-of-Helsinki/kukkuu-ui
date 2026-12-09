@@ -79,7 +79,7 @@ export default function useRHHCConfig(): Config {
         loadMoreButtonLabelText: t('common.loadMoreButtonLabelText'),
         showAllText: t('common.showAllText'),
         archiveSearch: {
-          title: t('cms.archiveSearch.title', 'Ajankohtaista'),
+          title: t('cms.archiveSearch.title'),
           searchTextPlaceholder: t('cms.archiveSearch.searchTextPlaceholder'),
           searchButtonLabelText: t('cms.archiveSearch.searchButtonLabelText'),
           loadMoreButtonLabelText: t(

@@ -113,7 +113,7 @@ const ProfileEnrolledEventCard: React.FC<ProfileEnrolledEventCardProps> = ({
     occurrence?.time,
     event.duration,
     i18n.language,
-    t('common.dateTimeSeparator', 'klo')
+    t('common.dateTimeSeparator')
   );
 
   const venueText = getVenueText(occurrence?.venue);

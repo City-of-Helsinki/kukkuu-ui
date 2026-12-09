@@ -125,7 +125,7 @@ const ChildEventsSearchResults: React.FC = () => {
       )}
       <section
         className={styles.resultsSection}
-        aria-label={t('search.results.sectionLabel', 'Hakutulokset')}
+        aria-label={t('search.results.sectionLabel')}
         aria-busy={isLoading ? 'true' : undefined}
       >
         <div
