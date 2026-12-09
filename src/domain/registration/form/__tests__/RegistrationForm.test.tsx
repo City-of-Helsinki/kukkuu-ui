@@ -105,7 +105,7 @@ function renderRegistrationForm(props = {}) {
 const getAddChildButton = () =>
   screen.getByRole('button', { name: /Lisää lapsi/i });
 const getSubmitButton = () =>
-  screen.getByRole('button', { name: 'Ilmoittaudu mukaan' });
+  screen.getByRole('button', { name: 'Rekisteröi lapsi' });
 
 describe('RegistrationForm', () => {
   beforeEach(() => {
@@ -131,7 +131,7 @@ describe('RegistrationForm', () => {
     it('renders the main registration heading', async () => {
       renderRegistrationForm();
       expect(
-        await screen.findByRole('heading', { name: 'Tule mukaan' })
+        await screen.findByRole('heading', { name: 'Rekisteröi lapsi' })
       ).toBeInTheDocument();
     });
 
@@ -170,7 +170,7 @@ describe('RegistrationForm', () => {
       renderRegistrationForm();
       expect(
         await screen.findByRole('checkbox', {
-          name: 'Haluan viestejä uusista kummitapahtumista',
+          name: 'Haluan viestejä uusista Helsingin kulttuurilapset -tapahtumista',
         })
       ).toBeChecked();
     });

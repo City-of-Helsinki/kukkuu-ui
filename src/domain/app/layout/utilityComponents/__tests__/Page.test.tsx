@@ -17,7 +17,7 @@ describe('<Page />', () => {
 
     await waitFor(() => expect(document.title.length > 0).toEqual(true));
     expect(document.title).toMatchInlineSnapshot(
-      `"Page component - Kulttuurin kummilapset"`
+      `"Page component - Helsingin kulttuurilapset"`
     );
   });
 

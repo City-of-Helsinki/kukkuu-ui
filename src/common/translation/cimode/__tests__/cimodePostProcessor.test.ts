@@ -83,7 +83,7 @@ describe('cimodePostProcessor', () => {
 
     // Without CIMODE
     setCimodeActive(false);
-    expect(i18n.t('appName')).toBe('Kulttuurin kummilapset');
+    expect(i18n.t('appName')).toBe('Helsingin kulttuurilapset');
 
     // With CIMODE
     setCimodeActive(true);

@@ -196,7 +196,7 @@ exports[`Profile > renders profile correctly 1`] = `
           <h3
             class="_emptyTitle_b3eb16"
           >
-            Ei kummilapsia
+            Ei kulttuurilapsia
           </h3>
           <p
             class="_emptyText_b3eb16"
@@ -280,7 +280,7 @@ exports[`Profile > renders profile correctly 1`] = `
           </p>
           <button
             aria-haspopup="dialog"
-            aria-label="Muokkaa tietoja: lähiaikuinen. Avaa valintaikkunan."
+            aria-label="Muokkaa lähiaikuisen tietoja. Avaa valintaikkunan."
             class="Button-module_button__P7hTI Button-module_supplementary__uEAdn Button-module_theme-black__fKE1n _editButton_69ddc7"
             type="button"
           >

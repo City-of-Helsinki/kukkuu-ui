@@ -15,11 +15,11 @@ describe('<HomeHero />', () => {
     );
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Kulttuurin kummilapset' })
+      screen.getByRole('heading', { level: 1, name: 'Helsingin kulttuurilapset' })
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Kaikki vuodesta 2020 eteenpäin syntyvät helsinkiläiset lapset/
+        /Kulttuurilapseksi ovat tervetulleita kaikki 0–6-vuotiaat helsinkiläiset/
       )
     ).toBeInTheDocument();
 
@@ -73,7 +73,7 @@ describe('<HomeHero />', () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByText(
-        /Kaikki vuodesta 2020 eteenpäin syntyvät helsinkiläiset lapset/
+        /Kulttuurilapseksi ovat tervetulleita kaikki 0–6-vuotiaat helsinkiläiset/
       )
     ).not.toBeInTheDocument();
   });
@@ -106,7 +106,7 @@ describe('<HomeHero />', () => {
     );
 
     const profileLink = screen.getByRole('link', {
-      name: 'Oma kummilapsiprofiili',
+      name: 'Oma kulttuurilapsiprofiili',
     });
     expect(profileLink).toHaveAttribute('href', '/profile');
   });

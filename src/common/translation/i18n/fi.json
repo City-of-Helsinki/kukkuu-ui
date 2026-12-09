@@ -3,7 +3,7 @@
   "api": {
     "errorMessage": "Tapahtui virhe. Yritä myöhemmin uudestaan"
   },
-  "appName": "Kulttuurin kummilapset",
+  "appName": "Helsingin kulttuurilapset",
   "article": {
     "error": {
       "failedToLoad": "Artikkelin lataaminen epäonnistui"
@@ -124,7 +124,7 @@
     "openInNewTabAriaLabel": "Avautuu uudessa välilehdessä",
     "profile": {
       "goToProfile": {
-        "buttonText": "Oma kummilapsiprofiili"
+        "buttonText": "Oma kulttuurilapsiprofiili"
       }
     },
     "select": {
@@ -153,12 +153,12 @@
       "phoneNumber": "p. {{phoneNumber}}",
       "edit": {
         "buttonText": "Muokkaa tietoja",
-        "ariaLabel": "Muokkaa tietoja: lähiaikuinen. Avaa valintaikkunan."
+        "ariaLabel": "Muokkaa lähiaikuisen tietoja. Avaa valintaikkunan."
       }
     },
     "common": {
       "message": {
-        "serviceDescription": "Hienoa että olet mukana Kulttuurin kummilapset -toiminnassa! Täällä voit tarkastella tapahtumakutsuja ja ilmoittautua tapahtumiin. Kummilapsi voi osallistua vuosittain kahteen tapahtumaan, yhteen tapahtumaan keväällä ja yhteen tapahtumaan syksyllä. Joskus tapahtumia voi olla tarjolla enemmän, silloin ilmoitamme siitä erikseen. Nähdään kulttuurin parissa!"
+        "serviceDescription": "Hienoa että olet mukana Helsingin kulttuurilapset -toiminnassa! Täällä voit tarkastella tapahtumakutsuja ja ilmoittautua tapahtumiin. Kulttuurilapsi voi osallistua vuosittain kahteen tapahtumaan, yhteen tapahtumaan keväällä ja yhteen tapahtumaan syksyllä. Joskus tapahtumia voi olla tarjolla enemmän, silloin ilmoitamme siitä erikseen. Nähdään kulttuurin parissa!"
       }
     },
     "addChildMutation": {
@@ -167,7 +167,7 @@
     "child": {
       "default": {
         "name": {
-          "text": "Kummilapsi"
+          "text": "Kulttuurilapsi"
         }
       },
       "detail": {
@@ -182,7 +182,7 @@
       },
       "edit": {
         "buttonText": "Muokkaa tietoja",
-        "ariaLabel": "Muokkaa tietoja: {{name}}. Avaa valintaikkunan."
+        "ariaLabel": "Muokkaa lapsen {{name}} tietoja. Avaa valintaikkunan."
       },
       "themePath": "Teemapolku: {{themePath}}"
     },
@@ -193,7 +193,7 @@
         "buttonAriaLabel": "Rekisteröi uusi lapsi. Avaa valintaikkunan."
       },
       "emptyState": {
-        "title": "Ei kummilapsia",
+        "title": "Ei kulttuurilapsia",
         "text": "Et ole vielä rekisteröinyt kulttuurilapsia palveluun. Voit rekisteröidä uuden lapsen aloittaaksesi kulttuurielämykset!"
       }
     },
@@ -227,14 +227,14 @@
         "empty": "Ei menneitä tapahtumia"
       }
     },
-    "heading": "Kummilapset"
+    "heading": "Kulttuurilapset"
   },
   "dataProtection": {
     "title": "Tietosuoja",
     "url": "https://www.hel.fi/fi/paatoksenteko-ja-hallinto/tietoa-helsingista/tietosuoja-ja-tiedonhallinta/tietosuoja"
   },
   "descriptionOfTheFile": {
-    "title": "Rekisteriseloste",
+    "title": "Tietosuojaseloste",
     "url": "https://www.hel.fi/static/liitteet-2019/Kaupunginkanslia/Rekisteriselosteet/Kuva/Kulttuurin-kummilapset-kummiperherekisteri.pdf"
   },
   "enrollment": {
@@ -356,7 +356,7 @@
       "speechlessAriaLabel": "Sanaton esitys",
       "close": "Sulje",
       "venueAddressAriaLabel": "Näytä osoite: {{address}}",
-      "venueInfoAriaLabel": "{{venue}}, näytä paikan tiedot. Avaa valintaikkunan.",
+      "venueInfoAriaLabel": "Näytä paikan tiedot: {{venue}}",
       "enrolButton": "Ilmoittaudu",
       "enrolButtonAriaLabel": "Ilmoittaudu, {{dateTime}}. Avaa valintaikkunan.",
       "enrolExternalButtonAriaLabel": "Ilmoittaudu, {{dateTime}}",
@@ -395,7 +395,7 @@
     "enrolModal": {
       "title": "Vahvista ilmoittautuminen",
       "participantsTitle": "Osallistujat",
-      "cultureKidLabel": "Kulttuurilapsi",
+      "cultureKidLabel": "Kulttuurilapsi ",
       "guardianLabel": "Lähiaikuinen",
       "defaultGuardian": "Lähiaikuinen",
       "bindingNotice": "Ilmoittautuminen on sitova. Jos este tulee, peru paikka viimeistään vuorokautta ennen tapahtumaa, jotta se vapautuu toiselle perheelle.",
@@ -432,10 +432,10 @@
   "eventRedirectPage": {
     "continue": "Kyllä, lunastan salasanan!",
     "copyPassword": "Kopioi salasana",
-    "description": "Tapahtumaan ilmoittaudutaan kummilapsipalvelun ulkoisessa (Ticketmaster, Lippupiste tai Tixly) lipunmyyntipalvelussa, jonne voit luoda ilmaisen tilin, ellei sellainen löydy entuudestaan. Lipunmyyntipalvelussa voit selata kaikkia tarjolla olevia kummitapahtumia. Voit ilmoittautua niistä mihin tahansa, kunhan paikkoja on vielä vapaana.",
+    "description": "Tapahtumaan ilmoittaudutaan kulttuurilapsipalvelun ulkoisessa lipunmyyntipalvelussa, jonne voit luoda ilmaisen tilin, ellei sellainen löydy entuudestaan. Lipunmyyntipalvelussa voit selata kaikkia tarjolla olevia kulttuurilasten tapahtumia. Voit ilmoittautua niistä mihin tahansa, kunhan paikkoja on vielä vapaana.",
     "passwordAcquireHeading": "Henkilökohtainen salasana",
     "passwordAcquireDescription": "Seuraavassa vaiheessa saat henkilökohtaisen salasanan, jolla pääset varaamaan liput ulkoisesta lipunmyyntipalvelusta. Huomioi, että nämä tapahtumat ovat saatavilla ainoastaan alla olevaa linkkiä käyttäen.",
-    "passwordCopyDescription": "Kopioi salasana ja jatka sitten kummilapsipalvelun ulkoiseen (Ticketmaster, Lippupiste tai Tixly) lipunmyyntipalveluun.",
+    "passwordCopyDescription": "Kopioi salasana ja jatka sitten Helsingin kulttuurilapset -palvelun ulkoiseen lipunmyyntipalveluun.",
     "passwordLabel": "Henkilökohtainen salasanasi:",
     "title": "Ilmoittaudu tapahtumaan",
     "unexpectedError": "Odottamaton virhe",
@@ -443,8 +443,8 @@
   },
   "feedback": {
     "giveFeedback": {
-      "label": "Anna palautetta Kulttuurin kummilapset -palvelusta",
-      "link": "https://docs.google.com/forms/d/e/1FAIpQLSdqw2Lq3qooEeRdgr0sV0-Wv-4XcV7IZVzq1HuWoLRa2M7tEg/viewform?usp=pp_url&entry.1982410290=Kulttuurin+kummilapset"
+      "label": "Anna palautetta Helsingin kulttuurilapset -palvelusta",
+      "link": "https://palautteet.hel.fi/"
     }
   },
   "footer": {
@@ -458,7 +458,7 @@
     "cimodeTooltipLabel": "Lisätietoa käännöstyökalusta"
   },
   "home": {
-    "coronaNotice": "Koronaepidemian vuoksi tapahtumia ei järjestetä toistaiseksi. Tule silti mukaan ja ilmoittaudu kummilapseksi! Lähetämme kaikille kummilapsille tiedon, kun tapahtumia voidaan järjestää turvallisesti.",
+    "coronaNotice": "Koronaepidemian vuoksi tapahtumia ei järjestetä toistaiseksi. Tule silti mukaan ja ilmoittaudu kulttuurilapseksi! Lähetämme kaikille kulttuurilapsille tiedon, kun tapahtumia voidaan järjestää turvallisesti.",
     "instructions": {
       "section1": {
         "heading": "Mitä toiminta tarjoaa?",
@@ -501,14 +501,14 @@
     },
     "registration": {
       "title": "Rekisteröi lapsi",
-      "text": "Aloita syöttämällä toimintaan osallistuvan lapsen kotipaikkakunta ja syntymävuosi. Tämän jälkeen pääset kirjautumaan palveluun ja antamaan muut tarvittavat tiedot. Tähän menee muutama minuutti.",
+      "text": "Aloita syöttämällä toimintaan osallistuvan lapsen kotipaikkakunta ja syntymävuosi. Tämän jälkeen pääset kirjautumaan palveluun ja täydentämään lapsesi kulttuurilapsiprofiilin. Tähän menee muutama minuutti.",
       "submitButton": "Rekisteröi lapsi"
     }
   },
   "homePage": {
     "hero": {
-      "buttonText": "Ilmoittaudu mukaan",
-      "descriptionText": "Kaikki vuodesta 2020 eteenpäin syntyvät helsinkiläiset lapset kutsutaan kulttuurin kummilapsiksi. Kummilapset saavat kutsun vuosittain kahteen tapahtumaan, kunnes lapsi aloittaa koulun. Tapahtumat ovat maksuttomia."
+      "buttonText": "Rekisteröi lapsi ",
+      "descriptionText": "Kulttuurilapseksi ovat tervetulleita kaikki 0–6-vuotiaat helsinkiläiset. Tarjoamme kulttuurilapsille maksuttomia taide- ja kulttuuritapahtumia yhdessä läheisen aikuisen kanssa. Tervetuloa yhteisten kulttuurihetkien pariin!"
     },
     "preliminaryForm": {
       "childBirthyear": {
@@ -539,7 +539,7 @@
         "label": "Profiilivalikko"
       },
       "profile": {
-        "text": "Kulttuurilapset-profiili"
+        "text": "Kulttuurilapsiprofiili"
       },
       "helsinkiProfile": {
         "text": "Helsinki-profiili"
@@ -574,8 +574,8 @@
         },
         "name": {
           "input": {
-            "label": "Lapsen etunimi",
-            "placeholder": "Lisää lapsen etunimi"
+            "label": "Lapsen nimi",
+            "placeholder": "Lisää lapsen nimi"
           }
         },
         "homeCity": {
@@ -667,16 +667,16 @@
         },
         "hasAcceptedCommunication": {
           "input": {
-            "label": "Haluan viestejä uusista kummitapahtumista"
+            "label": "Haluan viestejä uusista Helsingin kulttuurilapset -tapahtumista"
           }
         }
       }
     },
-    "heading": "Tule mukaan",
+    "heading": "Rekisteröi lapsi",
     "notEligible": {
       "buttonText": "Löydä lapsille sopivia kulttuuritapahtumia täältä",
       "otherOptionsLink": "https://tapahtumat.hel.fi/fi/haku?onlyChildrenEvents=true",
-      "text": "Valitettavasti lapsen syntymävuosi tai kotipaikkakunta eivät oikeuta häntä Kulttuurin kummilapset -toimintaan.",
+      "text": "Valitettavasti lapsen syntymävuosi tai kotipaikkakunta eivät oikeuta häntä Helsingin kulttuurilapset -toimintaan. Toiminta on suunnattu Helsingissä asuville 0–6-vuotiaille.",
       "title": "Voi harmi!"
     },
     "submitMutation": {
@@ -685,7 +685,7 @@
     },
     "welcome": {
       "hero": {
-        "header": "Tervetuloa kulttuurin kummilapseksi!"
+        "header": "Tervetuloa Helsingin kulttuurilapseksi!"
       }
     }
   },
@@ -700,7 +700,7 @@
   "validation": {
     "maxLength": "Kenttä on liian pitkä",
     "date": {
-      "unSupported": "Syntymävuosi ei ole kelvollinen ja ei voi olla tulevaisuudessa"
+      "unSupported": "Antamasi syntymävuosi ei ole kelvollinen. Palveluun voidaan rekisteröidä vain 0–6-vuotias lapsi"
     },
     "general": {
       "required": "Pakollinen kenttä"
@@ -803,7 +803,7 @@
       "form": {
         "fields": {
           "hasAcceptedCommunication": {
-            "label": "Haluan viestejä uusista kummitapahtumista"
+            "label": "Haluan viestejä uusista Helsingin kulttuurilasten tapahtumista"
           }
         },
         "submit": {
@@ -828,9 +828,9 @@
     "childNotFoundNotification": "Valittua lasta ei löytynyt profiilistasi. Näytetään ensimmäisen lapsen tapahtumat.",
     "hero": {
       "title": "Etsi tapahtumia",
-      "description": "Hienoa että olet mukana Kulttuurin kummilapset -toiminnassa! Täällä voit tarkastella tapahtumakutsuja ja ilmoittautua tapahtumiin. Kummilapsi voi osallistua vuosittain kahteen tapahtumaan, yhteen tapahtumaan keväällä ja yhteen tapahtumaan syksyllä. Joskus tapahtumia voi olla tarjolla enemmän, silloin ilmoitamme siitä erikseen. Nähdään kulttuurin parissa!",
+      "description": "Hienoa että olet mukana Helsingin kulttuurilapset -toiminnassa! Täällä voit tarkastella tapahtumakutsuja ja ilmoittautua tapahtumiin. Kulttuurilapsi voi osallistua vuosittain kahteen tapahtumaan, yhteen tapahtumaan keväällä ja yhteen tapahtumaan syksyllä. Joskus tapahtumia voi olla tarjolla enemmän, silloin ilmoitamme siitä erikseen. Nähdään kulttuurin parissa!",
       "selectChild": "Lapsi",
-      "selectChildRequired": "Lapsi",
+      "selectChildRequired": "Lapsi *",
       "selectChildPlaceholder": "Valitse lapsi",
       "childAge": "{{age}} vuotta"
     },
@@ -858,7 +858,7 @@
       "accessibilityTooltipLabel": "Lisätietoa saavutettavuudesta",
       "languageLabel": "Kieli",
       "languagePlaceholder": "Valitse kieli",
-      "availableOnlyLabel": "Näytä vain tapahtumat, joissa on tilaa",
+      "availableOnlyLabel": "Näytä vain ne, joissa on tilaa",
       "familyOnlyLabel": "Näytä vain perhetapahtumat",
       "submitButton": "Etsi tapahtumia",
       "clearButton": "Tyhjennä valinnat",

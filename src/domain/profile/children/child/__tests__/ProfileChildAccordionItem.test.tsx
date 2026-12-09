@@ -218,7 +218,7 @@ describe('ProfileChildAccordionItem', () => {
     ).not.toBeInTheDocument();
 
     const editBtn = screen.getByRole('button', {
-      name: /muokkaa tietoja: elias/i,
+      name: /muokkaa lapsen elias tietoja/i,
     });
     expect(editBtn).toBeInTheDocument();
     expect(editBtn).toHaveAttribute('aria-haspopup', 'dialog');
@@ -1060,12 +1060,12 @@ describe('ProfileChildAccordionItem', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('button', { name: /muokkaa tietoja: elias/i })
+        screen.getByRole('button', { name: /muokkaa lapsen elias tietoja/i })
       ).toBeInTheDocument();
     });
 
     await user.click(
-      screen.getByRole('button', { name: /muokkaa tietoja: elias/i })
+      screen.getByRole('button', { name: /muokkaa lapsen elias tietoja/i })
     );
 
     expect(screen.getByTestId('child-edit-modal')).toBeInTheDocument();

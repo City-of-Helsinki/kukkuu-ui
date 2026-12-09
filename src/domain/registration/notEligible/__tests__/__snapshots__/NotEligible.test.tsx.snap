@@ -26,7 +26,7 @@ exports[`renders snapshot correctly 1`] = `
             />
           </div>
           <p>
-            Valitettavasti lapsen syntymävuosi tai kotipaikkakunta eivät oikeuta häntä Kulttuurin kummilapset -toimintaan.
+            Valitettavasti lapsen syntymävuosi tai kotipaikkakunta eivät oikeuta häntä Helsingin kulttuurilapset -toimintaan. Toiminta on suunnattu Helsingissä asuville 0–6-vuotiaille.
           </p>
           <a
             aria-label="Löydä lapsille sopivia kulttuuritapahtumia täältä. Avautuu uudessa välilehdessä"

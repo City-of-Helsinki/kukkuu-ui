@@ -3,7 +3,7 @@
   "api": {
     "errorMessage": "Ett fel uppstod. Försök igen senare"
   },
-  "appName": "Kulturens fadderbarn",
+  "appName": "Helsingfors kulturbarn",
   "article": {
     "error": {
       "failedToLoad": "Det gick inte att ladda artikeln"
@@ -93,7 +93,7 @@
       "leave": {
         "warning": {
           "title": "Lämna sidan?",
-          "text": "Är du säker på att du vill lämna sidan? All osparad information kommer att förloras.",
+          "text": "Är du säker på att du vill lämna sidan? Alla uppgifter som inte har sparats går förlorade.",
           "confirm": "Lämna sidan"
         }
       }
@@ -121,10 +121,10 @@
       }
     },
     "openInExternalDomainAriaLabel": "Öppnar en annan webbplats",
-    "openInNewTabAriaLabel": "Öppnas i ett nytt mellanblad",
+    "openInNewTabAriaLabel": "Öppnas i en ny flik",
     "profile": {
       "goToProfile": {
-        "buttonText": "Min fadderbarnsprofil"
+        "buttonText": "Min kulturbarnsprofil"
       }
     },
     "select": {
@@ -153,12 +153,12 @@
       "phoneNumber": "tfn {{phoneNumber}}",
       "edit": {
         "buttonText": "Redigera uppgifter",
-        "ariaLabel": "Redigera uppgifter: närstående vuxen. Öppnar en dialogruta."
+        "ariaLabel": "Redigera den närstående vuxnas uppgifter. Öppnar en dialogruta."
       }
     },
     "common": {
       "message": {
-        "serviceDescription": "Det är fint att ha dig med i Kulturens fadderbarn! Här kan du se evenemangsinbjudningar och anmäla dig till evenemang. Varje fadderbarn kan delta i två evenemang per år, ett evenemang på våren och ett evenemang på hösten. Ibland kan det finnas fler evenemang tillgängliga, om dem informerar vi separat. Vi ses i kulturens tecken!"
+        "serviceDescription": "Det är fint att ha dig med i Helsingfors kulturbarn! Här kan du se evenemangsinbjudningar och anmäla dig till evenemang. Varje kulturbarn kan delta i två evenemang per år, ett evenemang på våren och ett evenemang på hösten. Ibland kan det finnas fler evenemang tillgängliga, om dem informerar vi separat. Vi ses i kulturens tecken!"
       }
     },
     "addChildMutation": {
@@ -167,14 +167,14 @@
     "child": {
       "default": {
         "name": {
-          "text": "Fadderbarn"
+          "text": "Kulturbarn"
         }
       },
       "detail": {
         "delete": {
           "prompt": {
             "heading": "Är du säker på att du vill radera barnets uppgifter?",
-            "text": "Om du raderar barnets uppgifter får barnet inte längre inbjudan till evenemang."
+            "text": "Om du raderar barnets uppgifter får barnet inte längre inbjudningar till evenemang."
           },
           "ariaLabel": "Radera barnets uppgifter. Öppnar en dialogruta.",
           "text": "Radera barnets uppgifter"
@@ -182,7 +182,7 @@
       },
       "edit": {
         "buttonText": "Redigera uppgifter",
-        "ariaLabel": "Redigera uppgifter: {{name}}. Öppnar en dialogruta."
+        "ariaLabel": "Redigera barnets {{name}} uppgifter. Öppnar en dialogruta."
       },
       "themePath": "Temastig: {{themePath}}"
     },
@@ -193,7 +193,7 @@
         "buttonAriaLabel": "Registrera ett nytt barn. Öppnar en dialogruta."
       },
       "emptyState": {
-        "title": "Inga fadderbarn",
+        "title": "Inga kulturbarn",
         "text": "Du har ännu inte registrerat några kulturbarn i tjänsten. Du kan registrera ett nytt barn för att börja med kulturupplevelserna!"
       }
     },
@@ -227,14 +227,14 @@
         "empty": "Inga tidigare evenemang"
       }
     },
-    "heading": "Fadderbarn"
+    "heading": "Kulturbarn"
   },
   "dataProtection": {
     "title": "Dataskydd",
     "url": "https://www.hel.fi/sv/beslutsfattande-och-forvaltning/information-om-helsingfors/dataskydd-och-informationshantering/dataskydd"
   },
   "descriptionOfTheFile": {
-    "title": "Integritetspolicy",
+    "title": "Dataskyddsbeskrivning",
     "url": "https://www.hel.fi/static/liitteet-2019/Kaupunginkanslia/Rekisteriselosteet/Kuva/Kulturens-fadderbarn-register-over-fadderfamiljerna.pdf"
   },
   "enrollment": {
@@ -249,7 +249,7 @@
     },
     "notificationSubscriptionModal": {
       "cancel": "Avbryt",
-      "description": "Du kommer att få ett meddelande via e-post när platser blir tillgängliga för evenemanget <b> {{eventName}} {{date}} kl. {{time}} </b>. Tillgängliga platser anges i den ordning de har registrerats.",
+      "description": "Du får ett meddelande per e-post när platser blir lediga till evenemanget <b>{{eventName}} {{date}} kl. {{time}}</b>. De lediga platserna går till dem som anmäler sig först.",
       "subscribe": "Prenumerera",
       "title": "Prenumerera för att få ett meddelande om tillgängliga platser"
     },
@@ -258,10 +258,10 @@
     },
     "successToast": {
       "heading": "Din anmälan till evenemanget lyckades!",
-      "paragraph": "Vi skickade en bekräftelse till din epost, den innehåller mer information om evenemanget"
+      "paragraph": "Vi skickade en bekräftelse till din e-postadress. Där hittar du mer information om evenemanget."
     },
     "cancellation": {
-      "disabledDescription": "Evenemanget börjar om mindre än {{unerolHoursBeforeOccurrence}} timmar, så tyvärr kan du inte längre avboka din anmälan.",
+      "disabledDescription": "Evenemanget börjar om mindre än {{unerolHoursBeforeOccurrence}} timmar, så du kan tyvärr inte längre avboka din anmälan.",
       "successMessage": "Anmälan har avbokats."
     }
   },
@@ -336,7 +336,7 @@
       "venueName": "Platsens namn",
       "address": "Adress",
       "languages": "Språk",
-      "specialFeatures": "Specialfunktioner",
+      "specialFeatures": "Särskilda hänsyn",
       "remainingCapacity": "Platser kvar",
       "remainingSpotsLabel": "Platser kvar: {{count}}",
       "remainingCount": "{{count}} platser",
@@ -352,11 +352,11 @@
       "addressLabel": "Adress",
       "accessibilityLabel": "Tillgänglighet",
       "accessibilityAriaLabel": "Visa tillgänglighetsinformation",
-      "speechlessLabel": "Föreställning utan tal",
-      "speechlessAriaLabel": "Föreställning utan tal",
+      "speechlessLabel": "Ordlös föreställning",
+      "speechlessAriaLabel": "Ordlös föreställning",
       "close": "Stäng",
       "venueAddressAriaLabel": "Visa adress: {{address}}",
-      "venueInfoAriaLabel": "{{venue}}, visa platsinformation. Öppnar en dialogruta.",
+      "venueInfoAriaLabel": "Visa platsinformation: {{venue}}",
       "enrolButton": "Anmäl dig",
       "enrolButtonAriaLabel": "Anmäl dig, {{dateTime}}. Öppnar en dialogruta.",
       "enrolExternalButtonAriaLabel": "Anmäl dig, {{dateTime}}",
@@ -395,7 +395,7 @@
     "enrolModal": {
       "title": "Bekräfta anmälan",
       "participantsTitle": "Deltagare",
-      "cultureKidLabel": "Kulturbarn",
+      "cultureKidLabel": "Kulturbarn ",
       "guardianLabel": "Närstående vuxen",
       "defaultGuardian": "Närstående vuxen",
       "bindingNotice": "Anmälan är bindande. Om du får förhinder, avboka senast ett dygn före evenemanget så att platsen blir tillgänglig för en annan familj.",
@@ -430,25 +430,25 @@
     }
   },
   "eventRedirectPage": {
-    "continue": "Ja, jag löser ut ett läsenord!",
+    "continue": "Ja, jag vill hämta mitt lösenord!",
     "copyPassword": "Kopiera lösenordet",
-    "description": "Du kan anmäla dig till evenemanget i fadderbarnstjänstens externa (Ticketmaster, Lippupiste eller Tixly) biljettservice. Där du kan skapa ett gratis konto, om du inte redan har ett. I biljettservicen kan du bläddra bland alla tillgängliga evenemang. Du kan anmäla dig till vilken som helst av dem, så länge det finns platser kvar.  Du kan anmäla dig till vilket som helst av dem om det finns lediga platser.",
+    "description": "Anmälan till evenemanget sker via en extern biljettjänst. Där kan du skapa ett kostnadsfritt konto om du inte redan har ett. I biljettjänsten kan du se alla tillgängliga evenemang för kulturbarn. Du kan anmäla dig till vilket som helst av dem så länge det finns lediga platser.",
     "passwordAcquireHeading": "Personligt lösenord",
-    "passwordAcquireDescription": "I följande skede får du ett personligt lösenord med vilket du kan boka biljetter i biljettservicen. Observera att dessa evenemang är tillgängliga i biljettservicen webbutik endast genom länken nedan.",
-    "passwordCopyDescription": "Kopiera lösenordet och fortsätt till den externa biljettservicen (Ticketmaster, Lippupiste eller Tixly).",
-    "passwordLabel": "Ditt personligt lösenord:",
+    "passwordAcquireDescription": "I nästa steg får du ett personligt lösenord som du kan använda för att boka biljetter via en extern biljettjänst. Observera att dessa evenemang endast är tillgängliga via länken nedan.",
+    "passwordCopyDescription": "Kopiera lösenordet och fortsätt till den externa biljettservicen.",
+    "passwordLabel": "Ditt personliga lösenord:",
     "title": "Anmäl dig till evenemang",
     "unexpectedError": "Ett oväntat fel inträffade",
     "noFreeTicketSystemPasswordsLeftLabel": "Tyvärr finns det inga fler lösenord kvar"
   },
   "feedback": {
     "giveFeedback": {
-      "label": "Ge respons om Kulturens fadderbarn tjänsten",
-      "link": "https://docs.google.com/forms/d/e/1FAIpQLSf0mf1gIUZ-k768RkOdBQm3bjp6TCDWQa1Wc1r_3WiYbDXLAA/viewform?usp=pp_url&entry.1982410290=Kulttuurin%20kummilapset"
+      "label": "Ge respons om Helsingfors kulturbarn",
+      "link": "https://palautteet.hel.fi/sv/"
     }
   },
   "footer": {
-    "backToTop": "Tillbaka till upp",
+    "backToTop": "Tillbaka till toppen",
     "cimode": "Översättningsverktyg",
     "cimodeAriaClose": "Dölj översättningsverktyg från skärmens nedre högra hörn",
     "cimodeAriaOpen": "Översättningsverktyg, öppnar verktyget i skärmens nedre högra hörn",
@@ -458,7 +458,7 @@
     "cimodeTooltipLabel": "Mer information om översättningsverktyget"
   },
   "home": {
-    "coronaNotice": "På grund av coronavirusepidemin ordnas inga evenemang för tillfället. Kom dock med och anmäl ditt barn som ett kulturens fadderbarn. Vi skickar information till alla fadderbarn när evenemangen kan ordnas tryggt.",
+    "coronaNotice": "På grund av coronavirusepidemin ordnas inga evenemang för tillfället. Kom dock med och anmäl ditt barn som ett Helsingfors kulturbarn. Vi skickar information till alla kulturbarn när evenemangen kan ordnas tryggt.",
     "instructions": {
       "section1": {
         "heading": "Vad erbjuder verksamheten?",
@@ -501,14 +501,14 @@
     },
     "registration": {
       "title": "Registrera barn",
-      "text": "Börja med att mata in det deltagande barnets hemort och födelseår. Därefter kan du logga in i tjänsten och ge övriga nödvändiga uppgifter. Det tar några minuter.",
+      "text": "Börja med att ange barnets hemkommun och födelseår. Därefter kan du logga in i tjänsten och komplettera barnets kulturbarnsprofil. Det tar bara några minuter.",
       "submitButton": "Registrera barn"
     }
   },
   "homePage": {
     "hero": {
-      "buttonText": "Anmäl dig",
-      "descriptionText": "Alla barn i Helsingfors som är födda år 2020 eller senare bjuds in som Kulturens fadderbarn. Fadderbarnen får årligen inbjudan till två evenemang, tills barnet börjar skolan. Evenemangen är avgiftsfria."
+      "buttonText": "Registrera ett barn ",
+      "descriptionText": " Alla barn i åldern 0–6 i Helsingfors är välkomna att bli kulturbarn. \\nVi erbjuder kulturbarn avgiftsfria konst- och kulturevenemang tillsammans med en närstående vuxen. Välkommen till gemensamma kulturstunder!"
     },
     "preliminaryForm": {
       "childBirthyear": {
@@ -539,7 +539,7 @@
         "label": "Profilmeny"
       },
       "profile": {
-        "text": "Fadderbarnsprofil"
+        "text": "Kulturbarnsprofil"
       },
       "helsinkiProfile": {
         "text": "Helsingforsprofilen"
@@ -574,8 +574,8 @@
         },
         "name": {
           "input": {
-            "label": "Barnets förnamn",
-            "placeholder": "Ange barnets förnamn"
+            "label": "Barnets namn",
+            "placeholder": "Ange barnets namn"
           }
         },
         "homeCity": {
@@ -595,7 +595,7 @@
         "postalCode": {
           "input": {
             "error": {
-              "length": "Postnummer måste vara 5 tecken långt"
+              "length": "Postnumret måste bestå av fem siffror."
             },
             "label": "Postnummer",
             "placeholder": "Ange postnummer"
@@ -603,22 +603,22 @@
         },
         "relationship": {
           "input": {
-            "label": "Relationen mellan uppgiftslämnaren och barnet"
+            "label": "Relation till barnet"
           }
         }
       },
       "guardian": {
         "email": {
           "input": {
-            "error": "Verifierings kod är inte giltig",
-            "label": "Verifierings kod",
-            "placeholder": "Ange verifierings kod",
+            "error": "E-postadressen är ogiltig",
+            "label": "E-postadress",
+            "placeholder": "Ange e-postadress",
             "notChanged": "Du har inte ändrat din e-postadress ännu, så det finns inget att uppdatera"
           },
           "verificationToken": {
             "input": {
-              "label": "E-postadress",
-              "placeholder": "Ange e-postadress",
+              "label": "Kontrollkod",
+              "placeholder": "Ange kontrollkoden",
               "helper": "Klicka på 'begär kod' och vänta på att verifieringskoden ska skickas via e-post och ange koden i det här fältet."
             },
             "request": {
@@ -631,11 +631,11 @@
             }
           },
           "change": {
-            "button": "Byta e-postadress",
+            "button": "Ändra e-postadress",
             "info": "Här ändrar du bara den e-postadress som meddelandena skickas till. E-postadressen som du använder för att logga in kan du ändra i <profileLink>Helsingforsprofilen</profileLink>."
           },
           "errors": {
-            "unsuccessful": "Det gick inte att uppdatera e-postadress"
+            "unsuccessful": "Det gick inte att uppdatera e-postadressen"
           }
         },
         "firstName": {
@@ -645,7 +645,7 @@
           }
         },
         "info": {
-          "heading": "Uppgifter om närstående vuxen"
+          "heading": "Uppgifter om den närstående vuxna"
         },
         "language": {
           "input": {
@@ -667,16 +667,16 @@
         },
         "hasAcceptedCommunication": {
           "input": {
-            "label": "Jag vill gärna ha meddelanden om nya fadderevenemang"
+            "label": "Jag vill få meddelanden om nya evenemang inom Helsingfors kulturbarn"
           }
         }
       }
     },
-    "heading": "Kom med",
+    "heading": "Registrera barnet",
     "notEligible": {
       "buttonText": "Hitta kulturevenemang som lämpar sig för barn här",
       "otherOptionsLink": "https://tapahtumat.hel.fi/sv/sok?onlyChildrenEvents=true",
-      "text": "Tyvärr berättigar barnets födelseår eller hemort inte till att delta i verksamheten Kulturens fadderbarn.",
+      "text": "Tyvärr berättigar barnets födelseår eller hemort inte till att delta i verksamheten Helsingfors kulturbarn. Verksamheten är avsedd endast för Helsingforsbarn i åldern 0–6 år. ",
       "title": "Vad synd!"
     },
     "submitMutation": {
@@ -685,7 +685,7 @@
     },
     "welcome": {
       "hero": {
-        "header": "Välkommen som Kulturens fadderbarn!"
+        "header": "Välkommen som Helsingfors kulturbarn!"
       }
     }
   },
@@ -700,7 +700,7 @@
   "validation": {
     "maxLength": "Fältet är för långt",
     "date": {
-      "unSupported": "Födelseåret är inte giltigt och kan inte vara det i framtiden"
+      "unSupported": "Födelseåret du angav är inte giltigt. Endast barn i åldern 0–6 år kan registreras i tjänsten"
     },
     "general": {
       "required": "Obligatoriskt fält"
@@ -722,8 +722,8 @@
       "searchTextPlaceholder": "Söktext",
       "searchButtonLabelText": "Sök",
       "loadMoreButtonLabelText": "Ladda fler",
-      "noResultsTitle": "Inga resultat",
-      "noResultsText": "",
+      "noResultsTitle": "Inga evenemang hittades med de valda sökkriterierna.",
+      "noResultsText": "Försök ändra eller minska antalet sökkriterier.",
       "buttonClearFilters": "Töm sökfilter",
       "error": "Det gick inte att ladda artiklarna"
     },
@@ -735,7 +735,7 @@
     "texts": {
       "sections": {
         "main": {
-          "text": "Denna webbplats använder obligatoriska kakor för att säkerställa de grundläggande funktionerna och prestandan. Dessutom använder vi inriktningskakor för en bättre användarupplevelse, analytik och individualiserat innehåll."
+          "text": "Denna webbplats använder nödvändiga kakor för att säkerställa webbplatsens grundläggande funktioner och prestanda. Dessutom använder vi kakor för riktat innehåll för att förbättra användarupplevelsen, genomföra analyser och visa individanpassat innehåll."
         }
       },
       "ui": {
@@ -745,9 +745,9 @@
         "approveRequiredAndSelectedConsents": "Godkänn valda kakor",
         "showDetails": "Visa detaljer",
         "hideDetails": "Dölj detaljer",
-        "formHeading": "Kakinställningar",
-        "showCookieSettings": "Visa kakinställningar",
-        "hideSettings": "Stäng kakinställningarna",
+        "formHeading": "Cookie-inställningar",
+        "showCookieSettings": "Visa cookie-inställningar",
+        "hideSettings": "Stäng cookie-inställningar",
         "acceptedAt": "Godkänd {{date}} kl. {{time}}",
         "highlightedGroup": "Markerad kakgrupp",
         "highlightedGroupAria": "Markerad kakgrupp",
@@ -756,7 +756,7 @@
         "tableHeadingsDescription": "Beskrivning",
         "tableHeadingsExpiration": "Utgångsdatum",
         "tableHeadingsType": "Typ",
-        "storageType1": "Kaka",
+        "storageType1": "Cookie",
         "storageType2": "Lokal lagring",
         "storageType3": "Session lagring",
         "settingsSaved": "Inställningarna har sparats",
@@ -770,8 +770,8 @@
       },
       "matomo": {
         "title": "Matomo",
-        "text": "Matomo Analytics-programvaran används för att spåra och utveckla webbplatsen för att möta användarnas behov.",
-        "expandAriaLabel": "Visa information om kakor som är relaterade till Matomo.",
+        "text": "Vi använder Matomo Analytics för att följa upp och utveckla webbplatsen så att den bättre motsvarar användarnas behov.",
+        "expandAriaLabel": "Visa information om kakor som hör till Matomo.",
         "checkboxAriaDescription": "Matomo använder kakor."
       }
     },
@@ -798,12 +798,12 @@
   },
   "subscriptions": {
     "manage": {
-      "title": "Meddelandehantering",
-      "description": "Hej {{firstName}}! I formuläret nedan kan du se status för din beställning angående kommunikation.",
+      "title": "Hantera meddelanden",
+      "description": "Hej {{firstName}}! I formuläret nedan kan du se vilka meddelanden du har valt att få.",
       "form": {
         "fields": {
           "hasAcceptedCommunication": {
-            "label": "Jag vill gärna ha meddelanden om nya fadderevenemang"
+            "label": "Jag vill få meddelanden om nya evenemang inom Helsingfors kulturbarn"
           }
         },
         "submit": {
@@ -816,7 +816,7 @@
           }
         },
         "query": {
-          "authTokenErrorMessage": "Problem med att ladda din information. Logga in med dina referenser eller försök igen med en nyare länk till administratörssidan.",
+          "authTokenErrorMessage": "Det gick inte att ladda dina uppgifter. Logga in med dina inloggningsuppgifter eller försök igen med en nyare länk till sidan för meddelandeinställningar.",
           "authenticatedErrorMessage": "Det gick inte att ladda dina data. Försök att logga in på tjänsten igen."
         }
       }
@@ -828,14 +828,14 @@
     "childNotFoundNotification": "Det valda barnet hittades inte i din profil. Evenemang för det första barnet visas.",
     "hero": {
       "title": "Sök evenemang",
-      "description": "Det är fint att ha dig med i Kulturens fadderbarn! Här kan du se evenemangsinbjudningar och anmäla dig till evenemang. Varje fadderbarn kan delta i två evenemang per år, ett evenemang på våren och ett evenemang på hösten. Ibland kan det finnas fler evenemang tillgängliga, om dem informerar vi separat. Vi ses i kulturens tecken!",
+      "description": "Det är fint att ha dig med i Helsingfors kulturbarn! Här kan du se evenemangsinbjudningar och anmäla dig till evenemang. Varje kulturbarn kan delta i två evenemang per år, ett evenemang på våren och ett evenemang på hösten. Ibland kan det finnas fler evenemang tillgängliga, om dem informerar vi separat. Vi ses i kulturens tecken!",
       "selectChild": "Barn",
-      "selectChildRequired": "Barn",
+      "selectChildRequired": "Barn *",
       "selectChildPlaceholder": "Välj barn",
       "childAge": "{{age}} år"
     },
     "childSelector": {
-      "description": "Välj barn och tryck på Sök evenemang för att uppdatera sökresultaten."
+      "description": "Välj ett barn och välj Sök evenemang för att uppdatera sökresultaten."
     },
     "stickyHeader": {
       "resultsForChild": "Sökresultat för kulturbarnet",
@@ -858,7 +858,7 @@
       "accessibilityTooltipLabel": "Mer information om tillgänglighet",
       "languageLabel": "Språk",
       "languagePlaceholder": "Välj språk",
-      "availableOnlyLabel": "Visa endast lediga platser",
+      "availableOnlyLabel": "Visa endast evenemang med lediga platser",
       "familyOnlyLabel": "Visa endast familjeevenemang",
       "submitButton": "Sök evenemang",
       "clearButton": "Rensa val",
@@ -866,7 +866,7 @@
       "removeFilter": "Ta bort val: {{filter}}"
     },
     "notification": {
-      "childThemePath": "För barnet {{name}} har temastigen {{themePath}} valts. Du kan avgränsa sökresultaten till evenemang i denna temastig.",
+      "childThemePath": "Temastigen {{themePath}} har valts för barnet {{name}}. Du kan begränsa sökresultaten till evenemang inom denna temastig.",
       "applyThemePath": "Visa endast {{themePath}}-evenemang",
       "dismissNotice": "Stäng meddelande"
     },
@@ -894,7 +894,7 @@
       "badgeWithCount": "{{label}} ({{count}})",
       "alreadyEnrolledNotice": "Du har redan anmält dig till detta evenemang.",
       "alreadyEnrolledSeasonNotice": "Du har redan anmält dig till ett annat evenemang denna säsong.",
-      "yearlyLimitReachedNotice": "Årliga anmälningskvoten är fylld."
+      "yearlyLimitReachedNotice": "Den årliga anmälningskvoten är fylld."
     },
     "error": {
       "title": "Det gick inte att ladda evenemang",

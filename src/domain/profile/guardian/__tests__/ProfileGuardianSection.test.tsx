@@ -48,7 +48,7 @@ describe('ProfileGuardianSection', () => {
     render(<ProfileGuardianSection profile={mockProfile} />);
 
     const editButton = screen.getByRole('button', {
-      name: /muokkaa tietoja: lähiaikuinen/i,
+      name: /muokkaa lähiaikuisen tietoja/i,
     });
     expect(editButton).toBeInTheDocument();
     expect(editButton).toHaveAttribute('aria-haspopup', 'dialog');
