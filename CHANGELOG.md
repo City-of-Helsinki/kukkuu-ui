@@ -399,6 +399,13 @@ See https://github.com/City-of-Helsinki/kukkuu-ui/milestone/6?closed=1
 - [#158](https://github.com/City-of-Helsinki/kukkuu-ui/pull/158) Add production NODE_ENV to Travis CI to equivalent with Docker infra build
 - [#151](https://github.com/City-of-Helsinki/kukkuu-ui/pull/151) Enhance authentication flow, reduce token fetched on every route changes.
 
+## [4.0.1](https://github.com/City-of-Helsinki/kukkuu-ui/compare/kukkuu-ui-v4.0.0...kukkuu-ui-v4.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **i18n:** Update translations for all languages ([d0c1bb4](https://github.com/City-of-Helsinki/kukkuu-ui/commit/d0c1bb4b784eb14e0b8e8f3e2722c0838d1a7fe5))
+
 ## [4.0.0](https://github.com/City-of-Helsinki/kukkuu-ui/compare/kukkuu-ui-v3.18.4...kukkuu-ui-v4.0.0) (2026-12-09)
 
 
