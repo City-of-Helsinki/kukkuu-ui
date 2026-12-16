@@ -83,6 +83,9 @@ describe('ProfileChildDetailEditModal', () => {
 
     expect(editChild).toHaveBeenCalledTimes(1);
     expect(setIsOpen).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/lapsen nimi/i)).toBeDisabled();
+    expect(getCancelButton()).toBeEnabled();
+    expect(getDeleteButton()).toBeEnabled();
 
     resolveEdit();
     await waitFor(() => expect(setIsOpen).toHaveBeenCalledWith(false));

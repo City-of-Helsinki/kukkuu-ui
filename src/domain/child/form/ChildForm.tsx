@@ -85,6 +85,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
             name="birthyear"
             id="birthyear"
             readOnly={isImmutable}
+            disabled={isSubmitting}
             label={t('homePage.preliminaryForm.childBirthyear.input.label')}
             required={true}
             placeholder={
@@ -100,6 +101,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
             id="name"
             name="name"
             required={true}
+            disabled={isSubmitting}
             label={t('registration.form.child.name.input.label')}
             autoComplete="off"
             placeholder={t('registration.form.child.name.input.placeholder')}
@@ -110,6 +112,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
               name="homeCity"
               label={t('homePage.preliminaryForm.childHomeCity.input.label')}
               required={true}
+              disabled={isSubmitting}
               placeholder={t(
                 'homePage.preliminaryForm.childHomeCity.input.placeholder'
               )}
@@ -120,6 +123,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
             id="postalCode"
             name="postalCode"
             required={true}
+            disabled={isSubmitting}
             autoComplete="postal-code"
             label={t('registration.form.child.postalCode.input.label')}
             placeholder={t(
@@ -134,6 +138,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
             label={t('search.filter.themePathLabel')}
             required={false}
             clearable={true}
+            disabled={isSubmitting}
             options={themePathOptions}
             placeholder={t('search.filter.themePathPlaceholder')}
           />
@@ -144,6 +149,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
             value={values.relationship?.type || ''}
             label={t('registration.form.child.relationship.input.label')}
             required={true}
+            disabled={isSubmitting}
             options={relationshipOptions}
             placeholder={t('common.select.default.text')}
           />
