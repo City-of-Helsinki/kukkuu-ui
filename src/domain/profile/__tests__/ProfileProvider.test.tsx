@@ -12,12 +12,27 @@ vi.mock('@sentry/browser', () => ({
 
 vi.mock('../hooks/useProfileFetcher');
 
-function Consumer() {
+function Consumer({
+  onRefetchError,
+  onRefetchComplete,
+}: {
+  onRefetchError?: (error: unknown) => void;
+  onRefetchComplete?: () => void;
+}) {
   const { profile, refetchProfile } = useProfileContext();
 
   return (
     <>
-      <button onClick={() => void refetchProfile()}>refetch profile</button>
+      <button onClick={() => void refetchProfile().then(onRefetchComplete)}>
+        refetch profile
+      </button>
+      <button
+        onClick={() =>
+          void refetchProfile({ throwOnError: true }).catch(onRefetchError)
+        }
+      >
+        refetch profile with errors
+      </button>
       <div>{profile?.firstName ?? 'no-profile'}</div>
     </>
   );
@@ -62,6 +77,7 @@ describe('ProfileProvider', () => {
     const user = userEvent.setup();
     const error = new Error('refetch failed');
     const refetch = vi.fn().mockRejectedValue(error);
+    const onRefetchComplete = vi.fn();
 
     vi.mocked(useProfileFetcher).mockReturnValue({
       refetch,
@@ -71,7 +87,7 @@ describe('ProfileProvider', () => {
 
     render(
       <ProfileProvider>
-        <Consumer />
+        <Consumer onRefetchComplete={onRefetchComplete} />
       </ProfileProvider>
     );
 
@@ -79,6 +95,35 @@ describe('ProfileProvider', () => {
 
     await waitFor(() => {
       expect(Sentry.captureException).toHaveBeenCalledWith(error);
+      expect(onRefetchComplete).toHaveBeenCalled();
     });
+  });
+
+  it('propagates refetch failures when requested', async () => {
+    const user = userEvent.setup();
+    const error = new Error('refetch failed');
+    const refetch = vi.fn().mockRejectedValue(error);
+    const onRefetchError = vi.fn();
+
+    vi.mocked(useProfileFetcher).mockReturnValue({
+      refetch,
+      loading: false,
+      called: true,
+    } as any);
+
+    render(
+      <ProfileProvider>
+        <Consumer onRefetchError={onRefetchError} />
+      </ProfileProvider>
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: 'refetch profile with errors' })
+    );
+
+    await waitFor(() => {
+      expect(onRefetchError).toHaveBeenCalledWith(error);
+    });
+    expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 });

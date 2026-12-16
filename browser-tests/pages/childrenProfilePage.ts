@@ -12,9 +12,11 @@ export const childrenProfilePage = {
 
 export const editChildModal = {
   container: screen.getByRole('dialog', { name: 'Muokkaa lapsen tietoja' }),
-  nameInput: screen.getByLabelText('Lapsen nimi'),
+  nameInput: screen.getByLabelText(/Lapsen nimi/i),
   submitButton: screen.getByRole('button', { name: 'Tallenna' }),
-  deleteButton: screen.getByRole('button', { name: 'Poista lapsen tiedot' }),
+  deleteButton: screen.getByRole('button', {
+    name: /^Poista lapsen tiedot/,
+  }),
   confirmDeleteButton: screen.getByRole('button', {
     name: 'Poista lapsen tiedot',
   }),

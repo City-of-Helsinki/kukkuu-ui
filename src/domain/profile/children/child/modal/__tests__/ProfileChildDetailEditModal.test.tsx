@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-nocheck
 import { vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { customRender as render } from '../../../../../../common/test/customRender';
@@ -58,6 +58,154 @@ describe('ProfileChildDetailEditModal', () => {
     await user.click(getCancelButton());
 
     expect(setIsOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('keeps the edit modal open until the update completes', async () => {
+    let resolveEdit: () => void = () => {};
+    const editPromise = new Promise<void>((resolve) => {
+      resolveEdit = resolve;
+    });
+    const editChild = vi.fn(() => editPromise);
+    const setIsOpen = vi.fn();
+    const user = userEvent.setup();
+    renderModal({
+      editChild,
+      setIsOpen,
+      childBeingEdited: {
+        ...childData,
+        relationships: {
+          edges: [{ node: { type: 'PARENT' } }],
+        },
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Tallenna' }));
+
+    expect(editChild).toHaveBeenCalledTimes(1);
+    expect(setIsOpen).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/lapsen nimi/i)).toBeDisabled();
+    expect(getCancelButton()).toBeEnabled();
+    expect(getDeleteButton()).toBeEnabled();
+
+    resolveEdit();
+    await waitFor(() => expect(setIsOpen).toHaveBeenCalledWith(false));
+  });
+
+  it('does not close the editor after a pending update is cancelled', async () => {
+    let resolveEdit: () => void = () => {};
+    const editPromise = new Promise<void>((resolve) => {
+      resolveEdit = resolve;
+    });
+    const setIsOpen = vi.fn();
+    const user = userEvent.setup();
+    renderModal({
+      editChild: vi.fn(() => editPromise),
+      setIsOpen,
+      childBeingEdited: {
+        ...childData,
+        relationships: {
+          edges: [{ node: { type: 'PARENT' } }],
+        },
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Tallenna' }));
+    await user.click(getCancelButton());
+    await act(async () => {
+      resolveEdit();
+      await editPromise;
+    });
+
+    expect(setIsOpen).toHaveBeenCalledTimes(1);
+    expect(setIsOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('does not close delete confirmation after a pending update completes', async () => {
+    let resolveEdit: () => void = () => {};
+    const editPromise = new Promise<void>((resolve) => {
+      resolveEdit = resolve;
+    });
+    const setIsOpen = vi.fn();
+    const user = userEvent.setup();
+    renderModal({
+      editChild: vi.fn(() => editPromise),
+      setIsOpen,
+      childBeingEdited: {
+        ...childData,
+        relationships: {
+          edges: [{ node: { type: 'PARENT' } }],
+        },
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Tallenna' }));
+    await user.click(getDeleteButton());
+    await act(async () => {
+      resolveEdit();
+      await editPromise;
+    });
+
+    expect(
+      screen.getByText('Haluatko varmasti poistaa lapsen tiedot?')
+    ).toBeInTheDocument();
+    expect(setIsOpen).not.toHaveBeenCalled();
+  });
+
+  it('does not close the editor after a pending update resolves following Escape', async () => {
+    let resolveEdit: () => void = () => {};
+    const editPromise = new Promise<void>((resolve) => {
+      resolveEdit = resolve;
+    });
+    const setIsOpen = vi.fn();
+    const user = userEvent.setup();
+    renderModal({
+      editChild: vi.fn(() => editPromise),
+      setIsOpen,
+      childBeingEdited: {
+        ...childData,
+        relationships: {
+          edges: [{ node: { type: 'PARENT' } }],
+        },
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Tallenna' }));
+    await user.keyboard('{Escape}');
+    await act(async () => {
+      resolveEdit();
+      await editPromise;
+    });
+
+    expect(setIsOpen).toHaveBeenCalledTimes(1);
+    expect(setIsOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('does not close the editor after a pending update resolves following unmount', async () => {
+    let resolveEdit: () => void = () => {};
+    const editPromise = new Promise<void>((resolve) => {
+      resolveEdit = resolve;
+    });
+    const setIsOpen = vi.fn();
+    const user = userEvent.setup();
+    const { unmount } = renderModal({
+      editChild: vi.fn(() => editPromise),
+      setIsOpen,
+      childBeingEdited: {
+        ...childData,
+        relationships: {
+          edges: [{ node: { type: 'PARENT' } }],
+        },
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Tallenna' }));
+    unmount();
+    await act(async () => {
+      resolveEdit();
+      await editPromise;
+    });
+
+    expect(setIsOpen).not.toHaveBeenCalled();
   });
 
   it('shows the delete confirmation modal when "Poista lapsen tiedot" is clicked', async () => {

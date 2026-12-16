@@ -683,6 +683,7 @@
     },
     "submitMutation": {
       "errorMessage": "Failed to submit to server",
+      "refreshErrorMessage": "Data saved, but refreshing the information failed. Please reload the page.",
       "successfulMessage": "Data saved"
     },
     "welcome": {

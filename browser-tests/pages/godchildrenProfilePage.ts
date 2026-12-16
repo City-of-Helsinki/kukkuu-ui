@@ -14,7 +14,7 @@ export const godchildrenProfilePage = {
   editProfileButton: screen.getByRole('button', {
     name: /muokkaa (lähiaikuisen tietoja|tietojasi|tietoja)/i,
   }),
-  profileName: Selector('h1'),
+  profileName: Selector('section[aria-labelledby="guardian-heading"] h3'),
   addChildButton: screen
     .getAllByRole('button', {
       name: /(lisää lapsi|rekisteröi uusi lapsi)/i,
@@ -32,9 +32,9 @@ export const editProfileModal = {
 
 export const addChildModal = {
   container: screen.getByRole('dialog', { name: 'Lisää lapsi' }),
-  birthYearInput: screen.getByLabelText(/lisää lapsen syntymävuosi\*/i),
-  cityInput: screen.getByLabelText(/lapsen kotipaikkakunta\*/i),
-  postalCodeInput: screen.getByLabelText(/postinumero\*/i),
+  birthYearInput: screen.getByLabelText(/lapsen syntymävuosi/i),
+  cityInput: screen.getByLabelText(/lapsen kotipaikkakunta/i),
+  postalCodeInput: screen.getByLabelText(/postinumero/i),
   nameInput: screen.getByLabelText(/lapsen nimi/i),
   relationshipInput: screen.getByRole('combobox', {
     name: /ilmoittajan suhde lapseen/i,
