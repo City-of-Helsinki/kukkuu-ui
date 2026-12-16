@@ -681,6 +681,7 @@
     },
     "submitMutation": {
       "errorMessage": "Lähettäminen palvelimelle epäonnistui",
+      "refreshErrorMessage": "Tiedot tallennettiin, mutta tietojen päivitys epäonnistui. Lataa sivu uudelleen.",
       "successfulMessage": "Tiedot tallennettu"
     },
     "welcome": {
