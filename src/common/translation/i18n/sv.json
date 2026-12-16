@@ -681,6 +681,7 @@
     },
     "submitMutation": {
       "errorMessage": "Det gick inte att skicka till servern",
+      "refreshErrorMessage": "Data sparades, men det gick inte att uppdatera informationen. Ladda om sidan.",
       "successfulMessage": "Data sparad"
     },
     "welcome": {

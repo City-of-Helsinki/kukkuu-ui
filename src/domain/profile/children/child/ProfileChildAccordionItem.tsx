@@ -97,17 +97,7 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
   };
 
   const [editChild] = useMutation<UpdateChildMutationPayloadFieldsFragment>(
-    editChildMutation,
-    {
-      awaitRefetchQueries: true,
-      refetchQueries: [
-        { query: childByIdQuery, variables: { id: child.id } },
-        { query: ProfileQueryDocument },
-      ],
-      onCompleted: () => {
-        refetchProfile();
-      },
-    }
+    editChildMutation
   );
 
   const [deleteChild] = useMutation<DeleteChildMutationPayloadFieldsFragment>(
@@ -489,6 +479,17 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
               });
             } catch (error) {
               toast.error(t('registration.submitMutation.errorMessage'));
+              Sentry.captureException(error);
+              return;
+            }
+            // The update succeeded; a failed refresh must not be reported as a failed submission.
+            try {
+              await Promise.all([
+                refetchChild(),
+                refetchProfile({ throwOnError: true }),
+              ]);
+            } catch (error) {
+              toast.error(t('registration.submitMutation.refreshErrorMessage'));
               Sentry.captureException(error);
             }
           }}

@@ -11,7 +11,7 @@ export type ProfileContextType = {
   profile: ProfileType;
   clearProfile: () => void;
   updateProfile: UpdateProfileType;
-  refetchProfile: () => Promise<void>;
+  refetchProfile: (options?: { throwOnError?: boolean }) => Promise<void>;
   isLoading: boolean;
   isFetchCalled: boolean;
 };

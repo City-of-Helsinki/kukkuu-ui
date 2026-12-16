@@ -18,18 +18,24 @@ export default function ProfileProvider({
     setProfileToContext,
   });
 
-  const refetchProfile = React.useCallback(async () => {
-    try {
-      const { data: refreshedData } = await refetch();
-      setProfileToContext(refreshedData?.myProfile || null);
-      // eslint-disable-next-line no-console
-      console.info('ProfileContext', 'profile refetched');
-    } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error(error);
-      Sentry.captureException(error);
-    }
-  }, [refetch]);
+  const refetchProfile = React.useCallback(
+    async ({ throwOnError = false }: { throwOnError?: boolean } = {}) => {
+      try {
+        const { data: refreshedData } = await refetch();
+        setProfileToContext(refreshedData?.myProfile || null);
+        // eslint-disable-next-line no-console
+        console.info('ProfileContext', 'profile refetched');
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error(error);
+        if (throwOnError) {
+          throw error;
+        }
+        Sentry.captureException(error);
+      }
+    },
+    [refetch]
+  );
 
   const clearProfile = React.useCallback(() => {
     // eslint-disable-next-line no-console
