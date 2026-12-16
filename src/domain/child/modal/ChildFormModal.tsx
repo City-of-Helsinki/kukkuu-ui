@@ -11,7 +11,7 @@ import { ChildFormType } from '../enums';
 interface ChildFormModalProps {
   initialValues: Child;
   label: string;
-  onSubmit: (payload: Child) => void;
+  onSubmit: (payload: Child) => void | Promise<void>;
   onCancel: () => void;
   onDelete?: () => void;
   isOpen: boolean;

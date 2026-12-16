@@ -38,7 +38,7 @@ const schema = yup.object().shape({
 
 interface ChildFormProps {
   initialValues: Child;
-  onSubmit: (payload: Child) => void;
+  onSubmit: (payload: Child) => void | Promise<void>;
   onDelete?: () => void;
   onCancel: () => void;
   setFormIsFilling: (value: boolean) => void;
@@ -60,7 +60,7 @@ const ChildForm: FunctionComponent<ChildFormProps> = ({
 
   const onFormSubmit = (values: Child) => {
     setFormIsFilling(false);
-    onSubmit(values);
+    return onSubmit(values);
   };
 
   const isFieldImmutable = (fieldName: string) => {
