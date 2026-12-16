@@ -14,7 +14,7 @@ export const registerForm = {
 export const registrationForm = {
   formName: Selector('#registrationForm'),
   // Lapsen tiedot
-  nameInput: screen.getByLabelText('Lapsen nimi'),
+  nameInput: screen.getByLabelText(/Lapsen nimi/i),
   postalCodeInput: screen.getByLabelText(/Postinumero/i),
   relationshipInput: screen.getByRole('combobox', {
     name: /Ilmoittajan suhde lapseen/i,
