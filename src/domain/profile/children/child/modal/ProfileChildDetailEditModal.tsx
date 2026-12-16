@@ -1,4 +1,4 @@
-import { FunctionComponent, useState } from 'react';
+import { FunctionComponent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useDialogFocusRestore } from '../../../../../common/accessibility/useDialogFocusRestore';
@@ -19,7 +19,7 @@ import { useProfileContext } from '../../../hooks/useProfileContext';
 
 const ProfileChildDetailEditModal: FunctionComponent<{
   setIsOpen: (value: boolean) => void;
-  editChild: (payload: ChildDetailEditModalPayload) => void;
+  editChild: (payload: ChildDetailEditModalPayload) => void | Promise<void>;
   deleteChild: () => void;
   childBeingEdited: ChildByIdResponse;
 }> = ({ setIsOpen, editChild, deleteChild, childBeingEdited }) => {
@@ -30,16 +30,25 @@ const ProfileChildDetailEditModal: FunctionComponent<{
   const [isFormOpen, setIsFormOpen] = useState(true);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [isNonEligibleAlertOpen, toggleNonEligiblePrompt] = useState(false);
+  // Token of the save that may still close the editor; null when none may.
+  const pendingSubmissionRef = useRef<symbol | null>(null);
+  const invalidatePendingSubmission = () => {
+    pendingSubmissionRef.current = null;
+  };
   useDialogFocusRestore(true, undefined, true);
+
+  useEffect(() => invalidatePendingSubmission, []);
 
   const onFormModalToggle = (isOpen: boolean) => {
     if (isOpen === false) {
+      invalidatePendingSubmission();
       setIsFormOpen(false);
       setIsOpen(false);
     }
   };
 
   const openDeleteConfirmModal = () => {
+    invalidatePendingSubmission();
     setIsFormOpen(false);
     setIsDeleteConfirmOpen(true);
     void refetchProfile();
@@ -53,7 +62,7 @@ const ProfileChildDetailEditModal: FunctionComponent<{
     }
   };
 
-  const onSubmit = (payload: Child) => {
+  const onSubmit = async (payload: Child) => {
     const isEligible = isChildEligible(payload, true);
     if (!isEligible) {
       toggleNonEligiblePrompt(true);
@@ -66,11 +75,16 @@ const ProfileChildDetailEditModal: FunctionComponent<{
     // childByIdQuery_child
     const supportedChildPayload: ChildDetailEditModalPayload =
       getSupportedChildData(payload, true);
-    editChild(supportedChildPayload);
-    setIsOpen(false);
+    const submission = Symbol('submission');
+    pendingSubmissionRef.current = submission;
+    await editChild(supportedChildPayload);
+    if (pendingSubmissionRef.current === submission) {
+      setIsOpen(false);
+    }
   };
 
   const onCancel = () => {
+    invalidatePendingSubmission();
     setIsOpen(false);
   };
 

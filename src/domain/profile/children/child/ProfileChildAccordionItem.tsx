@@ -99,6 +99,7 @@ const ProfileChildAccordionItem: React.FC<ProfileChildAccordionItemProps> = ({
   const [editChild] = useMutation<UpdateChildMutationPayloadFieldsFragment>(
     editChildMutation,
     {
+      awaitRefetchQueries: true,
       refetchQueries: [
         { query: childByIdQuery, variables: { id: child.id } },
         { query: ProfileQueryDocument },
