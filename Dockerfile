@@ -49,6 +49,7 @@ FROM appbase AS staticbuilder
 
 # Perform the build
 ARG VITE_SENTRY_RELEASE
+ARG VITE_CSP_REPORT_URI
 RUN pnpm build
 
 
