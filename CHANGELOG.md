@@ -399,6 +399,17 @@ See https://github.com/City-of-Helsinki/kukkuu-ui/milestone/6?closed=1
 - [#158](https://github.com/City-of-Helsinki/kukkuu-ui/pull/158) Add production NODE_ENV to Travis CI to equivalent with Docker infra build
 - [#151](https://github.com/City-of-Helsinki/kukkuu-ui/pull/151) Enhance authentication flow, reduce token fetched on every route changes.
 
+## [4.0.2](https://github.com/City-of-Helsinki/kukkuu-ui/compare/kukkuu-ui-v4.0.1...kukkuu-ui-v4.0.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **browser-tests:** Bump TestCafe to 3.7.9 ([d7d0d46](https://github.com/City-of-Helsinki/kukkuu-ui/commit/d7d0d469d99f20424ab6d39ed0b4654a8606a794))
+* Declare CSP report URI build argument ([de36f2c](https://github.com/City-of-Helsinki/kukkuu-ui/commit/de36f2c482a534d327c330d93648db954c0e6027))
+* Disable child form fields while submitting ([e5f4c92](https://github.com/City-of-Helsinki/kukkuu-ui/commit/e5f4c925798f92ac2e8f9142905e6516e92ae5b0))
+* **profile:** Report child edit refresh failures separately ([4149072](https://github.com/City-of-Helsinki/kukkuu-ui/commit/4149072cf0db80c5c202c346bbe72f61b027c582))
+* **profile:** Wait for child updates before closing editor ([773564f](https://github.com/City-of-Helsinki/kukkuu-ui/commit/773564f23972b7d5e8e05c1244e03252c5b9d15e))
+
 ## [4.0.1](https://github.com/City-of-Helsinki/kukkuu-ui/compare/kukkuu-ui-v4.0.0...kukkuu-ui-v4.0.1) (2026-12-10)
 
 
